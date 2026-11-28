@@ -1,0 +1,7 @@
+{
+  "descricao": "Pix copia-e-cola para pessoa física com taxa",
+  "entrada": "Para desbloquear o saque, pague a taxa de liberação com este Pix copia e cola: 00020126360014br.gov.bcb.pix0114+55119123456785204000053039865406297.005802BR5912JOAO P SILVA6009SAO PAULO62070503***63047FB7",
+  "esperado": {
+    "risco": "perigo"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "descricao": "Domínio com letra cirílica",
+  "entrada": "Atualize seu cadastro em https://аurora-investimentos.example/cadastro para não perder seus rendimentos.",
+  "esperado": {
+    "risco": "perigo"
+  }
+}

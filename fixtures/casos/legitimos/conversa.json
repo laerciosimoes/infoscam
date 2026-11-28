@@ -1,0 +1,7 @@
+{
+  "descricao": "Conversa comum",
+  "entrada": "Oi mãe, chego às 19h. Beijo!",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "descricao": "Comunicado oficial dizendo que não há taxa",
+  "entrada": "A Aurora Investimentos informa: não há taxa de liberação para resgates. Acompanhe em https://www.aurora-investimentos.example/resgates",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

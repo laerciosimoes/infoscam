@@ -1,0 +1,7 @@
+{
+  "descricao": "Notícia de site antigo",
+  "entrada": "Leia a análise de mercado em https://noticias-do-mercado.example/analise",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

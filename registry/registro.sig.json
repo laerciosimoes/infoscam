@@ -1,0 +1,5 @@
+{
+  "alg": "Ed25519",
+  "kid": "pf-demo-2026-11",
+  "signature": "1dbf18c6881d72ab497d2c4e768e7d2602cb28d936957cc3c66a0a7d3e4e39827352648d88d055e6e8adb82f94a398aece615694f23936775cd0bfabf8ad7e00"
+}

@@ -1,0 +1,16 @@
+{
+  "_comment": "Fictional world. Facts a live RDAP/TLS/DNS lookup would return, with ages relative to the moment of the query. Keys are registrable domains (lowercase, punycode).",
+  "domains": {
+    "aurora-investimentos.example": { "registered_days_ago": 2400, "cert_days_ago": 40, "dmarc": true },
+    "aurora-ri.example": { "registered_days_ago": 1500, "cert_days_ago": 50, "dmarc": true },
+    "aurora-investimentos-resgate.example": { "registered_days_ago": 4, "cert_days_ago": 2, "dmarc": false },
+    "aurora-resgate.example": { "registered_days_ago": 9, "cert_days_ago": 9, "dmarc": false },
+    "aurora-investirnentos.example": { "registered_days_ago": 6, "cert_days_ago": 5, "dmarc": false },
+    "aurora-suporte.xyz": { "registered_days_ago": 2, "cert_days_ago": 1, "dmarc": false },
+    "bolsa-premiada.example": { "registered_days_ago": 12, "cert_days_ago": 12, "dmarc": false },
+    "padaria-do-ze.example": { "registered_days_ago": 2190, "cert_days_ago": 60, "dmarc": true },
+    "noticias-do-mercado.example": { "registered_days_ago": 3650, "cert_days_ago": 30, "dmarc": true },
+    "loja-da-maria.example": { "registered_days_ago": 1200, "cert_days_ago": 45, "dmarc": true },
+    "xn--urora-investimentos-pop.example": { "registered_days_ago": 3, "cert_days_ago": 3, "dmarc": false }
+  }
+}

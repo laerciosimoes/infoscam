@@ -1,0 +1,7 @@
+{
+  "descricao": "Só texto pedindo taxa",
+  "entrada": "Seu resgate foi aprovado! Falta só pagar a taxa de liberação. Responda esta mensagem para receber os dados.",
+  "esperado": {
+    "risco": "atencao"
+  }
+}

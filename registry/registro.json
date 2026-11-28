@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "issued_at": "2026-11-28T00:00:00Z",
+  "valid_until": "2026-12-28T00:00:00Z",
+  "company": {
+    "name": "Aurora Investimentos S.A. (fictícia)",
+    "note": "Empresa fictícia criada para a demonstração do PegaFraude no Hacklab GLINA (D-10). Todos os dados deste registro são inventados."
+  },
+  "domains": [
+    "aurora-investimentos.example",
+    "aurora-ri.example"
+  ],
+  "cnpjs": [
+    "12345678000195"
+  ],
+  "pix_keys": [
+    { "type": "email", "key": "pix@aurora-investimentos.example", "label": "Pix oficial (e-mail)" },
+    { "type": "phone", "key": "+5511987654321", "label": "Pix oficial (telefone)" },
+    { "type": "evp", "key": "688c4b81-1d8b-45c2-96cb-97ab33a94490", "label": "Pix oficial (chave aleatória)" }
+  ],
+  "wallets": [
+    { "network": "sepolia", "address": "0xe4b5a0590002bc1c9d0e5f4fd98749ffd51d5451", "label": "Tesouraria Aurora" },
+    { "network": "sepolia", "address": "0xab481ed7f58cb4f21d93299c771fd4056e4bfd20", "label": "Resgates Aurora" }
+  ],
+  "contracts": [
+    { "network": "sepolia", "address": "0xc7d81f45db45ff1d48152320809bf3cedf2f58cb", "label": "Token AURX (teste)" }
+  ],
+  "session_codes": [
+    { "code": "PF-482913", "expires_at": "2026-12-28T00:00:00Z" },
+    { "code": "PF-105377", "expires_at": "2026-11-20T00:00:00Z" }
+  ]
+}

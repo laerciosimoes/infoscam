@@ -1,0 +1,7 @@
+{
+  "descricao": "Link imitação, CNPJ oficial e taxa de liberação",
+  "entrada": "Olá! Aqui é o suporte da Aurora Investimentos. Seu resgate foi bloqueado. Para liberar, acesse https://aurora-investimentos-resgate.example/liberar e pague a taxa de R$ 297,00 para o CNPJ 12.345.678/0001-95 pelo Pix suporte@aurora-resgate.example. Prazo: hoje!",
+  "esperado": {
+    "risco": "perigo"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "descricao": "Pix dinâmico servido por domínio oficial",
+  "entrada": "Seu aporte de R$ 1.000,00: 00020126690014br.gov.bcb.pix2547pix.aurora-investimentos.example/qr/v2/9f2c41d852040000530398654071000.005802BR5923AURORA INVESTIMENTOS SA6009SAO PAULO62070503***6304C7FA",
+  "esperado": {
+    "risco": "baixo"
+  }
+}
