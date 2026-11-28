@@ -1,0 +1,27 @@
+{
+  "name": "pegafraude",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@10.14.0",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @pegafraude/web dev",
+    "build": "pnpm --filter @pegafraude/web build",
+    "test": "pnpm --filter @pegafraude/core test",
+    "typecheck": "pnpm -r typecheck && tsc -p tsconfig.scripts.json",
+    "sign-registry": "tsx scripts/sign-registry.ts",
+    "gen-keypair": "tsx scripts/gen-keypair.ts"
+  },
+  "devDependencies": {
+    "@noble/ed25519": "^3.2.0",
+    "@noble/hashes": "^2.4.0",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Build scripts allowed to run on install (pnpm 10 blocks others by default).
+onlyBuiltDependencies:
+  - esbuild
+
+# sharp ships LGPL-licensed libvips binaries; the app does not use next/image
+# optimization, so the optional dependency is skipped to keep the tree permissive.
+ignoredOptionalDependencies:
+  - sharp
