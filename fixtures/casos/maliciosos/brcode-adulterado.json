@@ -1,0 +1,7 @@
+{
+  "descricao": "Pix copia-e-cola com CRC adulterado",
+  "entrada": "Pix da Aurora para o seu resgate: 00020126520014br.gov.bcb.pix0130suporte@aurora-resgate.example5204000053039865406150.005802BR5923AURORA INVESTIMENTOS SA6009SAO PAULO62070503***63040000",
+  "esperado": {
+    "risco": "atencao"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "descricao": "Pedido de palavras de recuperação",
+  "entrada": "Aurora Investimentos: detectamos acesso suspeito. Para proteger seus tokens, informe suas 12 palavras de recuperação respondendo esta mensagem.",
+  "esperado": {
+    "risco": "perigo"
+  }
+}

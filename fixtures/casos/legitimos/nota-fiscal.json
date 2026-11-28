@@ -1,0 +1,7 @@
+{
+  "descricao": "CNPJ antigo de terceiro",
+  "entrada": "Nota fiscal da Padaria do Zé, CNPJ 33.444.555/0001-81, total R$ 32,50.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

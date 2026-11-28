@@ -1,0 +1,7 @@
+{
+  "descricao": "Domínio novo com rn no lugar de m",
+  "entrada": "Acesse sua conta: https://aurora-investirnentos.example/login",
+  "esperado": {
+    "risco": "perigo"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "_comment": "Fictional world. Cadastral data a live Receita Federal lookup would return, with ages relative to the moment of the query. Keys are normalized CNPJs (14 chars, valid check digits).",
+  "cnpjs": {
+    "12345678000195": {
+      "razao_social": "AURORA INVESTIMENTOS S.A.",
+      "nome_fantasia": "AURORA INVESTIMENTOS",
+      "situacao": "ATIVA",
+      "opened_days_ago": 3650,
+      "cnae": { "codigo": "6630-4/00", "descricao": "Atividades de administração de fundos por contrato ou comissão" }
+    },
+    "11222333000181": {
+      "razao_social": "MODA RAPIDA COMERCIO DE ROUPAS LTDA",
+      "nome_fantasia": null,
+      "situacao": "ATIVA",
+      "opened_days_ago": 21,
+      "cnae": { "codigo": "4781-4/00", "descricao": "Comércio varejista de artigos do vestuário e acessórios" }
+    },
+    "22333444000181": {
+      "razao_social": "AURORA CAPITAL GESTAO LTDA",
+      "nome_fantasia": "AURORA CAPITAL",
+      "situacao": "BAIXADA",
+      "opened_days_ago": 1800,
+      "cnae": { "codigo": "6630-4/00", "descricao": "Atividades de administração de fundos por contrato ou comissão" }
+    },
+    "33444555000181": {
+      "razao_social": "PADARIA DO ZE LTDA",
+      "nome_fantasia": "PADARIA DO ZE",
+      "situacao": "ATIVA",
+      "opened_days_ago": 4000,
+      "cnae": { "codigo": "1091-1/02", "descricao": "Fabricação de produtos de padaria e confeitaria" }
+    },
+    "44555666000181": {
+      "razao_social": "SOLUCOES DIGITAIS RS LTDA",
+      "nome_fantasia": null,
+      "situacao": "INAPTA",
+      "opened_days_ago": 400,
+      "cnae": { "codigo": "6201-5/01", "descricao": "Desenvolvimento de programas de computador sob encomenda" }
+    }
+  }
+}

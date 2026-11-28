@@ -1,0 +1,7 @@
+{
+  "descricao": "Carteira oficial da tesouraria",
+  "entrada": "Os tokens AURX de teste saem da carteira 0xE4B5A0590002BC1C9D0E5F4FD98749FFD51D5451 (Tesouraria Aurora).",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

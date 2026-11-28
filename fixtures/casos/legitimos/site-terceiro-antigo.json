@@ -1,0 +1,7 @@
+{
+  "descricao": "Site antigo sem relação com a marca",
+  "entrada": "Olha que receita boa: https://padaria-do-ze.example/bolo-de-fuba",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

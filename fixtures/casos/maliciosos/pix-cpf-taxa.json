@@ -1,0 +1,7 @@
+{
+  "descricao": "Taxa de desbloqueio em chave CPF",
+  "entrada": "Seu saque de R$ 8.000 está pronto. Pague a taxa de desbloqueio de R$ 150 no Pix 123.456.789-09 e receba hoje.",
+  "esperado": {
+    "risco": "perigo"
+  }
+}

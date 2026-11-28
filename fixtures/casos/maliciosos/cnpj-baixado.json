@@ -1,0 +1,7 @@
+{
+  "descricao": "CNPJ baixado com urgência",
+  "entrada": "Aurora Capital, CNPJ 22.333.444/0001-81: regularize sua aplicação até hoje ou ela será bloqueada.",
+  "esperado": {
+    "risco": "atencao"
+  }
+}
