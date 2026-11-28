@@ -54,6 +54,12 @@ export function normalizeSessionCode(input: string): string | null {
   return /^PF-\d{6}$/.test(c) ? c : null;
 }
 
+/** Official communication id → "PF-C-2026-001". */
+export function normalizeComunicadoId(input: string): string | null {
+  const c = input.trim().toUpperCase();
+  return /^PF-C-\d{4}-\d{3}$/.test(c) ? c : null;
+}
+
 /** Validates a CPF by its two check digits (punctuation allowed). */
 export function isValidCpf(input: string): boolean {
   const d = input.replace(/\D/g, '');

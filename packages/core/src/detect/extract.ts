@@ -12,10 +12,11 @@ import {
   normalizePixEmail,
   normalizePixEvp,
   normalizePixPhone,
+  normalizeComunicadoId,
   normalizeSessionCode,
 } from './normalize';
 
-export type EntityType = 'link' | 'cnpj' | 'pix' | 'carteira' | 'codigo';
+export type EntityType = 'link' | 'cnpj' | 'pix' | 'carteira' | 'codigo' | 'comunicado';
 export type PixKind = 'email' | 'phone' | 'evp' | 'cpf' | 'cnpj';
 
 export interface Entity {
@@ -161,6 +162,15 @@ const DETECTORS: Detector[] = [
     },
   },
   {
+    // Official communication seal id (PF-C-AAAA-NNN): wins over the session code detector.
+    priority: 4.9,
+    regex: /\bPF-C-\d{4}-\d{3}\b/gi,
+    build: (t) => {
+      const v = normalizeComunicadoId(t);
+      return v ? { tipo: 'comunicado', value: v, display: v } : null;
+    },
+  },
+  {
     priority: 5,
     regex: /\bPF-\d{6}\b/gi,
     build: (t) => {
@@ -199,7 +209,7 @@ function linkEntity(raw: string): Entity | null {
 }
 
 /**
- * Finds links, CNPJs, Pix keys, EVM addresses and session codes in free text.
+ * Finds links, CNPJs, Pix keys, EVM addresses, session codes and communication ids in free text.
  * Works for a single value or a whole pasted message. Results are in order of
  * appearance and deduplicated by (tipo, normalized value).
  */

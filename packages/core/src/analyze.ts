@@ -8,7 +8,7 @@ import { textSignals } from './analyzers/text';
 import type { Entity } from './detect/extract';
 import { normalizeLinkHost } from './detect/normalize';
 import { linaMessage, type Situacao } from './lina/templates';
-import { runOracle, type OracleResult, type ResultItem } from './oracle';
+import { runOracle, type OracleOptions, type OracleResult, type ResultItem } from './oracle';
 import type { CnpjInfo, DomainInfo, WorldProvider } from './providers/types';
 import type { SignedRegistry } from './registry/types';
 import { maxRisco, MIXED_MESSAGE, scoreItem, summarize, UNCONFIRMED, type Risco } from './risk/engine';
@@ -29,7 +29,7 @@ export interface AnalysisResult {
 
 export type PublicAnalysis = Omit<AnalysisResult, 'pontuacao'>;
 
-export interface AnalyzeOptions {
+export interface AnalyzeOptions extends OracleOptions {
   /** Timeout per provider lookup. Default 3 s. */
   lookupTimeoutMs?: number;
   /** Total budget for all lookups of one request. Default 8 s. */
@@ -83,6 +83,7 @@ function itemSignals(
       return pixSignals(entity, brand);
     case 'carteira':
     case 'codigo':
+    case 'comunicado':
       return []; // wallet/transaction analysis comes in a later spec
   }
 }
@@ -127,7 +128,7 @@ export async function analyzeInput(
   const deadline = Date.now() + (opts.totalBudgetMs ?? TOTAL_BUDGET_MS);
   const remaining = () => Math.min(lookupMs, deadline - Date.now());
 
-  const { result: oracle, entities, check } = runOracle(text, signedRegistry, now);
+  const { result: oracle, entities, check } = runOracle(text, signedRegistry, now, { sessionSecret: opts.sessionSecret });
   const trusted = check.ok && !!check.payload;
   const brand = deriveBrand(trusted ? (check.payload ?? null) : null);
   // The message presents itself as the brand: names it, or uses a lookalike domain/e-mail.
@@ -177,7 +178,10 @@ export async function analyzeInput(
 
   const vereditos = oracle.itens.map((i) => i.veredito);
   let situacao: Situacao;
-  if (!trusted || vereditos.includes('NAO_FOI_POSSIVEL_CONFIRMAR')) situacao = 'nao_confirmado';
+  // Only an untrusted registry silences the per-item story; a single uncheckable item (e.g. a live
+  // session code without the server secret) is just one more item outside the registry, and the
+  // summary already keeps the message at least atenção for it.
+  if (!trusted) situacao = 'nao_confirmado';
   else if (vereditos.length === 0) situacao = 'sem_itens';
   else if (vereditos.every((v) => v === 'OFICIAL')) situacao = 'so_oficial';
   else if (vereditos.includes('OFICIAL')) situacao = 'misto';

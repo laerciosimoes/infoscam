@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "issued_at": "2026-11-28T00:00:00Z",
   "valid_until": "2026-12-28T00:00:00Z",
   "company": {
@@ -28,5 +28,32 @@
   "session_codes": [
     { "code": "PF-482913", "expires_at": "2026-12-28T00:00:00Z" },
     { "code": "PF-105377", "expires_at": "2026-11-20T00:00:00Z" }
+  ],
+  "assessores": [
+    { "id": "marina-duarte", "nome": "Marina Duarte", "cargo": "Assessora de investimentos" },
+    { "id": "rafael-teixeira", "nome": "Rafael Teixeira", "cargo": "Especialista de atendimento" }
+  ],
+  "comunicados": [
+    {
+      "id": "PF-C-2026-001",
+      "titulo": "A Aurora nunca cobra taxa para liberar resgates",
+      "data": "2026-11-28",
+      "resumo": "Resgates são creditados sem nenhuma taxa de liberação, desbloqueio ou saque. Se alguém cobrar para liberar o seu dinheiro, é golpe: não pague e fale com a Aurora pelos canais oficiais.",
+      "canal": "site oficial aurora-investimentos.example/comunicados"
+    },
+    {
+      "id": "PF-C-2026-002",
+      "titulo": "Novo canal oficial de atendimento",
+      "data": "2026-11-28",
+      "resumo": "O atendimento a investidores passa a funcionar também em aurora-ri.example. Durante uma ligação, o seu assessor confirma quem é lendo o código de sessão do app oficial, que você confere no PegaFraude.",
+      "canal": "site oficial aurora-investimentos.example/comunicados e e-mail cadastrado"
+    },
+    {
+      "id": "PF-C-2026-003",
+      "titulo": "Calendário de resgates de dezembro",
+      "data": "2026-11-28",
+      "resumo": "Pedidos de resgate feitos até 18/12 são creditados em até 2 dias úteis. Entre 24/12 e 01/01 os créditos acontecem no dia útil seguinte. Nenhuma etapa exige pagamento.",
+      "canal": "site oficial aurora-investimentos.example/comunicados"
+    }
   ]
 }

@@ -14,7 +14,8 @@
     "test": "pnpm --filter @pegafraude/core test",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.scripts.json",
     "sign-registry": "tsx scripts/sign-registry.ts",
-    "gen-keypair": "tsx scripts/gen-keypair.ts"
+    "gen-keypair": "tsx scripts/gen-keypair.ts",
+    "gen-roteiro": "tsx scripts/gen-roteiro.ts"
   },
   "devDependencies": {
     "@noble/ed25519": "^3.2.0",

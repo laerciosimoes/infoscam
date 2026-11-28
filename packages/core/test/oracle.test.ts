@@ -11,7 +11,7 @@ describe('oracle (I/O matrix)', () => {
     expect(r.itens).toEqual([
       { tipo: 'link', valor: 'aurora-investimentos.example', veredito: 'OFICIAL', motivos: expect.any(Array) },
     ]);
-    expect(r.registro).toEqual({ versao: 1, assinatura_valida: true, dentro_da_validade: true });
+    expect(r.registro).toEqual({ versao: 2, assinatura_valida: true, dentro_da_validade: true });
   });
 
   it('unknown lookalike link', () => {
@@ -66,7 +66,13 @@ describe('oracle (I/O matrix)', () => {
     expect(run('PF-105377').itens).toMatchObject([
       { tipo: 'codigo', veredito: 'NAO_RECONHECIDO', motivos: ['código expirado'] },
     ]);
-    expect(run('PF-999999').itens).toMatchObject([{ tipo: 'codigo', veredito: 'NAO_RECONHECIDO' }]);
+    // Unknown code: with the live-code secret it is simply not recognized; without it, it cannot be
+    // told apart from a live code, so it fails closed (static codes above are still checked).
+    const sessionSecret = new Uint8Array(32).fill(7);
+    expect(verifyInput('PF-999999', loadSigned(), NOW, { sessionSecret }).itens).toMatchObject([
+      { tipo: 'codigo', veredito: 'NAO_RECONHECIDO' },
+    ]);
+    expect(run('PF-999999').itens).toMatchObject([{ tipo: 'codigo', veredito: 'NAO_FOI_POSSIVEL_CONFIRMAR' }]);
   });
 
   it('whole message: one item per entity, in order, deduplicated', () => {

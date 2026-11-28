@@ -1,7 +1,7 @@
 # PegaFraude
 
 Verificador público para o investidor conferir, em segundos, se um link, CNPJ, chave Pix, carteira,
-código de sessão ou uma mensagem inteira é **oficial**, comparando com um registro oficial assinado
+código de sessão, comunicado ou uma mensagem inteira é **oficial**, comparando com um registro oficial assinado
 digitalmente (Ed25519). Demonstração do Hacklab GLINA, Desafio 10. A demo abre direto no navegador:
 sem login, sem conta, sem instalar nada. Em `/verificar` a consulta é feita pelo servidor (`/api/verificar`);
 a conferência da assinatura que não depende do servidor fica em `/oficial`, executada no seu navegador.
@@ -21,7 +21,8 @@ a conferência da assinatura que não depende do servidor fica em `/oficial`, ex
   servida junto com o registro.
 - **Assinatura sobre JSON canônico** (chaves ordenadas, sem espaços) do payload `registry/registro.json`.
 - **Uma caixa só.** O detector reconhece links, CNPJ, Pix (e-mail, telefone, chave aleatória), carteiras
-  EVM e códigos `PF-123456`, tanto num valor solto quanto numa mensagem inteira colada.
+  EVM, códigos de sessão `PF-123456` e números de comunicado `PF-C-2026-001`, tanto num valor solto quanto
+  numa mensagem inteira colada.
 - **Analisadores de risco.** Todo item que não é `OFICIAL` passa pelos analisadores de domínio, CNPJ e
   Pix (inclusive Pix copia-e-cola / BR Code); o texto da mensagem passa pelo analisador de conteúdo.
   Cada sinal tem peso e uma explicação curta em português. O motor de risco combina os sinais e a Lina
@@ -122,6 +123,65 @@ para ver só elas:
 pnpm --filter @pegafraude/core exec vitest run test/casos.test.ts
 ```
 
+## Protocolo de verificação
+
+`/protocolo` ("Isto é oficial?") ensina os 3 passos ao investidor: 1) não clique, digite o endereço do
+PegaFraude; 2) cole no verificador; 3) na ligação, peça o código de sessão e confira. Traz também a lista
+"a Aurora nunca pede" (senha, 12 palavras, taxa de liberação, Pix para pessoa física, instalar app por link).
+
+### Códigos de sessão ao vivo (app do assessor)
+
+- `/assessor` é uma **demonstração do app oficial do assessor**, sem login: escolha o assessor, veja o
+  código `PF-` de 6 dígitos, a contagem regressiva e "leia este código ao cliente". O investidor copia o
+  código para `/verificar` e vê `OFICIAL` com o nome do assessor ("código do assessor Marina Duarte (Aurora),
+  válido até HH:MM", horário de Brasília).
+- Estilo TOTP, sem estado: `HMAC-SHA256(segredo, "pf-sessao:v1:<id do assessor>:<janela>")`, truncamento
+  dinâmico (RFC 4226), 6 dígitos, janelas de 300 s (`packages/core/src/session/totp.ts`). Vale a janela atual,
+  a anterior (de 5 a 10 minutos para conferir) e a próxima (tolera relógio adiantado na virada da janela),
+  comparando em tempo constante. Só assessores listados no registro assinado (`assessores`) geram ou aceitam
+  código. No máximo 3 códigos são conferidos por consulta; os demais dão `NAO_FOI_POSSIVEL_CONFIRMAR`
+  ("muitos códigos na mesma consulta"), para dificultar força bruta.
+- Funciona contra voz clonada **quando o código vem do app oficial autenticado** do assessor.
+- **Não é de uso único.** O PegaFraude não guarda estado (sem Redis/banco), então o mesmo código pode ser
+  conferido mais de uma vez enquanto vale. Isso está dito na página `/assessor`.
+- O segredo vem de `PEGAFRAUDE_SESSION_SECRET` (hex, ≥ 32 bytes; `openssl rand -hex 32`), nunca commitado.
+  O Next.js lê variáveis de `apps/web/`: para `pnpm dev`, coloque-a em `apps/web/.env.local`; na Vercel, nas
+  variáveis do projeto. **Sem o segredo** (ou com valor inválido), códigos ao vivo dão
+  `NAO_FOI_POSSIVEL_CONFIRMAR` (fail-closed, com log no servidor), `/api/sessao` responde 503 e os códigos
+  estáticos de `session_codes` continuam sendo conferidos. Se o registro não lista nenhum assessor, um código
+  desconhecido é só `NAO_RECONHECIDO`.
+- **Trocar `PEGAFRAUDE_SESSION_SECRET` invalida na hora os códigos já emitidos** (não há período de carência):
+  quem estiver no meio de uma ligação precisa ler um código novo.
+
+#### Limites
+
+- Nesta demonstração o app do assessor é público para a banca testar. No produto, o código só aparece no app
+  oficial autenticado do assessor (login + chave FIDO2) e nunca é exposto em endpoint público.
+- Sem estado: o código não é de uso único e pode ser conferido mais de uma vez enquanto vale.
+
+### Comunicados com selo
+
+- Cada comunicado oficial consta no registro assinado (`comunicados`: `id`, `titulo`, `data`, `resumo`,
+  `canal`) com número `PF-C-AAAA-NNN`. `/comunicados` lista os do registro verificado, cada um com o selo
+  (número + "confira em pegafraude…/verificar?c=ID").
+- Colar o número (ou abrir `/verificar?c=PF-C-2026-001`, que preenche e verifica sozinho) mostra `OFICIAL` e o
+  texto oficial. Número que não consta = `NAO_RECONHECIDO`, "comunicado não consta no registro oficial".
+- O texto do selo não traz domínio de propósito: o investidor digita o endereço do PegaFraude. Uma imagem de
+  selo, sozinha, não prova nada.
+- Uma mensagem com um selo verdadeiro e um link falso continua no mínimo `atencao` (regra da mensagem mista);
+  um selo verdadeiro junto de um pedido de taxa, Pix ou senha também (o registro guarda o resumo do comunicado:
+  o que a mensagem pedir além dele não é oficial).
+
+### Roteiro de incidente (30 minutos)
+
+`/incidente` e [`docs/roteiro-30-min.md`](docs/roteiro-30-min.md): papéis (comandante do incidente,
+comunicação, técnico, jurídico), linha do tempo 0–5 / 5–15 / 15–30 min com checklist interativo (só no
+navegador), modelos prontos (alerta no site e redes, pedido de derrubada ao registrador e à plataforma, aviso
+ao banco do Pix suspeito, mensagem a investidores afetados, boletim de ocorrência), lista de evidências e "como
+o PegaFraude ajuda em cada passo". Nada é enviado: nenhum SMS, e-mail ou mensagem real. O conteúdo fica em
+`apps/web/app/incidente/roteiro.ts`; o markdown é gerado com `pnpm gen-roteiro` e um teste falha se os dois
+divergirem.
+
 ## Antes de assinar (carteira)
 
 A carteira mostra hexadecimal; `/carteira` mostra em português o que a transação faria. Nada é conectado,
@@ -179,6 +239,11 @@ curl -s localhost:3000/api/transacao/decodificar -H 'content-type: application/j
 | `/verificar` | Caixa única, botões de exemplo, resumo da Lina, vereditos, faixa de risco e motivos por item |
 | `/carteira` | Antes de assinar: carteira de teste, exemplos, decodificação, antes/depois, risco e Lina |
 | `/oficial` | Baixa o registro e verifica a assinatura **no navegador** com a chave fixada |
+| `/protocolo` | "Isto é oficial?": 3 passos, "a Aurora nunca pede", como funciona o selo |
+| `/assessor` | Demonstração do app oficial do assessor: código de sessão ao vivo (5 min) |
+| `/comunicados` | Comunicados do registro assinado, com selo; `/verificar?c=ID` confere |
+| `/incidente` | Roteiro dos primeiros 30 minutos de um golpe, com checklist e modelos |
+| `GET /api/sessao?assessor=id` | `{ codigo, validoAte, trocaEm, agora, assessor{id, nome, cargo} }`; 404 se o assessor não consta, 503 sem segredo ou com registro não confirmado |
 | `GET /api/registro` | Payload + assinatura (`{ payload, signature }`) |
 | `POST /api/transacao/decodificar` | `{ "rede": "sepolia", "para": "0x…", "data": "0x…", "valor"?: "wei" }` ou `{ "typedData": {...} }` (até 20.000 caracteres) → `{ tipo, kind, funcao, parametros, contrato, efeitos[{ativo, antes, depois, tipo}], falharia, risco, motivos, lina, registro, carteira }`, sem pontuação |
 | `POST /api/verificar` | `{ "entrada": "..." }` (até 5.000 caracteres) → `{ itens[{tipo, valor, veredito, risco?, motivos}], geral{risco, lina, motivos}, registro, mensagem? }` |
@@ -210,7 +275,7 @@ packages/core/     funções puras: JSON canônico, verificação do registro, d
 registry/          registro.json (payload) + registro.sig.json (assinatura)
 fixtures/world/    mundo fictício: domínios (idade, TLS, DMARC), CNPJs (dados da Receita), tokens e carteira de teste
 fixtures/casos/    conjunto de casos legítimos e maliciosos (mensagens e transações)
-scripts/           gen-keypair.ts, sign-registry.ts
+scripts/           gen-keypair.ts, sign-registry.ts, gen-roteiro.ts
 ```
 
 ## Assinando o registro
@@ -230,7 +295,8 @@ pnpm sign-registry
 ```
 
 `sign-registry` sai com erro e não grava nada se a variável não estiver definida, se o payload for inválido
-ou se a chave não corresponder à chave pública fixada. O registro atual vale de 28/11/2026 a 28/12/2026
+ou se a chave não corresponder à chave pública fixada. O registro atual (versão 2, com `assessores` e
+`comunicados`; os dois campos são opcionais no esquema, então payloads antigos continuam válidos) vale de 28/11/2026 a 28/12/2026
 (30 dias, cobrindo a cerimônia de 07/12). Depois disso o sistema responde `NAO_FOI_POSSIVEL_CONFIRMAR` até
 ser reassinado com novas datas.
 
