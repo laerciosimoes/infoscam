@@ -1,0 +1,11 @@
+{
+  "descricao": "Envio de 100 AURX para Resgates Aurora pelo contrato oficial",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0xc7d81f45db45ff1d48152320809bf3cedf2f58cb",
+    "data": "0xa9059cbb000000000000000000000000ab481ed7f58cb4f21d93299c771fd4056e4bfd200000000000000000000000000000000000000000000000056bc75e2d63100000"
+  },
+  "esperado": {
+    "risco": "baixo"
+  }
+}

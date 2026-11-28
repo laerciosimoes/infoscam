@@ -1,0 +1,12 @@
+{
+  "descricao": "Envio de 0,1 ETH para endereço fora do registro",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0x12342ede66c3c7ecc043d9606899b10b5f3db6b9",
+    "data": "0x",
+    "valor": "100000000000000000"
+  },
+  "esperado": {
+    "risco": "atencao"
+  }
+}

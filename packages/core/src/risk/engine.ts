@@ -57,6 +57,14 @@ export const SIGNALS = {
   texto_taxa_liberacao: { grupo: 'conteudo', peso: 15, decisivo: 'atencao' },
   texto_urgencia: { grupo: 'conteudo', peso: 10 },
   texto_ganho_garantido: { grupo: 'conteudo', peso: 10 },
+  // Wallet / transaction (pre-sign check, wallet/assess.ts)
+  carteira_aprovacao_ilimitada: { grupo: 'carteira', peso: 15, decisivo: 'perigo' }, // Regra 2
+  carteira_operador_nft: { grupo: 'carteira', peso: 15, decisivo: 'perigo' }, // Regra 2
+  carteira_permit: { grupo: 'carteira', peso: 5 },
+  carteira_destino_desconhecido: { grupo: 'carteira', peso: 10, decisivo: 'atencao' },
+  carteira_funcao_desconhecida: { grupo: 'carteira', peso: 10, decisivo: 'atencao' },
+  carteira_aprovacao_ampla: { grupo: 'carteira', peso: 10, decisivo: 'atencao' },
+  carteira_contrato_oficial: { grupo: 'carteira', peso: 0 },
 } as const satisfies Record<string, SignalSpec>;
 
 export type SignalId = keyof typeof SIGNALS;

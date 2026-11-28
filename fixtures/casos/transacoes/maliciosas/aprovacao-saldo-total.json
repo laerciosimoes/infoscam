@@ -1,0 +1,11 @@
+{
+  "descricao": "approve de todo o saldo de USDC para endereço fora do registro",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0x469a7d5391657e17116d9e54b680848b1334a0fc",
+    "data": "0x095ea7b30000000000000000000000009f3ad0ae3eb64b4500e1a436d7dfcb4cb07230c1000000000000000000000000000000000000000000000000000000004a817c80"
+  },
+  "esperado": {
+    "risco": "perigo"
+  }
+}

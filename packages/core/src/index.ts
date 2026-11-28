@@ -26,6 +26,28 @@ export { cnpjSignals } from './analyzers/cnpj';
 export { pixSignals } from './analyzers/pix';
 export { textSignals } from './analyzers/text';
 export { parseBrCode, buildBrCode, crc16, type BrCode } from './analyzers/brcode';
-export { linaMessage, type Situacao, type LinaInput } from './lina/templates';
+export { linaMessage, linaTransacao, type Situacao, type LinaInput, type LinaTransacaoInput, type AcaoTransacao } from './lina/templates';
 export { createFixtureProvider, type FixtureProviderOptions } from './providers/fixture';
 export type { WorldProvider, DomainInfo, CnpjInfo, SituacaoCadastral } from './providers/types';
+export {
+  assessTransaction,
+  publicTxAssessment,
+  MOTIVO_CONTRATO_OFICIAL,
+  MOTIVO_PERMIT,
+  type TxAssessment,
+  type PublicTxAssessment,
+} from './wallet/assess';
+export { decodeTransaction, TxInputError, type TxInput, type TxKind, type Decoded, type Effect, type Param, type TypedDataInput } from './wallet/decode';
+export { simulate, type SimRow, type Simulation } from './wallet/simulate';
+export { parseTxRequest, MAX_TX_DATA_CHARS, MAX_TX_BODY_BYTES, MSG_BODY_TOO_LARGE, type ParsedTxRequest } from './wallet/request';
+export { loadWorld, walletView, type World, type WalletView, type TokenInfo } from './wallet/world';
+export {
+  MAX_UINT256,
+  MAX_UINT160,
+  UNLIMITED_THRESHOLD,
+  isUnlimited,
+  checkAddress,
+  formatAmount,
+  shortAddress,
+  ptBrNumber,
+} from './wallet/format';

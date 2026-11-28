@@ -1,0 +1,11 @@
+{
+  "descricao": "Revoga a permissão antiga de USDC (approve 0)",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0x469a7d5391657e17116d9e54b680848b1334a0fc",
+    "data": "0x095ea7b30000000000000000000000002ede66c3c7ecc043d9606899b10b5f3db6b9c8100000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "esperado": {
+    "risco": "baixo"
+  }
+}

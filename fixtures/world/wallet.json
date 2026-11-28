@@ -1,0 +1,20 @@
+{
+  "_comment": "Fictional test wallet used by /carteira. Balances are in token units (not wei). Nothing here exists on any chain.",
+  "endereco": "0x4108c12ef23bc03944598f317b71d3d6c65c7f70",
+  "rotulo": "Carteira de teste (fictícia)",
+  "rede": "sepolia",
+  "saldos": {
+    "ETH": "0.5",
+    "0xc7d81f45db45ff1d48152320809bf3cedf2f58cb": "300",
+    "0x469a7d5391657e17116d9e54b680848b1334a0fc": "1250"
+  },
+  "nfts": {
+    "0x935435936ee44dbcad607ed6a7e094affc882e16": ["7", "12", "31"]
+  },
+  "permissoes": [
+    { "token": "0x469a7d5391657e17116d9e54b680848b1334a0fc", "gastador": "0x2ede66c3c7ecc043d9606899b10b5f3db6b9c810", "valor": "200" }
+  ],
+  "operadores": [
+    { "colecao": "0x935435936ee44dbcad607ed6a7e094affc882e16", "operador": "0x2ede66c3c7ecc043d9606899b10b5f3db6b9c810" }
+  ]
+}

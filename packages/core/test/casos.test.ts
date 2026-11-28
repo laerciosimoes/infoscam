@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { analyzeInput } from '../src/analyze';
 import { createFixtureProvider } from '../src/providers/fixture';
 import { RANK, type Risco } from '../src/risk/engine';
+import { assessTransaction } from '../src/wallet/assess';
+import { parseTxRequest } from '../src/wallet/request';
 import { loadSigned, NOW } from './helpers';
 
 /**
@@ -29,13 +31,45 @@ function load(kind: 'legitimos' | 'maliciosos'): Caso[] {
     .map((f) => ({ id: `${kind}/${f.replace(/\.json$/, '')}`, ...JSON.parse(readFileSync(resolve(dir, f), 'utf8')) }));
 }
 
+/** Wallet pre-sign cases: `entrada` is the body of POST /api/transacao/decodificar. */
+interface CasoTx {
+  id: string;
+  descricao: string;
+  entrada: unknown;
+  esperado: { risco: Risco };
+}
+
+function loadTx(kind: 'legitimas' | 'maliciosas'): CasoTx[] {
+  const dir = resolve(root, 'transacoes', kind);
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => ({ id: `transacoes/${kind}/${f.replace(/\.json$/, '')}`, ...JSON.parse(readFileSync(resolve(dir, f), 'utf8')) }));
+}
+
 const legitimos = load('legitimos');
 const maliciosos = load('maliciosos');
+const txLegitimas = loadTx('legitimas');
+const txMaliciosas = loadTx('maliciosas');
 const provider = createFixtureProvider({ now: () => NOW });
 
-async function classify(c: Caso) {
+interface Classified {
+  caso: { id: string; esperado: { risco: Risco } };
+  risco: Risco;
+  flagged: boolean;
+  pontuacao: number;
+}
+
+async function classify(c: Caso): Promise<Classified> {
   const r = await analyzeInput(c.entrada, loadSigned(), NOW, provider);
   return { caso: c, risco: r.geral.risco, flagged: r.geral.risco !== 'baixo', pontuacao: r.pontuacao.geral };
+}
+
+function classifyTx(c: CasoTx): Classified {
+  const p = parseTxRequest(JSON.stringify(c.entrada));
+  if (!p.ok) throw new Error(`${c.id}: invalid request (${p.erro})`);
+  const r = assessTransaction(p.input, loadSigned(), NOW);
+  return { caso: c, risco: r.risco, flagged: r.risco !== 'baixo', pontuacao: r.pontuacao };
 }
 
 const pct = (n: number, d: number) => (d === 0 ? 0 : (100 * n) / d);
@@ -56,9 +90,26 @@ describe('case set', () => {
     expect(risco).toBe(c.esperado.risco);
   });
 
+  it('has at least 4 legitimate and 4 malicious transactions', () => {
+    expect(txLegitimas.length).toBeGreaterThanOrEqual(4);
+    expect(txMaliciosas.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it.each(txMaliciosas.map((c) => [c.id, c] as const))('%s is at least as risky as expected', (_id, c) => {
+    expect(RANK[classifyTx(c).risco]).toBeGreaterThanOrEqual(RANK[c.esperado.risco]);
+  });
+
+  it.each(txLegitimas.map((c) => [c.id, c] as const))('%s gets exactly the expected band', (_id, c) => {
+    expect(classifyTx(c).risco).toBe(c.esperado.risco);
+  });
+
   it('meets the MVP target: detection ≥ 90%, false positives ≤ 2%', async () => {
-    const leg = await Promise.all(legitimos.map(classify));
-    const mal = await Promise.all(maliciosos.map(classify));
+    const msgLeg = await Promise.all(legitimos.map(classify));
+    const msgMal = await Promise.all(maliciosos.map(classify));
+    const txLeg = txLegitimas.map(classifyTx);
+    const txMal = txMaliciosas.map(classifyTx);
+    const leg = [...msgLeg, ...txLeg];
+    const mal = [...msgMal, ...txMal];
     const detected = mal.filter((x) => x.flagged).length;
     const falsePos = leg.filter((x) => x.flagged).length;
     const all = [...leg, ...mal];
@@ -69,6 +120,8 @@ describe('case set', () => {
     const lines = [
       `[casos] maliciosos: ${detected}/${mal.length} detectados (${detection.toFixed(1)}%)`,
       `[casos] legítimos: ${falsePos}/${leg.length} falsos positivos (${fpRate.toFixed(1)}%)`,
+      `[casos]   mensagens: ${msgMal.filter((x) => x.flagged).length}/${msgMal.length} detectadas, ${msgLeg.filter((x) => x.flagged).length}/${msgLeg.length} falsos positivos`,
+      `[casos]   transações: ${txMal.filter((x) => x.flagged).length}/${txMal.length} detectadas, ${txLeg.filter((x) => x.flagged).length}/${txLeg.length} falsos positivos`,
       `[casos] faixa exata: ${exact}/${all.length}`,
       ...all
         .filter((x) => x.risco !== x.caso.esperado.risco)

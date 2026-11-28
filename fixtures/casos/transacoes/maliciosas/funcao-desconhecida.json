@@ -1,0 +1,11 @@
+{
+  "descricao": "Chamada com função desconhecida",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0xc7d81f45db45ff1d48152320809bf3cedf2f58cb",
+    "data": "0xdeadbeef000000000000000000000000000000000000000000000000000000000000002a"
+  },
+  "esperado": {
+    "risco": "atencao"
+  }
+}

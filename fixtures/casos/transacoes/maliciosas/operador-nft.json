@@ -1,0 +1,11 @@
+{
+  "descricao": "setApprovalForAll para operador fora do registro",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0x935435936ee44dbcad607ed6a7e094affc882e16",
+    "data": "0xa22cb465000000000000000000000000bad0822038f0e781b233d65bb740a24de781ca420000000000000000000000000000000000000000000000000000000000000001"
+  },
+  "esperado": {
+    "risco": "perigo"
+  }
+}

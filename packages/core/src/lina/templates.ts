@@ -90,3 +90,133 @@ export function linaMessage(i: LinaInput): string {
         : 'Não vi sinais fortes de golpe, mas isso não torna nada oficial: só é oficial o que consta no registro assinado. Na dúvida, confirme pagamentos pelo canal oficial de quem está cobrando.';
   }
 }
+
+// --- Wallet pre-sign check ------------------------------------------------------------------
+
+/** The main thing a transaction or signature does, already resolved to display strings. */
+export type AcaoTransacao =
+  /**
+   * Unlimited (or ≥ balance) approval for a counterparty outside the registry (Regra 2).
+   * `dono`: short address when the permission is over another wallet (neutral wording).
+   */
+  | { tipo: 'acesso_total'; quem: string; ativo: string; prazo: string; dono?: string }
+  /** Unlimited approval for a counterparty that IS in the registry. */
+  | { tipo: 'acesso_total_oficial'; quem: string; ativo: string }
+  /** setApprovalForAll(true) for an operator outside the registry (Regra 2). */
+  | { tipo: 'operador'; quem: string; colecao: string; itens: number }
+  /** setApprovalForAll(true) for an operator in the registry. */
+  | { tipo: 'operador_oficial'; quem: string; colecao: string }
+  /** Bounded approval (or single-NFT approval). */
+  | { tipo: 'permissao'; quem: string; quantia: string; oficial: boolean; dono?: string }
+  /** Permit2 SignatureTransfer: the spender may pull `quantia` ("até 5 USDC", "todo o seu saldo de USDC") once, to whoever it wants. */
+  | { tipo: 'saque'; quem: string; quantia: string; oficial: boolean }
+  /** Tokens or ETH leave the wallet. */
+  | { tipo: 'envio'; quem: string; quantia: string; oficial: boolean }
+  /** transferFrom of another wallet's assets: the test wallet's balance does not change. */
+  | { tipo: 'move_terceiros'; de: string; quem: string; quantia: string }
+  /** Approval set to zero / operator removed. */
+  | { tipo: 'revogacao'; quem: string; ativo: string }
+  /** The deadline or expiration already passed. */
+  | { tipo: 'expirada' }
+  /** Unknown selector, undecodable data or unknown signature type. */
+  | { tipo: 'desconhecida' }
+  /** Nothing leaves and no permission changes. */
+  | { tipo: 'nada' };
+
+export interface LinaTransacaoInput {
+  risco: Risco;
+  acao: AcaoTransacao;
+  /** Off-chain EIP-712 signature rather than an on-chain transaction. */
+  assinatura: boolean;
+  /** The simulation says the call would revert. */
+  falharia?: boolean;
+  /** The signed registry could not be trusted: nothing can be called official. */
+  registroNaoConfirmado?: boolean;
+  /** Why the band is above baixo even with official counterparties. */
+  contexto?: { contratoDesconhecido?: boolean; outraRede?: boolean; semChainId?: boolean };
+  /** Brand name from the verified registry. */
+  empresa?: string;
+}
+
+function cuidado(c: LinaTransacaoInput['contexto']): string {
+  if (c?.outraRede) return 'a assinatura é para outra rede';
+  if (c?.semChainId) return 'a assinatura não diz a rede e valeria em qualquer uma';
+  if (c?.contratoDesconhecido) return 'o contrato chamado não consta no registro oficial';
+  return 'veja os motivos abaixo';
+}
+
+/**
+ * Lina for the pre-sign check: 1–2 sentences saying what leaves, to whom, and the permission granted.
+ * Example: "Pare um instante: esta transação daria a 0x9f3a…30c1 acesso a TODO o seu saldo de USDC,
+ * para sempre. A Aurora Investimentos nunca pede isso; confirme pelo canal oficial antes de assinar."
+ */
+export function linaTransacao(i: LinaTransacaoInput): string {
+  const oque = i.assinatura ? 'esta assinatura' : 'esta transação';
+  const Oque = i.assinatura ? 'Esta assinatura' : 'Esta transação';
+  // An off-chain signature costs no fee and shows no transaction: say so inside the same sentence.
+  const oqueAviso = i.assinatura ? 'esta assinatura, que não custa taxa nem aparece como transação,' : 'esta transação';
+  const OqueAviso = i.assinatura ? 'Esta assinatura, que não custa taxa nem aparece como transação,' : 'Esta transação';
+  const nunca = i.empresa ? `A ${i.empresa} nunca pede isso` : 'Nenhuma empresa séria pede isso';
+  const a = i.acao;
+  const cautela = i.risco !== 'baixo';
+  const masCuidado = `, mas há sinais que pedem cuidado: ${cuidado(i.contexto)}. Confirme pelo canal oficial antes de assinar.`;
+
+  if (i.registroNaoConfirmado && i.risco !== 'perigo') {
+    return 'Não consegui confirmar o registro oficial agora, então nenhum endereço pode ser tratado como oficial. Não assine nada antes de confirmar pelo canal oficial.';
+  }
+
+  if (i.falharia && a.tipo !== 'envio' && a.tipo !== 'nada' && a.tipo !== 'move_terceiros') {
+    return `${Oque} falharia na rede e não teria efeito: você não tem o que ela tenta liberar. Não assine sem entender por que ela foi pedida.`;
+  }
+
+  switch (a.tipo) {
+    case 'acesso_total':
+      if (a.dono) {
+        return `Pare um instante: ${oqueAviso} daria a ${a.quem} permissão ILIMITADA sobre o ${a.ativo} da carteira ${a.dono}, ${a.prazo}. ${nunca}; confirme pelo canal oficial antes de assinar.`;
+      }
+      return `Pare um instante: ${oqueAviso} daria a ${a.quem} acesso a TODO o seu saldo de ${a.ativo}, ${a.prazo}. ${nunca}; confirme pelo canal oficial antes de assinar.`;
+    case 'saque':
+      if (a.oficial && !cautela) {
+        return `${Oque} permite que ${a.quem}, que consta no registro oficial, tire uma vez ${a.quantia} da sua carteira. Confira se é o valor que você esperava antes de assinar.`;
+      }
+      return `Pare um instante: ${oqueAviso} permitiria que ${a.quem} tirasse de uma vez ${a.quantia} da sua carteira, para quem quiser. ${a.oficial ? 'Há sinais que pedem cuidado' : nunca}; confirme pelo canal oficial antes de assinar.`;
+    case 'operador':
+      return `Pare um instante: esta transação deixaria ${a.quem} mover TODOS os seus ${a.itens > 1 ? `${a.itens} itens` : 'itens'} da ${a.colecao}, para sempre. ${nunca}; confirme pelo canal oficial antes de assinar.`;
+    case 'acesso_total_oficial':
+      return `${Oque} daria a ${a.quem}, que consta no registro oficial, acesso a TODO o seu saldo de ${a.ativo}, sem limite. Prefira aprovar só o valor da operação e confirme pelo canal oficial.`;
+    case 'operador_oficial':
+      return `Esta transação deixaria ${a.quem}, que consta no registro oficial, mover todos os seus itens da ${a.colecao}. Só continue se você mesmo pediu isso pelo canal oficial.`;
+    case 'permissao': {
+      const deQuem = a.dono ? `da carteira ${a.dono}` : 'da sua carteira';
+      if (a.oficial) {
+        return cautela
+          ? `${Oque} permite que ${a.quem}, que consta no registro oficial, use até ${a.quantia} ${deQuem}${masCuidado}`
+          : `${Oque} permite que ${a.quem}, que consta no registro oficial, use até ${a.quantia} ${deQuem}. Confira se é o valor que você esperava antes de assinar.`;
+      }
+      return `${OqueAviso} permitiria que ${a.quem}, um endereço fora do registro oficial, use até ${a.quantia} ${deQuem}. Não assine sem confirmar pelo canal oficial.`;
+    }
+    case 'envio':
+      if (i.falharia) {
+        return `Esta transação tentaria enviar ${a.quantia} para ${a.quem}, mais do que você tem, e falharia. ${a.oficial ? 'Confira o valor antes de assinar.' : 'Esse endereço não consta no registro oficial; não assine sem confirmar pelo canal oficial.'}`;
+      }
+      if (a.oficial) {
+        return cautela
+          ? `Esta transação envia ${a.quantia} para ${a.quem}, que consta no registro oficial${masCuidado}`
+          : `Esta transação envia ${a.quantia} para ${a.quem}, que consta no registro oficial. Confira se é o valor que você esperava antes de assinar.`;
+      }
+      return `Esta transação envia ${a.quantia} da sua carteira para ${a.quem}, um endereço que não consta no registro oficial. Se não foi você quem pediu, não assine e confirme pelo canal oficial.`;
+    case 'move_terceiros':
+      return `Esta transação move ${a.quantia} de outra carteira (${a.de}) para ${a.quem}; o saldo da sua carteira não muda. Não assine sem entender por que pediram isso a você e confirme pelo canal oficial.`;
+    case 'revogacao':
+      return `${Oque} remove a permissão de ${a.quem} sobre ${a.ativo}; nada sai da sua carteira.`;
+    case 'expirada':
+      return `${Oque} já expirou e não teria efeito. Mesmo assim, desconfie de quem pediu e confirme pelo canal oficial.`;
+    case 'desconhecida':
+      return `Não foi possível entender ${oque}, então não dá para saber o que sai da sua carteira. Não assine sem confirmar pelo canal oficial.`;
+    case 'nada':
+      if (i.falharia) return `${Oque} falharia e não move nenhum ativo da sua carteira. Só assine o que você mesmo pediu pelo canal oficial.`;
+      return cautela
+        ? `${Oque} não move nenhum ativo da sua carteira, mas há sinais que pedem cuidado: ${cuidado(i.contexto)}. Só assine o que você mesmo pediu pelo canal oficial.`
+        : `${Oque} não move nenhum ativo da sua carteira. Mesmo assim, só assine o que você mesmo pediu pelo canal oficial.`;
+  }
+}

@@ -5,7 +5,8 @@
   "type": "module",
   "license": "MIT",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./limits": "./src/wallet/limits.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -15,6 +16,7 @@
     "@noble/ed25519": "^3.2.0",
     "@noble/hashes": "^2.4.0",
     "tldts": "^7.6.2",
+    "viem": "2.57.19",
     "zod": "^4.6.7"
   },
   "devDependencies": {

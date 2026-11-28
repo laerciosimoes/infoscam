@@ -39,7 +39,7 @@ as regras decisivas, que impõem uma faixa mínima para que um sinal gravíssimo
 | Domínio e infraestrutura | 25 |
 | Conteúdo da mensagem | 25 |
 | Pagamento (Pix) | 15 |
-| Carteira e transação | 15 (sem sinais ainda) |
+| Carteira e transação | 15 |
 
 | Faixa | Pontos | Mensagem |
 |-------|--------|----------|
@@ -50,6 +50,7 @@ as regras decisivas, que impõem uma faixa mínima para que um sinal gravíssimo
 Regras decisivas:
 
 - **Regra 1:** pedido de palavras de recuperação (seed phrase) ou senha de carteira = `perigo`, sempre.
+- **Regra 2:** aprovação ilimitada ou ≥ saldo (`approve`, `increaseAllowance`, `permit` EIP-2612, Permit2) ou `setApprovalForAll(operador, true)` para endereço fora do registro = `perigo`, sempre (veja [Antes de assinar](#antes-de-assinar-carteira)).
 - **Regra 3:** item no registro assinado com assinatura válida = `OFICIAL`; os analisadores nem rodam para ele.
 - Domínio recém-criado que imita um domínio oficial (ou usa homoglifos) = `perigo`.
 - Taxa para liberar dinheiro + chave Pix fora do registro = `perigo`.
@@ -88,6 +89,13 @@ calibração semanal.
 | `texto_taxa_liberacao` | conteúdo | 15 | atenção | cobra "taxa de liberação/desbloqueio/saque" |
 | `texto_urgencia` | conteúdo | 10 | | "hoje", "urgente", "bloqueado", "prazo"... |
 | `texto_ganho_garantido` | conteúdo | 10 | | "retorno garantido", "dobre seu dinheiro" |
+| `carteira_aprovacao_ilimitada` | carteira | 15 | perigo | aprovação ilimitada ou ≥ saldo para endereço fora do registro (Regra 2) |
+| `carteira_operador_nft` | carteira | 15 | perigo | `setApprovalForAll(true)` para operador fora do registro (Regra 2) |
+| `carteira_aprovacao_ampla` | carteira | 10 | atenção | aprovação ilimitada ou operador de NFT, mesmo para endereço oficial |
+| `carteira_destino_desconhecido` | carteira | 10 | atenção | destinatário, gastador ou contrato fora do registro |
+| `carteira_funcao_desconhecida` | carteira | 10 | atenção | seletor desconhecido, dados ilegíveis ou tipo de assinatura desconhecido |
+| `carteira_permit` | carteira | 5 | | assinatura fora da rede (permit/Permit2), sem taxa e sem aviso |
+| `carteira_contrato_oficial` | carteira | 0 | | informativo: contrato, destino ou gastador consta no registro |
 
 O analisador de texto ignora avisos que negam o pedido ("a Aurora nunca pede suas 12 palavras").
 Quando um fato externo não pode ser consultado (tempo esgotado, erro ou entidade desconhecida), entra um
@@ -104,7 +112,8 @@ orçamento de 8 s. Provedores reais (RDAP, BrasilAPI) entram depois, atrás da m
 ### Conjunto de casos e métricas
 
 `fixtures/casos/legitimos/*.json` e `fixtures/casos/maliciosos/*.json` trazem a entrada e a faixa
-esperada. O teste `packages/core/test/casos.test.ts` calcula a taxa de detecção (malicioso com faixa
+esperada; `fixtures/casos/transacoes/{legitimas,maliciosas}/*.json` trazem o corpo de uma chamada a
+`/api/transacao/decodificar` e a faixa esperada, e entram nas mesmas métricas (com uma linha separada). O teste `packages/core/test/casos.test.ts` calcula a taxa de detecção (malicioso com faixa
 `atencao` ou `perigo`) e a de falsos positivos (legítimo com faixa diferente de `baixo`) e exige
 detecção ≥ 90% e falsos positivos ≤ 2% (meta do briefing). As métricas aparecem em todo `pnpm test`;
 para ver só elas:
@@ -113,14 +122,65 @@ para ver só elas:
 pnpm --filter @pegafraude/core exec vitest run test/casos.test.ts
 ```
 
+## Antes de assinar (carteira)
+
+A carteira mostra hexadecimal; `/carteira` mostra em português o que a transação faria. Nada é conectado,
+assinado ou enviado: a página usa uma **carteira de teste fictícia** embutida e a simulação roda sobre
+fixtures, sem RPC e sem rede.
+
+- **O que é decodificado** (por seletor de 4 bytes, ABIs mínimas com `viem`): ERC-20 `transfer`,
+  `transferFrom`, `approve`, `increaseAllowance`; ERC-721/1155 `setApprovalForAll`, `safeTransferFrom`,
+  `safeBatchTransferFrom`, `transferFrom`, `approve` de um item; EIP-2612 `permit(...)` enviado na rede;
+  Permit2 `approve`; envio de ETH (sem `data`). Assinaturas EIP-712 (typed data) por `primaryType`: `Permit`
+  (EIP-2612 e o estilo DAI), `PermitSingle` e `PermitBatch` (Permit2 AllowanceTransfer) e
+  `PermitTransferFrom`, `PermitBatchTransferFrom` e as variantes `...WitnessTransferFrom` (Permit2
+  SignatureTransfer: um saque único do valor permitido para quem o gastador escolher; gastador fora do
+  registro = `perigo`). A estrutura declarada em `types` precisa ser exatamente a do padrão (nomes, tipos e
+  ordem); se não for, a assinatura é tratada como desconhecida ("estrutura diferente do padrão").
+  Seletor desconhecido, dados truncados ou tipo de assinatura desconhecido = no mínimo `atencao`.
+  **Ainda não decodificado:** ordens do Seaport (`OrderComponents`), comuns em golpes de NFT; hoje elas caem
+  em "tipo de assinatura desconhecido" (`atencao`).
+- **Prazos e rede.** Prazo (`deadline`, `sigDeadline`, `expiration`, `expiry`) já vencido aparece como "já
+  expirou; não teria efeito" e a permissão não é mostrada como concedida. Assinatura sem `chainId` ("vale
+  em qualquer rede") ou para outra rede = no mínimo `atencao`.
+- **Quem é quem.** Contratos e carteiras oficiais vêm só do registro assinado (`wallets` e `contracts`).
+  A lista de tokens fictícia (`fixtures/world/tokens.json`: AURX, USDC de teste, uma coleção de NFTs e o
+  Permit2) só dá nome e casas decimais; ela nunca torna nada oficial. Registro com assinatura inválida ou
+  vencido = nada é oficial (fail-closed) e a resposta nunca fica abaixo de `atencao`.
+- **Simulação.** Os efeitos são aplicados a uma cópia do estado de `fixtures/world/wallet.json`
+  (0,5 ETH, 300 AURX, 1.250 USDC, 3 NFTs, uma permissão antiga de 200 USDC e um operador antigo, para
+  testar a revogação). A resposta traz antes/depois de cada saldo, permissão e operador tocados. Se o
+  saldo não basta, a simulação avisa "saldo insuficiente; a transação falharia".
+- **Valores.** `bigint` com as casas decimais do token, formato pt-BR. "Ilimitado" = ≥ 2^255 (inclui
+  `MAX_UINT256`); no Permit2, `MAX_UINT160`. Endereços são comparados sem diferenciar maiúsculas; um
+  endereço com maiúsculas/minúsculas misturadas cujo checksum EIP-55 não confere é recusado (400).
+- **Risco.** Regra 2 acima; envio ou permissão limitada para endereço fora do registro = `atencao`;
+  operação com contrato e destino oficiais dentro do saldo = `baixo` ("operação com contrato oficial");
+  revogação (`approve(x, 0)`, `setApprovalForAll(x, false)`) = `baixo`.
+- **Lina** diz o que sai, para quem e a permissão concedida em 1–2 frases, por exemplo: "Pare um
+  instante: esta transação daria a 0x9f3a…30c1 acesso a TODO o seu saldo de USDC, para sempre. A Aurora
+  Investimentos nunca pede isso; confirme pelo canal oficial antes de assinar."
+
+Como testar: abra `/carteira` e clique num exemplo ("Aprovação ilimitada", "Operador de NFT",
+"Assinatura permit", "Compra oficial"...), ou cole `para`/`data`/`valor` ou o JSON EIP-712 que uma
+carteira pediria. Os exemplos são os mesmos casos de `fixtures/casos/transacoes/`, que entram nas
+métricas do conjunto de casos.
+
+```bash
+curl -s localhost:3000/api/transacao/decodificar -H 'content-type: application/json' \
+  -d '{"rede":"sepolia","para":"0x469a7d5391657e17116d9e54b680848b1334a0fc","data":"0x095ea7b30000000000000000000000009f3ad0ae3eb64b4500e1a436d7dfcb4cb07230c1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"}'
+```
+
 ### Páginas e API
 
 | Rota | O que faz |
 |------|-----------|
 | `/` | Página inicial |
 | `/verificar` | Caixa única, botões de exemplo, resumo da Lina, vereditos, faixa de risco e motivos por item |
+| `/carteira` | Antes de assinar: carteira de teste, exemplos, decodificação, antes/depois, risco e Lina |
 | `/oficial` | Baixa o registro e verifica a assinatura **no navegador** com a chave fixada |
 | `GET /api/registro` | Payload + assinatura (`{ payload, signature }`) |
+| `POST /api/transacao/decodificar` | `{ "rede": "sepolia", "para": "0x…", "data": "0x…", "valor"?: "wei" }` ou `{ "typedData": {...} }` (até 20.000 caracteres) → `{ tipo, kind, funcao, parametros, contrato, efeitos[{ativo, antes, depois, tipo}], falharia, risco, motivos, lina, registro, carteira }`, sem pontuação |
 | `POST /api/verificar` | `{ "entrada": "..." }` (até 5.000 caracteres) → `{ itens[{tipo, valor, veredito, risco?, motivos}], geral{risco, lina, motivos}, registro, mensagem? }` |
 
 ```bash
@@ -145,10 +205,11 @@ Estrutura:
 ```
 apps/web/          Next.js (App Router): páginas e /api
 packages/core/     funções puras: JSON canônico, verificação do registro, detector, oráculo,
-                   analisadores (analyzers/), motor de risco (risk/), Lina (lina/), provedores (providers/)
+                   analisadores (analyzers/), motor de risco (risk/), Lina (lina/), provedores (providers/),
+                   decodificador e simulação de transações (wallet/)
 registry/          registro.json (payload) + registro.sig.json (assinatura)
-fixtures/world/    mundo fictício: domínios (idade, TLS, DMARC) e CNPJs (dados da Receita)
-fixtures/casos/    conjunto de casos legítimos e maliciosos
+fixtures/world/    mundo fictício: domínios (idade, TLS, DMARC), CNPJs (dados da Receita), tokens e carteira de teste
+fixtures/casos/    conjunto de casos legítimos e maliciosos (mensagens e transações)
 scripts/           gen-keypair.ts, sign-registry.ts
 ```
 
@@ -173,10 +234,16 @@ ou se a chave não corresponder à chave pública fixada. O registro atual vale 
 (30 dias, cobrindo a cerimônia de 07/12). Depois disso o sistema responde `NAO_FOI_POSSIVEL_CONFIRMAR` até
 ser reassinado com novas datas.
 
+## Créditos
+
+Lina © GLINA — kit oficial para participantes do Hacklab Glina 2026. As poses em `apps/web/public/lina/`
+aparecem ao lado das frases da Lina (perigo → alerta, atenção → pensando, baixo → comemorando).
+
 ## Licenças
 
 Código do projeto: MIT. Dependências de produção só com licenças permissivas (MIT, Apache-2.0, BSD,
-ISC, 0BSD). Exceção a registrar: `caniuse-lite`, usado internamente pelo Next.js, é CC-BY-4.0
+ISC, 0BSD). `viem` (MIT) está fixado na versão exata 2.57.19 e é usado só para decodificar ABI e validar
+typed data. Exceção a registrar: `caniuse-lite`, usado internamente pelo Next.js, é CC-BY-4.0
 (atribuição, não copyleft). O pacote opcional `sharp` do Next.js (binários libvips sob LGPL) é ignorado
 via `ignoredOptionalDependencies` em `pnpm-workspace.yaml`. Confira com:
 

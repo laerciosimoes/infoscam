@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { EntityType, PublicAnalysis, Risco, Veredito } from '@pegafraude/core';
+import { LinaPose } from '../lina-pose';
 
 const MAX_CHARS = 5000;
 const FAIL_CLOSED = 'Não foi possível confirmar agora. Não pague nada e procure o canal oficial.';
@@ -149,19 +150,22 @@ export function Verifier() {
         {result && (
           <>
             <h2>Resultado</h2>
-            <div className={`card lina ${result.geral.risco}`}>
-              <div className="row">
-                <strong>Lina</strong>
-                <span className={`chip risk ${result.geral.risco}`}>Mensagem: {RISK_LABEL[result.geral.risco]}</span>
+            <div className={`card lina with-pose ${result.geral.risco}`}>
+              <LinaPose risco={result.geral.risco} />
+              <div>
+                <div className="row">
+                  <strong>Lina</strong>
+                  <span className={`chip risk ${result.geral.risco}`}>Mensagem: {RISK_LABEL[result.geral.risco]}</span>
+                </div>
+                <p className="lina-text">{result.geral.lina}</p>
+                {result.geral.motivos.length > 0 && (
+                  <ul className="plain motivos">
+                    {result.geral.motivos.map((m) => (
+                      <li key={m}>{m}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
-              <p className="lina-text">{result.geral.lina}</p>
-              {result.geral.motivos.length > 0 && (
-                <ul className="plain motivos">
-                  {result.geral.motivos.map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
-              )}
             </div>
             {result.mensagem && <p className="muted">{capitalize(result.mensagem)}.</p>}
             {result.itens.map((item, i) => (
