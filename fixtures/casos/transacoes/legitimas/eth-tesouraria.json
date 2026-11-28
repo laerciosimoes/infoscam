@@ -1,0 +1,12 @@
+{
+  "descricao": "Envio de 0,05 ETH para a Tesouraria Aurora",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0xe4b5a0590002bc1c9d0e5f4fd98749ffd51d5451",
+    "data": "0x",
+    "valor": "50000000000000000"
+  },
+  "esperado": {
+    "risco": "baixo"
+  }
+}

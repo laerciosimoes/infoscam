@@ -1,9 +1,13 @@
 import Link from 'next/link';
+import { LinaPose } from './lina-pose';
 
 export default function Home() {
   return (
     <>
-      <h1>Recebeu uma mensagem em nome da sua corretora? Confira antes de pagar.</h1>
+      <div className="hero">
+        <LinaPose pose="ola" />
+        <h1>Recebeu uma mensagem em nome da sua corretora? Confira antes de pagar.</h1>
+      </div>
       <p className="muted">
         O PegaFraude compara o que você recebeu com o registro oficial da empresa, assinado digitalmente.
         Só é OFICIAL o que está no registro e tem assinatura válida. Sem login, sem instalar nada.
@@ -11,6 +15,10 @@ export default function Home() {
       <div className="card">
         <h2 style={{ marginTop: 0 }}><Link href="/verificar">Verificar agora</Link></h2>
         <p>Cole um link, CNPJ, chave Pix, carteira, código de sessão ou a mensagem inteira.</p>
+      </div>
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}><Link href="/carteira">Antes de assinar na carteira</Link></h2>
+        <p>Veja em português o que uma transação ou assinatura faria: o que sai da carteira, para quem e que permissão fica concedida. Usa uma carteira de teste fictícia, sem conectar nada.</p>
       </div>
       <div className="card">
         <h2 style={{ marginTop: 0 }}><Link href="/oficial">Ver o registro oficial</Link></h2>

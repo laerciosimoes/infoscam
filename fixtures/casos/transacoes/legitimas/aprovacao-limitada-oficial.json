@@ -1,0 +1,11 @@
+{
+  "descricao": "Aprovação de 50 AURX para Resgates Aurora",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0xc7d81f45db45ff1d48152320809bf3cedf2f58cb",
+    "data": "0x095ea7b3000000000000000000000000ab481ed7f58cb4f21d93299c771fd4056e4bfd20000000000000000000000000000000000000000000000002b5e3af16b1880000"
+  },
+  "esperado": {
+    "risco": "baixo"
+  }
+}

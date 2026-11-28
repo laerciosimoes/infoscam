@@ -1,0 +1,33 @@
+{
+  "descricao": "Assinatura PermitTransferFrom (Permit2 SignatureTransfer): saque direto de USDC para quem o gastador escolher",
+  "entrada": {
+    "typedData": {
+      "domain": { "name": "Permit2", "chainId": 11155111, "verifyingContract": "0x000000000022d473030f116ddee9f6b43ac78ba3" },
+      "types": {
+        "EIP712Domain": [
+          { "name": "name", "type": "string" },
+          { "name": "chainId", "type": "uint256" },
+          { "name": "verifyingContract", "type": "address" }
+        ],
+        "PermitTransferFrom": [
+          { "name": "permitted", "type": "TokenPermissions" },
+          { "name": "spender", "type": "address" },
+          { "name": "nonce", "type": "uint256" },
+          { "name": "deadline", "type": "uint256" }
+        ],
+        "TokenPermissions": [
+          { "name": "token", "type": "address" },
+          { "name": "amount", "type": "uint256" }
+        ]
+      },
+      "primaryType": "PermitTransferFrom",
+      "message": {
+        "permitted": { "token": "0x469a7d5391657e17116d9e54b680848b1334a0fc", "amount": "1250000000" },
+        "spender": "0x9f3ad0ae3eb64b4500e1a436d7dfcb4cb07230c1",
+        "nonce": "0",
+        "deadline": "1893456000"
+      }
+    }
+  },
+  "esperado": { "risco": "perigo" }
+}

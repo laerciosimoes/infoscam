@@ -28,3 +28,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-analisadores-risco.md`
   summary: Test the MAX_LOOKUPS cap.
   evidence: No test exercises the per-request lookup cap.
+- source_spec: `_bmad-output/implementation-artifacts/spec-decodificador-carteira.md`
+  summary: Decode Seaport OrderComponents (NFT marketplace listing signatures used by drainers).
+  evidence: Falls to "desconhecida" (atenção); README states the gap.

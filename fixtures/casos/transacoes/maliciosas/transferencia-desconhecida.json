@@ -1,0 +1,11 @@
+{
+  "descricao": "Envio de 500 USDC para endereço fora do registro",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0x469a7d5391657e17116d9e54b680848b1334a0fc",
+    "data": "0xa9059cbb00000000000000000000000012342ede66c3c7ecc043d9606899b10b5f3db6b9000000000000000000000000000000000000000000000000000000001dcd6500"
+  },
+  "esperado": {
+    "risco": "atencao"
+  }
+}

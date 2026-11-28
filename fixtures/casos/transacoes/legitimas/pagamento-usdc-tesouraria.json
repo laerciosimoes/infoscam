@@ -1,0 +1,11 @@
+{
+  "descricao": "Pagamento de 100 USDC para a Tesouraria Aurora",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0x469a7d5391657e17116d9e54b680848b1334a0fc",
+    "data": "0xa9059cbb000000000000000000000000e4b5a0590002bc1c9d0e5f4fd98749ffd51d54510000000000000000000000000000000000000000000000000000000005f5e100"
+  },
+  "esperado": {
+    "risco": "baixo"
+  }
+}

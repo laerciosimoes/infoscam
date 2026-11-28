@@ -1,0 +1,66 @@
+{
+  "descricao": "Assinatura Permit de 10 AURX para Resgates Aurora",
+  "entrada": {
+    "typedData": {
+      "domain": {
+        "name": "Token AURX (teste)",
+        "version": "1",
+        "chainId": 11155111,
+        "verifyingContract": "0xc7d81f45db45ff1d48152320809bf3cedf2f58cb"
+      },
+      "types": {
+        "EIP712Domain": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "string"
+          },
+          {
+            "name": "chainId",
+            "type": "uint256"
+          },
+          {
+            "name": "verifyingContract",
+            "type": "address"
+          }
+        ],
+        "Permit": [
+          {
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256"
+          },
+          {
+            "name": "nonce",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          }
+        ]
+      },
+      "primaryType": "Permit",
+      "message": {
+        "owner": "0x4108c12ef23bc03944598f317b71d3d6c65c7f70",
+        "spender": "0xab481ed7f58cb4f21d93299c771fd4056e4bfd20",
+        "value": "10000000000000000000",
+        "nonce": "0",
+        "deadline": "1893456000"
+      }
+    }
+  },
+  "esperado": {
+    "risco": "baixo"
+  }
+}
