@@ -8,6 +8,7 @@ import {
 } from '@pegafraude/core';
 import { readBodyCapped } from '@/lib/body';
 import { getSignedRegistry } from '@/lib/registry';
+import { guard, observe } from '@/lib/sentinel/limiter';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,12 @@ export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 const TOO_LARGE = () => Response.json({ erro: MSG_BODY_TOO_LARGE }, { status: 413, headers: NO_STORE });
 
+const ROTA = '/api/transacao/decodificar';
+
 export async function POST(request: Request) {
+  const { ipHash, blocked } = await guard(request, ROTA);
+  if (blocked) return blocked;
+
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > MAX_TX_BODY_BYTES) return TOO_LARGE();
 
@@ -37,7 +43,11 @@ export async function POST(request: Request) {
 
   try {
     const result = assessTransaction(req.input, getSignedRegistry(), new Date());
-    if (!result.registro.dentro_da_validade) console.error('[transacao] registry not trusted', result.registro);
+    if (!result.registro.dentro_da_validade) {
+      console.error('[transacao] registry not trusted', result.registro);
+      const motivo = result.registro.assinatura_valida ? 'fora da validade' : 'assinatura inválida';
+      observe((s, now) => s.registryUntrusted(ipHash, ROTA, motivo, now));
+    }
     // The numeric score never leaves the server.
     return Response.json(publicTxAssessment(result), { headers: NO_STORE });
   } catch (err) {

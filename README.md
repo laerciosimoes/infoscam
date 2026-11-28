@@ -1,10 +1,11 @@
 # PegaFraude
 
-Verificador público para o investidor conferir, em segundos, se um link, CNPJ, chave Pix, carteira,
-código de sessão, comunicado ou uma mensagem inteira é **oficial**, comparando com um registro oficial assinado
-digitalmente (Ed25519). Demonstração do Hacklab GLINA, Desafio 10. A demo abre direto no navegador:
-sem login, sem conta, sem instalar nada. Em `/verificar` a consulta é feita pelo servidor (`/api/verificar`);
-a conferência da assinatura que não depende do servidor fica em `/oficial`, executada no seu navegador.
+**Transformar a confiança digital em algo verificável.**
+
+O PegaFraude ajuda o investidor a conferir, em segundos, se um link, CNPJ, chave Pix, carteira, código de
+sessão, comunicado, transação ou uma mensagem inteira é **oficial**, comparando com um registro oficial
+assinado digitalmente (Ed25519). Também defende a si mesmo contra abuso. Demonstração do Hacklab GLINA,
+Desafio 10. A demo abre direto no navegador: sem login, sem conta, sem instalar nada.
 
 > **Todos os dados são fictícios.** A empresa "Aurora Investimentos S.A. (fictícia)", os domínios
 > `.example`, o CNPJ `12.345.678/0001-95` (dígitos verificadores válidos, mas inventado), as chaves Pix,
@@ -12,7 +13,26 @@ a conferência da assinatura que não depende do servidor fica em `/oficial`, ex
 > analisadores (`fixtures/world`: idade de domínios, certificados, DMARC, dados de CNPJ de terceiros, CPF
 > `123.456.789-09`) existem só para a demonstração.
 
-## Como funciona
+## Três momentos, cinco módulos
+
+| Momento | Pergunta | Módulos | Páginas |
+|---------|----------|---------|---------|
+| **Antes de confiar** | A mensagem, o link ou a carteira são reconhecidos pela instituição? Existem indícios de golpe? | PegaFraude Trust, PegaFraude Shield, PegaFraude Guardian | `/oficial`, `/comunicados`; `/verificar`, `/protocolo`, `/assessor`; quadros da Lina |
+| **Antes de autorizar** | O que acontecerá com meu dinheiro e meus ativos se eu confirmar esta transação? | PegaFraude SafeSign, PegaFraude Guardian | `/carteira` |
+| **Antes de registrar** | O sistema que escreve na blockchain tem controles capazes de impedir operações indevidas? | PegaFraude Sentinel | `/sentinel`, `/incidente` |
+
+- **PegaFraude Trust**: infraestrutura de confiança digital (registro oficial assinado, com validade e versão).
+- **PegaFraude Shield**: central de proteção ao investidor (verificador, protocolo, código de sessão).
+- **PegaFraude Guardian**: a Lina, que explica riscos em linguagem simples.
+- **PegaFraude SafeSign**: proteção antes da assinatura (decodificador de transações).
+- **PegaFraude Sentinel**: monitoramento e defesa da aplicação (limites, eventos, incidentes, carga).
+
+## Antes de confiar
+
+### PegaFraude Trust
+
+_Infraestrutura de confiança digital._ Em `/verificar` a consulta é feita pelo servidor (`/api/verificar`);
+a conferência da assinatura que não depende do servidor fica em `/oficial`, executada no seu navegador.
 
 - **Oráculo fail-closed.** Um item só é `OFICIAL` se estiver no registro **e** a assinatura conferir com a
   chave pública fixada no código **e** o registro estiver dentro da validade. Assinatura inválida,
@@ -20,6 +40,26 @@ a conferência da assinatura que não depende do servidor fica em `/oficial`, ex
 - **Chave pública fixada** em `packages/core/src/registry/public-key.ts`. O navegador não confia em chave
   servida junto com o registro.
 - **Assinatura sobre JSON canônico** (chaves ordenadas, sem espaços) do payload `registry/registro.json`.
+
+Como assinar uma nova versão do registro: veja [Assinando o registro](#assinando-o-registro).
+
+#### Comunicados com selo
+
+- Cada comunicado oficial consta no registro assinado (`comunicados`: `id`, `titulo`, `data`, `resumo`,
+  `canal`) com número `PF-C-AAAA-NNN`. `/comunicados` lista os do registro verificado, cada um com o selo
+  (número + "confira em pegafraude…/verificar?c=ID").
+- Colar o número (ou abrir `/verificar?c=PF-C-2026-001`, que preenche e verifica sozinho) mostra `OFICIAL` e o
+  texto oficial. Número que não consta = `NAO_RECONHECIDO`, "comunicado não consta no registro oficial".
+- O texto do selo não traz domínio de propósito: o investidor digita o endereço do PegaFraude. Uma imagem de
+  selo, sozinha, não prova nada.
+- Uma mensagem com um selo verdadeiro e um link falso continua no mínimo `atencao` (regra da mensagem mista);
+  um selo verdadeiro junto de um pedido de taxa, Pix ou senha também (o registro guarda o resumo do comunicado:
+  o que a mensagem pedir além dele não é oficial).
+
+### PegaFraude Shield
+
+_Central de proteção ao investidor._
+
 - **Uma caixa só.** O detector reconhece links, CNPJ, Pix (e-mail, telefone, chave aleatória), carteiras
   EVM, códigos de sessão `PF-123456` e números de comunicado `PF-C-2026-001`, tanto num valor solto quanto
   numa mensagem inteira colada.
@@ -29,7 +69,7 @@ a conferência da assinatura que não depende do servidor fica em `/oficial`, ex
   resume o resultado em uma ou duas frases.
 - Nenhuma pontuação numérica de risco é exposta nas respostas públicas: só a faixa (`risco`) e os `motivos`.
 
-## Modelo de risco
+#### Modelo de risco
 
 Pontuação de 0 a 100 = soma dos grupos, cada grupo limitado ao seu teto (briefing, seção 05). Depois entram
 as regras decisivas, que impõem uma faixa mínima para que um sinal gravíssimo não seja diluído.
@@ -51,7 +91,7 @@ as regras decisivas, que impõem uma faixa mínima para que um sinal gravíssimo
 Regras decisivas:
 
 - **Regra 1:** pedido de palavras de recuperação (seed phrase) ou senha de carteira = `perigo`, sempre.
-- **Regra 2:** aprovação ilimitada ou ≥ saldo (`approve`, `increaseAllowance`, `permit` EIP-2612, Permit2) ou `setApprovalForAll(operador, true)` para endereço fora do registro = `perigo`, sempre (veja [Antes de assinar](#antes-de-assinar-carteira)).
+- **Regra 2:** aprovação ilimitada ou ≥ saldo (`approve`, `increaseAllowance`, `permit` EIP-2612, Permit2) ou `setApprovalForAll(operador, true)` para endereço fora do registro = `perigo`, sempre (veja [PegaFraude SafeSign](#pegafraude-safesign-antes-de-assinar)).
 - **Regra 3:** item no registro assinado com assinatura válida = `OFICIAL`; os analisadores nem rodam para ele.
 - Domínio recém-criado que imita um domínio oficial (ou usa homoglifos) = `perigo`.
 - Taxa para liberar dinheiro + chave Pix fora do registro = `perigo`.
@@ -62,7 +102,7 @@ O risco da mensagem (`geral.risco`) é o pior entre a soma de todos os sinais e 
 Pesos, tetos, faixas e combinações ficam numa única tabela em `packages/core/src/risk/engine.ts`, para a
 calibração semanal.
 
-### Sinais
+##### Sinais
 
 | Sinal | Grupo | Peso | Faixa mínima | Explicação |
 |-------|-------|------|--------------|------------|
@@ -103,14 +143,14 @@ Quando um fato externo não pode ser consultado (tempo esgotado, erro ou entidad
 motivo informativo de peso zero ("não foi possível consultar a idade do domínio"); isso nunca torna um
 item oficial.
 
-### Fatos externos
+##### Fatos externos
 
 Idade do domínio, certificado, DMARC e dados cadastrais do CNPJ vêm de um provedor assíncrono
 (`WorldProvider`). No MVP ele é o mundo fictício em `fixtures/world/*.json` (idades relativas ao momento
 da consulta, para a demo não envelhecer). Cada consulta tem timeout de 3 s e a requisição inteira tem
 orçamento de 8 s. Provedores reais (RDAP, BrasilAPI) entram depois, atrás da mesma interface.
 
-### Conjunto de casos e métricas
+##### Conjunto de casos e métricas
 
 `fixtures/casos/legitimos/*.json` e `fixtures/casos/maliciosos/*.json` trazem a entrada e a faixa
 esperada; `fixtures/casos/transacoes/{legitimas,maliciosas}/*.json` trazem o corpo de uma chamada a
@@ -123,13 +163,13 @@ para ver só elas:
 pnpm --filter @pegafraude/core exec vitest run test/casos.test.ts
 ```
 
-## Protocolo de verificação
+#### Protocolo de verificação
 
 `/protocolo` ("Isto é oficial?") ensina os 3 passos ao investidor: 1) não clique, digite o endereço do
 PegaFraude; 2) cole no verificador; 3) na ligação, peça o código de sessão e confira. Traz também a lista
 "a Aurora nunca pede" (senha, 12 palavras, taxa de liberação, Pix para pessoa física, instalar app por link).
 
-### Códigos de sessão ao vivo (app do assessor)
+#### Códigos de sessão ao vivo (app do assessor)
 
 - `/assessor` é uma **demonstração do app oficial do assessor**, sem login: escolha o assessor, veja o
   código `PF-` de 6 dígitos, a contagem regressiva e "leia este código ao cliente". O investidor copia o
@@ -142,7 +182,7 @@ PegaFraude; 2) cole no verificador; 3) na ligação, peça o código de sessão 
   código. No máximo 3 códigos são conferidos por consulta; os demais dão `NAO_FOI_POSSIVEL_CONFIRMAR`
   ("muitos códigos na mesma consulta"), para dificultar força bruta.
 - Funciona contra voz clonada **quando o código vem do app oficial autenticado** do assessor.
-- **Não é de uso único.** O PegaFraude não guarda estado (sem Redis/banco), então o mesmo código pode ser
+- **Não é de uso único.** Os códigos não guardam estado (nem no Redis do Sentinel), então o mesmo código pode ser
   conferido mais de uma vez enquanto vale. Isso está dito na página `/assessor`.
 - O segredo vem de `PEGAFRAUDE_SESSION_SECRET` (hex, ≥ 32 bytes; `openssl rand -hex 32`), nunca commitado.
   O Next.js lê variáveis de `apps/web/`: para `pnpm dev`, coloque-a em `apps/web/.env.local`; na Vercel, nas
@@ -153,36 +193,22 @@ PegaFraude; 2) cole no verificador; 3) na ligação, peça o código de sessão 
 - **Trocar `PEGAFRAUDE_SESSION_SECRET` invalida na hora os códigos já emitidos** (não há período de carência):
   quem estiver no meio de uma ligação precisa ler um código novo.
 
-#### Limites
+##### Limites
 
 - Nesta demonstração o app do assessor é público para a banca testar. No produto, o código só aparece no app
   oficial autenticado do assessor (login + chave FIDO2) e nunca é exposto em endpoint público.
 - Sem estado: o código não é de uso único e pode ser conferido mais de uma vez enquanto vale.
 
-### Comunicados com selo
+### PegaFraude Guardian
 
-- Cada comunicado oficial consta no registro assinado (`comunicados`: `id`, `titulo`, `data`, `resumo`,
-  `canal`) com número `PF-C-AAAA-NNN`. `/comunicados` lista os do registro verificado, cada um com o selo
-  (número + "confira em pegafraude…/verificar?c=ID").
-- Colar o número (ou abrir `/verificar?c=PF-C-2026-001`, que preenche e verifica sozinho) mostra `OFICIAL` e o
-  texto oficial. Número que não consta = `NAO_RECONHECIDO`, "comunicado não consta no registro oficial".
-- O texto do selo não traz domínio de propósito: o investidor digita o endereço do PegaFraude. Uma imagem de
-  selo, sozinha, não prova nada.
-- Uma mensagem com um selo verdadeiro e um link falso continua no mínimo `atencao` (regra da mensagem mista);
-  um selo verdadeiro junto de um pedido de taxa, Pix ou senha também (o registro guarda o resumo do comunicado:
-  o que a mensagem pedir além dele não é oficial).
+_Assistente de segurança._ É a Lina: cada resultado de `/verificar` e `/carteira` vem com um quadro "Lina ·
+PegaFraude Guardian" que explica o risco em uma ou duas frases e diz o que fazer agora. As frases saem de
+modelos determinísticos (`packages/core/src/lina/templates.ts`), testados um a um: nada de LLM decidindo o
+que é oficial. Quem decide é o registro assinado (Trust) e o motor de risco (Shield); a Lina só traduz.
 
-### Roteiro de incidente (30 minutos)
+## Antes de autorizar
 
-`/incidente` e [`docs/roteiro-30-min.md`](docs/roteiro-30-min.md): papéis (comandante do incidente,
-comunicação, técnico, jurídico), linha do tempo 0–5 / 5–15 / 15–30 min com checklist interativo (só no
-navegador), modelos prontos (alerta no site e redes, pedido de derrubada ao registrador e à plataforma, aviso
-ao banco do Pix suspeito, mensagem a investidores afetados, boletim de ocorrência), lista de evidências e "como
-o PegaFraude ajuda em cada passo". Nada é enviado: nenhum SMS, e-mail ou mensagem real. O conteúdo fica em
-`apps/web/app/incidente/roteiro.ts`; o markdown é gerado com `pnpm gen-roteiro` e um teste falha se os dois
-divergirem.
-
-## Antes de assinar (carteira)
+### PegaFraude SafeSign: antes de assinar
 
 A carteira mostra hexadecimal; `/carteira` mostra em português o que a transação faria. Nada é conectado,
 assinado ou enviado: a página usa uma **carteira de teste fictícia** embutida e a simulação roda sobre
@@ -231,11 +257,107 @@ curl -s localhost:3000/api/transacao/decodificar -H 'content-type: application/j
   -d '{"rede":"sepolia","para":"0x469a7d5391657e17116d9e54b680848b1334a0fc","data":"0x095ea7b30000000000000000000000009f3ad0ae3eb64b4500e1a436d7dfcb4cb07230c1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"}'
 ```
 
-### Páginas e API
+## Antes de registrar
+
+### PegaFraude Sentinel
+
+_Monitoramento e defesa da aplicação._ O PegaFraude também precisa resistir a ataques: sobrecarga, força bruta
+e sondagem. Tudo fica visível em `/sentinel`, uma página pública e só de leitura, com dados mascarados.
+
+- **Limite de requisições em toda API pública** (por IP, por minuto): `/api/verificar` 20,
+  `/api/transacao/decodificar` 20, `/api/sessao` 10, `/api/sentinel/simular` 5, `/api/sentinel/eventos` 60; e
+  600/min por rota no total. Acima do limite: `429`, `Retry-After` e mensagem em português. Um cliente barrado
+  pelo limite por IP não consome o limite global da rota, e uma recusa global devolve a vaga do IP (nos
+  contadores em memória). O limite global protege o serviço inteiro, ao custo de, num ataque distribuído,
+  responder 429 a todos naquela rota até o minuto virar; cada recusa global gera `limite_excedido` (média).
+- **De onde vem o IP.** Na Vercel (`VERCEL=1`): `x-vercel-forwarded-for`, depois `x-real-ip`, cabeçalhos que a
+  própria plataforma define. `x-forwarded-for` (primeiro item) só é aceito com `PEGAFRAUDE_TRUST_PROXY=1`, para
+  quando um proxy reverso nosso o define. Fora disso o cabeçalho é do cliente e não vale: todos caem no balde
+  "desconhecido".
+- **Store plugável.** Com `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (ou `KV_REST_API_URL` +
+  `KV_REST_API_TOKEN`, da integração da Vercel), os contadores ficam no Upstash Redis (janela deslizante,
+  timeout de 1 s). Sem eles, ficam na memória de cada instância (janela fixa); na Vercel sem Upstash, o servidor
+  avisa uma vez no log que **os limites valem por instância** (um atacante que cair em várias instâncias passa
+  de 20/min no total).
+- **Disponibilidade x vereditos.** Se o Upstash falhar, os contadores em memória da instância decidem no lugar
+  dele (os limites continuam valendo, por instância) e o evento `limiter_indisponivel` é registrado; 3 falhas
+  em 5 min abrem um incidente médio, com alerta. Só se até os contadores locais falharem a requisição passa
+  (falha aberta). Os vereditos nunca dependem do store: continuam fail-closed como antes.
+- **Log de eventos encadeado por hash.** Cada evento é `{ts, tipo, rota, ipHash, detalhe, prevHash, hash}`, com
+  `hash = SHA-256(prevHash + JSON canônico do evento)`. Editar, apagar (inclusive o mais novo ou o mais antigo)
+  ou reordenar uma linha quebra a cadeia (`cadeiaValida: false`): além dos elos, o servidor confere o último
+  hash e a contagem que guarda à parte e, enquanto o buffer não deu a volta, que o primeiro evento parte do
+  hash zero. Isso mostra adulteração da memória **desta instância**; a cadeia não é ancorada fora do servidor.
+  `ipHash` é um HMAC-SHA256 do IP com `PEGAFRAUDE_SENTINEL_SALT` (≥ 16 caracteres; mais curto é ignorado com
+  aviso) ou, sem ele, o segredo de sessão; sem nenhum dos dois, uma chave derivada do token do Upstash (com erro
+  no log) ou, por fim, uma chave aleatória por instância. O IP nunca é guardado, e a API pública mostra só os 8
+  primeiros caracteres do hash. O texto digitado nunca entra num evento, e CPF, CNPJ e e-mail
+  são mascarados em todo detalhe. Buffer circular dos últimos 500 eventos; o mesmo evento (tipo + rota +
+  origem) entra no máximo uma vez por minuto, para o log continuar legível sob ataque.
+- **Eventos** (limiares numa tabela só, `packages/core/src/sentinel/events.ts`):
+
+  | Evento | Gravidade | Quando |
+  |--------|-----------|--------|
+  | `limite_excedido` | média | requisição acima do limite por IP ou do limite global da rota |
+  | `rajada_nao_reconhecido` | média | ≥ 10 respostas com `NAO_RECONHECIDO` do mesmo IP em 1 min |
+  | `forca_bruta_codigo` | alta | ≥ 5 códigos de sessão errados do mesmo IP em 5 min ("muitos códigos na mesma consulta" conta 1 vez por consulta) |
+  | `registro_nao_confiavel` | alta | assinatura ou validade do registro falhou numa consulta |
+  | `sondagem_limiar` | média | ≥ 15 entradas distintas e quase idênticas (distância de edição ≤ 3) do mesmo IP em 2 min; a mesma entrada repetida em até 10 s (clique duplo) é ignorada |
+  | `limiter_indisponivel` | baixa (3 em 5 min: incidente médio) | o Upstash falhou e os contadores locais decidiram |
+
+  Para a sondagem, uma amostra normalizada da entrada (até 256 caracteres) fica só na memória, por no
+  máximo 2 minutos, e nunca vai para o log nem para a API.
+- **Incidentes.** Todo evento de gravidade alta abre um incidente; 3 eventos médios da mesma origem em 5 min
+  também. O incidente tem id, gravidade, primeira e última ocorrência, contagem e link para o roteiro
+  `/incidente`. O id leva um sufixo aleatório (`INC-AAAAMMDD-xxxxxx`), para não colidir entre instâncias. A
+  contagem é de eventos registrados: repetições em menos de 1 minuto viram uma linha só e não somam, mas mantêm
+  o incidente aberto. Enquanto aberto (até 15 min depois da última ocorrência), o mesmo padrão soma no mesmo
+  incidente e não gera novo alerta.
+- **Alerta.** Com `PEGAFRAUDE_ALERT_WEBHOOK` (URL https de webhook do Discord ou Slack), cada incidente novo
+  gera um POST JSON `{content, text}` com timeout de 2 s, enviado depois da resposta (`after()` do Next.js):
+  nunca atrasa nem derruba a consulta do usuário. Sem webhook, o incidente aparece só em `/sentinel` e no log
+  do servidor. Incidentes simulados nunca disparam o webhook.
+- **Simulação de ataque.** Em `/sentinel`, "Simular força bruta", "Simular rajada" e "Simular sondagem"
+  injetam eventos sintéticos (`simulado: true`, origem `simulado`) direto no detector. Nenhum tráfego real é
+  gerado, os contadores de limite de verdade não são tocados e nenhum alerta é enviado ao time (só o painel).
+  A força bruta abre um incidente de gravidade alta na hora. Os cenários ficam em
+  `packages/core/src/sentinel/simulate.ts`, com testes.
+- **Cabeçalhos de segurança.** CSP só com a própria origem (`'unsafe-inline'` para scripts e estilos, porque o
+  Next.js injeta o payload RSC e estilos inline), `frame-ancestors 'none'`, HSTS (2 anos),
+  `Permissions-Policy` com câmera, microfone e geolocalização desligados, mais `nosniff`, `no-referrer`,
+  `X-Frame-Options: DENY` e `Cross-Origin-Opener-Policy`.
+- **Teste de carga.** `pnpm carga <alvo>` (`scripts/carga.ts`, autocannon) só aceita `localhost`/`127.0.0.1`,
+  `https://pegafraude.vercel.app`, previews `https://pegafraude-*-laerciosimoes-projects.vercel.app` e hosts
+  listados exatamente em `PEGAFRAUDE_CARGA_HOSTS` (separados por vírgula); qualquer outro alvo é recusado com
+  explicação e código de saída 1. Um cliente agressivo martela `/api/verificar` e `/` enquanto um visitante
+  normal consulta a cada 4 s; o relatório (p50/p95, 2xx, 429, 5xx), com a leitura tirada dos números, vai para
+  [`docs/carga.md`](docs/carga.md). O script sai com 1 se houver qualquer 5xx ou erro de rede. Localmente, suba o
+  servidor com `PEGAFRAUDE_TRUST_PROXY=1` para os dois fluxos contarem como clientes distintos.
+
+#### Limites do Sentinel
+
+- Eventos e incidentes ficam na memória de cada instância do servidor (na Vercel, cada função tem a sua); só
+  os contadores de limite são compartilhados quando o Upstash está configurado. A resposta da simulação traz
+  o próprio resultado, então o incidente simulado aparece mesmo que o próximo `GET` caia em outra instância.
+- Fora da Vercel e sem `PEGAFRAUDE_TRUST_PROXY=1`, todos os clientes dividem o balde "desconhecido". Não ligue
+  `PEGAFRAUDE_TRUST_PROXY=1` num `next start` exposto direto à internet: o cliente poderia forjar o cabeçalho.
+- `/api/registro` é estática (servida do cache da Vercel) e não passa pelo limitador.
+
+### Roteiro de incidente (30 minutos)
+
+`/incidente` e [`docs/roteiro-30-min.md`](docs/roteiro-30-min.md): papéis (comandante do incidente,
+comunicação, técnico, jurídico), linha do tempo 0–5 / 5–15 / 15–30 min com checklist interativo (só no
+navegador), modelos prontos (alerta no site e redes, pedido de derrubada ao registrador e à plataforma, aviso
+ao banco do Pix suspeito, mensagem a investidores afetados, boletim de ocorrência), lista de evidências e "como
+o PegaFraude ajuda em cada passo". Nada é enviado: nenhum SMS, e-mail ou mensagem real. O conteúdo fica em
+`apps/web/app/incidente/roteiro.ts`; o markdown é gerado com `pnpm gen-roteiro` e um teste falha se os dois
+divergirem.
+
+## Páginas e API
 
 | Rota | O que faz |
 |------|-----------|
-| `/` | Página inicial |
+| `/` | Página inicial: os 3 momentos e os 5 módulos |
 | `/verificar` | Caixa única, botões de exemplo, resumo da Lina, vereditos, faixa de risco e motivos por item |
 | `/carteira` | Antes de assinar: carteira de teste, exemplos, decodificação, antes/depois, risco e Lina |
 | `/oficial` | Baixa o registro e verifica a assinatura **no navegador** com a chave fixada |
@@ -243,6 +365,9 @@ curl -s localhost:3000/api/transacao/decodificar -H 'content-type: application/j
 | `/assessor` | Demonstração do app oficial do assessor: código de sessão ao vivo (5 min) |
 | `/comunicados` | Comunicados do registro assinado, com selo; `/verificar?c=ID` confere |
 | `/incidente` | Roteiro dos primeiros 30 minutos de um golpe, com checklist e modelos |
+| `/sentinel` | PegaFraude Sentinel: limites ativos, eventos recentes, incidentes, estado da cadeia de hash e simulação de ataque |
+| `GET /api/sentinel/eventos` | `{ limites, cadeiaValida, cadeia{ultimoHash, total}, incidentes[], eventos[] (últimos 100, mais novo primeiro), armazenamentoLimites, alertaConfigurado }`, só dados mascarados (`ipHash` com 8 caracteres) |
+| `POST /api/sentinel/simular` | `{ "cenario": "forca_bruta" \| "rajada" \| "sondagem" }` → eventos sintéticos (`simulado: true`) e incidentes gerados; limite próprio de 5/min |
 | `GET /api/sessao?assessor=id` | `{ codigo, validoAte, trocaEm, agora, assessor{id, nome, cargo} }`; 404 se o assessor não consta, 503 sem segredo ou com registro não confirmado |
 | `GET /api/registro` | Payload + assinatura (`{ payload, signature }`) |
 | `POST /api/transacao/decodificar` | `{ "rede": "sepolia", "para": "0x…", "data": "0x…", "valor"?: "wei" }` ou `{ "typedData": {...} }` (até 20.000 caracteres) → `{ tipo, kind, funcao, parametros, contrato, efeitos[{ativo, antes, depois, tipo}], falharia, risco, motivos, lina, registro, carteira }`, sem pontuação |
@@ -252,6 +377,8 @@ curl -s localhost:3000/api/transacao/decodificar -H 'content-type: application/j
 curl -s localhost:3000/api/verificar -H 'content-type: application/json' \
   -d '{"entrada":"https://www.aurora-investimentos.example/resgate"}'
 ```
+
+Toda rota de `/api/*` acima (menos `/api/registro`, estática e servida do cache) passa pelo limitador do Sentinel: acima do limite, `429` com `Retry-After` e `{ erro, tenteEmSegundos }`.
 
 ## Rodando
 
@@ -263,20 +390,27 @@ pnpm dev          # http://localhost:3000
 pnpm test         # testes do núcleo (vitest, sem rede)
 pnpm typecheck
 pnpm build        # build de produção do Next.js
+pnpm carga http://localhost:3000   # teste de carga (servidor: PEGAFRAUDE_TRUST_PROXY=1 pnpm --filter @pegafraude/web start)
 ```
 
 Estrutura:
 
 ```
-apps/web/          Next.js (App Router): páginas e /api
+apps/web/          Next.js (App Router): páginas e /api; lib/sentinel/ (limitador, store, alerta, IP)
 packages/core/     funções puras: JSON canônico, verificação do registro, detector, oráculo,
                    analisadores (analyzers/), motor de risco (risk/), Lina (lina/), provedores (providers/),
-                   decodificador e simulação de transações (wallet/)
+                   decodificador e simulação de transações (wallet/), Sentinel (sentinel/)
 registry/          registro.json (payload) + registro.sig.json (assinatura)
 fixtures/world/    mundo fictício: domínios (idade, TLS, DMARC), CNPJs (dados da Receita), tokens e carteira de teste
 fixtures/casos/    conjunto de casos legítimos e maliciosos (mensagens e transações)
-scripts/           gen-keypair.ts, sign-registry.ts, gen-roteiro.ts
+scripts/           gen-keypair.ts, sign-registry.ts, gen-roteiro.ts, carga.ts
 ```
+
+Variáveis de ambiente (o Next.js lê de `apps/web/.env.local` ou das variáveis do projeto na
+Vercel): `PEGAFRAUDE_SESSION_SECRET` (códigos ao vivo), `PEGAFRAUDE_TRUST_PROXY=1` (opcional, só atrás de proxy próprio: aceita `x-forwarded-for`),
+`PEGAFRAUDE_CARGA_HOSTS` (opcional, hosts extras exatos para `pnpm carga`), `PEGAFRAUDE_SENTINEL_SALT` (opcional, chave do HMAC dos
+IPs), `PEGAFRAUDE_ALERT_WEBHOOK` (opcional, alerta de incidente), `UPSTASH_REDIS_REST_URL` /
+`UPSTASH_REDIS_REST_TOKEN` ou `KV_REST_API_URL` / `KV_REST_API_TOKEN` (opcionais, limites no Redis).
 
 ## Assinando o registro
 
@@ -309,7 +443,8 @@ aparecem ao lado das frases da Lina (perigo → alerta, atenção → pensando, 
 
 Código do projeto: MIT. Dependências de produção só com licenças permissivas (MIT, Apache-2.0, BSD,
 ISC, 0BSD). `viem` (MIT) está fixado na versão exata 2.57.19 e é usado só para decodificar ABI e validar
-typed data. Exceção a registrar: `caniuse-lite`, usado internamente pelo Next.js, é CC-BY-4.0
+typed data. O Sentinel usa `@upstash/ratelimit` e `@upstash/redis` (MIT) e, só em desenvolvimento,
+`autocannon` (MIT; k6 foi evitado por ser AGPL). Exceção a registrar: `caniuse-lite`, usado internamente pelo Next.js, é CC-BY-4.0
 (atribuição, não copyleft). O pacote opcional `sharp` do Next.js (binários libvips sob LGPL) é ignorado
 via `ignoredOptionalDependencies` em `pnpm-workspace.yaml`. Confira com:
 
@@ -323,3 +458,4 @@ pnpm licenses list --prod
 > (assistentes de código) para gerar e revisar partes do código, testes e documentação. As decisões
 > de arquitetura, as regras de segurança e o conteúdo final foram revisados pela equipe. Detalhar aqui:
 > ferramentas usadas, em quais partes e como o resultado foi validado.
+

@@ -31,3 +31,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-decodificador-carteira.md`
   summary: Decode Seaport OrderComponents (NFT marketplace listing signatures used by drainers).
   evidence: Falls to "desconhecida" (atenção); README states the gap.
+- source_spec: `_bmad-output/implementation-artifacts/spec-sentinel-marca.md`
+  summary: Smoke test against `next start` asserting security headers and that client components hydrate under the CSP.
+  evidence: No test checks headers; a stricter CSP would blank client pages with green CI.

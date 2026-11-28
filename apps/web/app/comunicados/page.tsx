@@ -4,7 +4,7 @@ import { deriveBrand, formatDataComunicado, sealPath, sealText, verifyRegistry }
 import { getSignedRegistry } from '@/lib/registry';
 import { CopyButton } from '../copy-button';
 
-export const metadata: Metadata = { title: 'Comunicados oficiais · PegaFraude' };
+export const metadata: Metadata = { title: 'PegaFraude Trust · Comunicados oficiais' };
 export const dynamic = 'force-dynamic';
 
 export default function ComunicadosPage() {
@@ -13,6 +13,7 @@ export default function ComunicadosPage() {
   const empresa = reg ? deriveBrand(reg).displayName : '';
   return (
     <>
+      <p className="module-tag">PegaFraude Trust · Antes de confiar</p>
       <h1>Comunicados oficiais</h1>
       <p className="muted">
         Estes são os comunicados que constam no registro oficial assinado. Cada um tem um selo com o número{' '}

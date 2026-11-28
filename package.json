@@ -15,12 +15,15 @@
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.scripts.json",
     "sign-registry": "tsx scripts/sign-registry.ts",
     "gen-keypair": "tsx scripts/gen-keypair.ts",
-    "gen-roteiro": "tsx scripts/gen-roteiro.ts"
+    "gen-roteiro": "tsx scripts/gen-roteiro.ts",
+    "carga": "tsx scripts/carga.ts"
   },
   "devDependencies": {
     "@noble/ed25519": "^3.2.0",
     "@noble/hashes": "^2.4.0",
+    "@types/autocannon": "^7.12.7",
     "@types/node": "^22.10.0",
+    "autocannon": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
     "zod": "^4.6.7"

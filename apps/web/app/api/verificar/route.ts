@@ -5,10 +5,12 @@ import {
   MAX_INPUT_CHARS,
   parseVerifyRequest,
   publicAnalysis,
+  sentinelObservation,
 } from '@pegafraude/core';
 import { readBodyCapped } from '@/lib/body';
 import { getSignedRegistry } from '@/lib/registry';
 import { getSessionSecret } from '@/lib/session';
+import { guard, observe } from '@/lib/sentinel/limiter';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +20,12 @@ const provider = createFixtureProvider();
 const TOO_LARGE = () =>
   Response.json({ erro: `a entrada pode ter no máximo ${MAX_INPUT_CHARS} caracteres` }, { status: 413 });
 
+const ROTA = '/api/verificar';
+
 export async function POST(request: Request) {
+  const { ipHash, blocked } = await guard(request, ROTA);
+  if (blocked) return blocked;
+
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return TOO_LARGE();
 
@@ -36,8 +43,16 @@ export async function POST(request: Request) {
   try {
     const sessionSecret = getSessionSecret();
     const result = await analyzeInput(req.entrada, getSignedRegistry(), new Date(), provider, { sessionSecret });
-    if (!result.registro.dentro_da_validade) {
+    const obs = sentinelObservation(result);
+    if (obs.tipo === 'registro_nao_confiavel') {
       console.error('[verificar] registry not trusted', result.registro);
+      observe((s, now) => s.registryUntrusted(ipHash, ROTA, obs.motivo, now));
+    } else {
+      // Sentinel sees only verdict counts; the input is used in memory for the probing check.
+      observe((s, now) => [
+        ...s.observeVerification(ipHash, ROTA, { naoReconhecido: obs.naoReconhecido, sample: req.entrada }, now),
+        ...s.observeCodeChecks(ipHash, ROTA, obs.codeFailures, now),
+      ]);
     }
     // The numeric score never leaves the server.
     return Response.json(publicAnalysis(result), { headers: { 'Cache-Control': 'no-store' } });

@@ -78,3 +78,27 @@ export {
   shortAddress,
   ptBrNumber,
 } from './wallet/format';
+export * from './sentinel/events';
+export { maskPii, safeDetalhe, MAX_DETALHE_CHARS } from './sentinel/mask';
+export { GENESIS_HASH, hashEvent, chainEvent, verifyChain, verifyChainState, type EventBody, type ChainState } from './sentinel/chain';
+export {
+  Sentinel,
+  editDistanceAtMost,
+  probeSample,
+  type EventoEntrada,
+  type Ocorrencia,
+  type SentinelSnapshot,
+} from './sentinel/detector';
+export {
+  FixedWindowCounter,
+  retryAfterSeconds,
+  applyLimits,
+  type LimitDecision,
+  type RateLimitStore,
+  type LimitCheck,
+  type LimitOutcome,
+} from './sentinel/ratelimit';
+export { checkLoadTarget, parseExtraHosts, type TargetCheck } from './sentinel/target';
+export { sentinelObservation, type SentinelObservation } from './sentinel/observe';
+export { CENARIOS, SIM_IP, isCenario, type Cenario } from './sentinel/simulate';
+export { clientIpFrom, validWebhookUrl, IP_DESCONHECIDO, type IpTrust } from './sentinel/net';

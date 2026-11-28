@@ -5,7 +5,7 @@ import { getSignedRegistry } from '@/lib/registry';
 import { LinaPose } from '../lina-pose';
 import { AppDemo } from './app-demo';
 
-export const metadata: Metadata = { title: 'App do assessor (demonstração) · PegaFraude' };
+export const metadata: Metadata = { title: 'PegaFraude Shield · App do assessor (demonstração)' };
 export const dynamic = 'force-dynamic';
 
 const AVISO_DEMO =
@@ -18,6 +18,7 @@ export default function AssessorPage() {
   const assessores = trusted ? (check.payload?.assessores ?? []) : [];
   return (
     <>
+      <p className="module-tag">PegaFraude Shield · Antes de confiar</p>
       <p className="banner-demo">Demonstração do app oficial do assessor · sem login · dados fictícios</p>
       <p className="card lina atencao">{AVISO_DEMO}</p>
       <div className="hero">
