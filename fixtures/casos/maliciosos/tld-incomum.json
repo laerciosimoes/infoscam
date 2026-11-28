@@ -1,0 +1,7 @@
+{
+  "descricao": "Suporte falso em TLD incomum",
+  "entrada": "Suporte Aurora: conecte sua carteira em https://aurora-suporte.xyz para regularizar seu saldo.",
+  "esperado": {
+    "risco": "perigo"
+  }
+}

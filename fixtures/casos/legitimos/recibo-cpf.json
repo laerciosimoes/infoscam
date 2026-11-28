@@ -1,0 +1,7 @@
+{
+  "descricao": "Recibo com CPF do titular (não é chave Pix)",
+  "entrada": "Recibo de aluguel: CPF do titular 123.456.789-09, valor R$ 1.200,00, referente a novembro.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

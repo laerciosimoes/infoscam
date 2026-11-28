@@ -1,0 +1,7 @@
+{
+  "descricao": "Link oficial sozinho",
+  "entrada": "https://www.aurora-investimentos.example/resgate",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

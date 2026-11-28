@@ -1,0 +1,7 @@
+{
+  "descricao": "Comunicado oficial com aviso de segurança",
+  "entrada": "Olá! Aqui é a Aurora Investimentos. Seu resgate foi creditado. Consulte o extrato em https://www.aurora-investimentos.example/extrato. Lembrete: a Aurora nunca pede suas 12 palavras de recuperação nem a senha da sua carteira.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

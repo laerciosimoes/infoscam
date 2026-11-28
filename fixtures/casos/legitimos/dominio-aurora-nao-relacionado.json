@@ -1,0 +1,7 @@
+{
+  "descricao": "Site antigo e sem relação que só contém a palavra aurora",
+  "entrada": "Reservei a pousada pelo site https://padaria-aurora.example/pousada, ficou ótimo!",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

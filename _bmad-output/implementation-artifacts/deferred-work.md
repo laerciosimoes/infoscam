@@ -19,3 +19,12 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-esqueleto-mvp.md`
   summary: Complete the AI-use declaration in README before submission.
   evidence: Section is a placeholder; edital 9.2 (vii) requires it.
+- source_spec: `_bmad-output/implementation-artifacts/spec-analisadores-risco.md`
+  summary: Look up domain age/TLS/DMARC for Pix email key domains and dedupe repeated lookups per request.
+  evidence: Only links and CNPJs are looked up; suporte@aurora-resgate.example (9 days old) never gets domain signals.
+- source_spec: `_bmad-output/implementation-artifacts/spec-analisadores-risco.md`
+  summary: Move fixture world data into @pegafraude/core or inject it from apps/web.
+  evidence: providers/fixture.ts imports ../../../../fixtures/world, coupling the package to the repo root.
+- source_spec: `_bmad-output/implementation-artifacts/spec-analisadores-risco.md`
+  summary: Test the MAX_LOOKUPS cap.
+  evidence: No test exercises the per-request lookup cap.

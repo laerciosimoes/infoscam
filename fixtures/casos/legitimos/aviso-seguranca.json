@@ -1,0 +1,7 @@
+{
+  "descricao": "Dica de segurança que menciona as 12 palavras",
+  "entrada": "Dica de segurança: guarde suas 12 palavras em papel, longe do celular, e nunca compartilhe sua frase de recuperação com ninguém.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

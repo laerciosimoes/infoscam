@@ -69,3 +69,11 @@ dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; ma
 dl.kv dt { color: var(--muted); }
 dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 .error { color: var(--warn-fg); }
+.chip.risk.baixo { background: var(--ok-bg); color: var(--ok-fg); }
+.chip.risk.atencao { background: var(--unk-bg); color: var(--unk-fg); }
+.chip.risk.perigo { background: var(--warn-bg); color: var(--warn-fg); }
+.card.lina { border-left: 4px solid var(--ok-fg); }
+.card.lina.atencao { border-left-color: var(--unk-fg); }
+.card.lina.perigo { border-left-color: var(--warn-fg); }
+.lina-text { margin: 8px 0 4px; font-size: 1.05rem; }
+ul.motivos { color: var(--muted); font-size: 0.9rem; }

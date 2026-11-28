@@ -1,0 +1,7 @@
+{
+  "descricao": "Pedido de senha da carteira",
+  "entrada": "Parabéns, você ganhou um airdrop de AURX! Para receber, confirme a senha da sua carteira MetaMask no formulário.",
+  "esperado": {
+    "risco": "perigo"
+  }
+}

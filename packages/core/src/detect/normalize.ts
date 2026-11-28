@@ -54,6 +54,33 @@ export function normalizeSessionCode(input: string): string | null {
   return /^PF-\d{6}$/.test(c) ? c : null;
 }
 
+/** Validates a CPF by its two check digits (punctuation allowed). */
+export function isValidCpf(input: string): boolean {
+  const d = input.replace(/\D/g, '');
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const dv = (len: number) => {
+    let sum = 0;
+    for (let i = 0; i < len; i++) sum += Number(d[i]) * (len + 1 - i);
+    const r = (sum * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
+}
+
+/** CPF → 11 digits. */
+export function normalizeCpf(input: string): string {
+  return input.replace(/\D/g, '');
+}
+
+export function formatCpf(digits: string): string {
+  return digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+}
+
+/** An 11-digit string that is also a valid Brazilian mobile number (DDD + 9 + 8 digits). */
+export function looksLikeMobile(digits: string): boolean {
+  return /^[1-9]{2}9\d{8}$/.test(digits);
+}
+
 /** Normalizes a registry Pix key of the given type for comparison. */
 export function normalizePixKey(type: 'email' | 'phone' | 'evp', key: string): string | null {
   switch (type) {

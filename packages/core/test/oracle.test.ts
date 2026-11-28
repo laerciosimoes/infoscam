@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MSG_NOTHING_FOUND, verifyInput } from '../src/oracle';
+import { buildBrCode } from '../src/analyzers/brcode';
 import { loadSigned, NOW } from './helpers';
 
 const run = (text: string, now = NOW, signed = loadSigned()) => verifyInput(text, signed, now);
@@ -135,5 +136,39 @@ describe('oracle (I/O matrix)', () => {
   it('never returns a numeric score', () => {
     const r = run('https://aurora-investimentos-resgate.example');
     expect(JSON.stringify(r)).not.toMatch(/score|pontuacao|risco/);
+  });
+
+  describe('BR Code: OFICIAL only with official key AND valid CRC AND official merchant', () => {
+    const official = { key: 'pix@aurora-investimentos.example', merchantName: 'AURORA INVESTIMENTOS SA', merchantCity: 'SAO PAULO' };
+
+    it('all three → OFICIAL', () => {
+      expect(run(buildBrCode(official)).itens).toMatchObject([{ tipo: 'pix', veredito: 'OFICIAL' }]);
+    });
+
+    it('official key with an invalid CRC → NAO_RECONHECIDO', () => {
+      const code = buildBrCode(official);
+      expect(run(`${code.slice(0, -4)}0000`).itens).toMatchObject([
+        { tipo: 'pix', veredito: 'NAO_RECONHECIDO', motivos: ['Pix copia-e-cola não confere com o registro oficial'] },
+      ]);
+    });
+
+    it('official key with another merchant name → NAO_RECONHECIDO', () => {
+      expect(run(buildBrCode({ ...official, merchantName: 'JOAO P SILVA' })).itens).toMatchObject([
+        { tipo: 'pix', veredito: 'NAO_RECONHECIDO', motivos: ['Pix copia-e-cola não confere com o registro oficial'] },
+      ]);
+    });
+
+    it('official CNPJ as the Pix key → OFICIAL; unknown CNPJ key → NAO_RECONHECIDO', () => {
+      expect(run(buildBrCode({ ...official, key: '12345678000195' })).itens).toMatchObject([{ tipo: 'pix', veredito: 'OFICIAL' }]);
+      expect(run(buildBrCode({ ...official, key: '11222333000181' })).itens).toMatchObject([{ tipo: 'pix', veredito: 'NAO_RECONHECIDO' }]);
+    });
+
+    it('dynamic code served by an official domain → OFICIAL', () => {
+      const code = buildBrCode({ locationUrl: 'pix.aurora-investimentos.example/qr/v2/9f2c', merchantName: 'AURORA INVESTIMENTOS SA', merchantCity: 'SAO PAULO' });
+      expect(run(code).itens.map((i) => [i.tipo, i.veredito])).toEqual([
+        ['pix', 'OFICIAL'],
+        ['link', 'OFICIAL'],
+      ]);
+    });
   });
 });

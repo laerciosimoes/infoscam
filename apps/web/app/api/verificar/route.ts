@@ -1,7 +1,17 @@
-import { MAX_BODY_BYTES, MAX_INPUT_CHARS, parseVerifyRequest, verifyInput } from '@pegafraude/core';
+import {
+  analyzeInput,
+  createFixtureProvider,
+  MAX_BODY_BYTES,
+  MAX_INPUT_CHARS,
+  parseVerifyRequest,
+  publicAnalysis,
+} from '@pegafraude/core';
 import { getSignedRegistry } from '@/lib/registry';
 
 export const dynamic = 'force-dynamic';
+
+/** Fictional-world facts (domain age, TLS, DMARC, Receita data). Live providers come later. */
+const provider = createFixtureProvider();
 
 const TOO_LARGE = () =>
   Response.json({ erro: `a entrada pode ter no máximo ${MAX_INPUT_CHARS} caracteres` }, { status: 413 });
@@ -47,14 +57,15 @@ export async function POST(request: Request) {
   if (!req.ok) return Response.json({ erro: req.erro }, { status: 400 });
 
   try {
-    const result = verifyInput(req.entrada, getSignedRegistry(), new Date());
+    const result = await analyzeInput(req.entrada, getSignedRegistry(), new Date(), provider);
     if (!result.registro.dentro_da_validade) {
       console.error('[verificar] registry not trusted', result.registro);
     }
-    return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
+    // The numeric score never leaves the server.
+    return Response.json(publicAnalysis(result), { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     // Fail-closed without leaking internals; never OFICIAL.
-    console.error('[verificar] oracle error', err);
+    console.error('[verificar] analysis error', err);
     return Response.json(
       {
         itens: [],

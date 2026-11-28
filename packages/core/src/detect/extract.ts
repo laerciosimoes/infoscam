@@ -1,7 +1,12 @@
 import { parse } from 'tldts';
+import { scanBrCode, type BrCode } from '../analyzers/brcode';
 import { formatCnpj, isValidCnpj } from './cnpj';
 import {
+  formatCpf,
+  isValidCpf,
+  looksLikeMobile,
   normalizeCnpj,
+  normalizeCpf,
   normalizeEvmAddress,
   normalizeLinkHost,
   normalizePixEmail,
@@ -11,7 +16,7 @@ import {
 } from './normalize';
 
 export type EntityType = 'link' | 'cnpj' | 'pix' | 'carteira' | 'codigo';
-export type PixKind = 'email' | 'phone' | 'evp';
+export type PixKind = 'email' | 'phone' | 'evp' | 'cpf' | 'cnpj';
 
 export interface Entity {
   tipo: EntityType;
@@ -22,6 +27,8 @@ export interface Entity {
   pixKind?: PixKind;
   /** CNPJ only: whether the check digits are valid. */
   valid?: boolean;
+  /** Pix only: the BR Code ("copia e cola") the key was read from. */
+  brcode?: BrCode;
 }
 
 interface Match {
@@ -39,12 +46,64 @@ const TRAILING_PUNCT = /[.,;:!?)\]}>'"»]+$/;
 
 type Detector = {
   priority: number;
-  regex: RegExp;
   build: (text: string) => Entity | null;
-};
+  /** When set, the match only counts if this appears within CONTEXT_REACH chars around it. */
+  context?: RegExp;
+} & ({ regex: RegExp; scan?: never } | { scan: (text: string) => { index: number; raw: string }[]; regex?: never });
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Classifies and normalizes the key found inside a BR Code. */
+function pixKeyEntity(code: BrCode): Pick<Entity, 'value' | 'display' | 'pixKind'> {
+  const key = code.key;
+  if (!key) {
+    const host = code.locationUrl ? normalizeLinkHost(code.locationUrl) : null;
+    return host
+      ? { value: `brcode:${host}`, display: `Pix copia-e-cola dinâmico (${host})` }
+      : { value: 'brcode:sem-chave', display: 'Pix copia-e-cola sem chave' };
+  }
+  const k = key.trim();
+  if (k.includes('@')) {
+    const v = normalizePixEmail(k);
+    return { value: v, display: v, pixKind: 'email' };
+  }
+  if (UUID.test(k)) {
+    const v = normalizePixEvp(k);
+    return { value: v, display: v, pixKind: 'evp' };
+  }
+  if (/^\+\d+$/.test(k)) {
+    const v = normalizePixPhone(k);
+    if (v) return { value: v, display: v, pixKind: 'phone' };
+  }
+  if (/^\d{11}$/.test(k) && isValidCpf(k)) return { value: k, display: formatCpf(k), pixKind: 'cpf' };
+  const c = normalizeCnpj(k);
+  if (c.length === 14 && isValidCnpj(c)) return { value: c, display: formatCnpj(c), pixKind: 'cnpj' };
+  return { value: k, display: k };
+}
+
+const CONTEXT_REACH = 40;
+
+const BRCODE_START = /(?<![0-9A-Za-z])000201/g;
 
 // Lower priority number wins when two matches overlap (e.g. an email's domain is not a link).
 const DETECTORS: Detector[] = [
+  {
+    // Pix BR Code: wins over the key, the URL and any number inside it.
+    priority: -1,
+    scan: (text) => {
+      const out: { index: number; raw: string }[] = [];
+      for (const m of text.matchAll(BRCODE_START)) {
+        const code = scanBrCode(text, m.index);
+        if (code) out.push({ index: m.index, raw: code.raw });
+      }
+      return out;
+    },
+    build: (t) => {
+      const code = scanBrCode(t, 0);
+      if (!code) return null;
+      return { tipo: 'pix', ...pixKeyEntity(code), brcode: code };
+    },
+  },
   {
     priority: 0,
     regex: /\bhttps?:\/\/[^\s<>"'`]+/gi,
@@ -86,6 +145,19 @@ const DETECTORS: Detector[] = [
       // At least one digit in the base so plain words with a number suffix are not CNPJs.
       if (d.length !== 14 || !/\d/.test(d.slice(0, 12))) return null;
       return { tipo: 'cnpj', value: d, display: formatCnpj(d), valid: isValidCnpj(d) };
+    },
+  },
+  {
+    // CPF as a Pix key: formatted ddd.ddd.ddd-dd, or 11 bare digits that are not a mobile number.
+    // Only near the words "pix"/"chave": a CPF on a receipt is not a payment key.
+    priority: 4.5,
+    context: /\b(pix|chave)\b/i,
+    regex: /(?<![\p{L}\p{N}./+-])(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})(?![\p{L}\p{N}/-]|\.\d)/gu,
+    build: (t) => {
+      const d = normalizeCpf(t);
+      if (!isValidCpf(d)) return null;
+      if (!t.includes('.') && looksLikeMobile(d)) return null;
+      return { tipo: 'pix', value: d, display: formatCpf(d), pixKind: 'cpf' };
     },
   },
   {
@@ -134,10 +206,14 @@ function linkEntity(raw: string): Entity | null {
 export function extractEntities(text: string): Entity[] {
   const matches: Match[] = [];
   for (const det of DETECTORS) {
-    for (const m of text.matchAll(det.regex)) {
-      let raw = m[0];
+    const found = det.scan ? det.scan(text) : [...text.matchAll(det.regex)].map((m) => ({ index: m.index, raw: m[0] }));
+    for (const m of found) {
+      let raw = m.raw;
       if (det.priority === 0 || det.priority === 7) raw = raw.replace(TRAILING_PUNCT, '');
       if (det.priority === 1 && m.index > 0 && text[m.index - 1] === '@') continue;
+      if (det.context && !det.context.test(text.slice(Math.max(0, m.index - CONTEXT_REACH), m.index + raw.length + CONTEXT_REACH))) {
+        continue;
+      }
       const entity = det.build(raw);
       if (!entity) continue;
       matches.push({ start: m.index, end: m.index + raw.length, priority: det.priority, entity });
@@ -153,11 +229,19 @@ export function extractEntities(text: string): Entity[] {
 
   const seen = new Set<string>();
   const out: Entity[] = [];
-  for (const { entity } of accepted) {
-    const key = `${entity.tipo}:${entity.value}`;
-    if (seen.has(key)) continue;
+  const push = (entity: Entity) => {
+    // BR Codes dedupe on their exact payload: the same key may also appear plain, or several codes may lack a key.
+    const key = entity.brcode ? `brcode:${entity.brcode.raw}` : `${entity.tipo}:${entity.value}`;
+    if (seen.has(key)) return;
     seen.add(key);
     out.push(entity);
+  };
+  for (const { entity } of accepted) {
+    push(entity);
+    // Dynamic Pix: the payload location host is analyzed as a link of its own.
+    const loc = entity.brcode && !entity.brcode.key ? entity.brcode.locationUrl : null;
+    const link = loc ? linkEntity(loc) : null;
+    if (link) push(link);
   }
   return out;
 }
