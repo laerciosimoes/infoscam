@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import type { EntityType, PublicAnalysis, Risco, Veredito } from '@pegafraude/core';
+import { useEffect, useRef, useState } from 'react';
+import type { Comunicado, EntityType, PublicAnalysis, Risco, Veredito } from '@pegafraude/core';
 import { LinaPose } from '../lina-pose';
 
 const MAX_CHARS = 5000;
@@ -16,6 +16,8 @@ const EXAMPLES: { label: string; value: string }[] = [
   { label: 'Carteira oficial', value: '0xE4B5A0590002BC1C9D0E5F4FD98749FFD51D5451' },
   { label: 'Código do assessor', value: 'PF-482913' },
   { label: 'Código expirado', value: 'PF-105377' },
+  { label: 'Comunicado oficial', value: 'PF-C-2026-001' },
+  { label: 'Comunicado falso', value: 'PF-C-2026-999' },
   {
     label: 'Mensagem de golpe',
     value:
@@ -62,10 +64,16 @@ const TYPE_LABEL: Record<EntityType, string> = {
   pix: 'Chave Pix',
   carteira: 'Carteira',
   codigo: 'Código de sessão',
+  comunicado: 'Comunicado',
 };
 
-export function Verifier() {
-  const [entrada, setEntrada] = useState('');
+const isComunicado = (c: unknown): c is Comunicado =>
+  typeof c === 'object' &&
+  c !== null &&
+  ['id', 'titulo', 'data', 'resumo', 'canal'].every((k) => typeof (c as Record<string, unknown>)[k] === 'string');
+
+export function Verifier({ inicial }: { inicial?: string } = {}) {
+  const [entrada, setEntrada] = useState(inicial ?? '');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PublicAnalysis | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -101,6 +109,17 @@ export function Verifier() {
       setLoading(false);
     }
   }
+
+  // Opened from a seal (/verificar?c=ID): verify right away, once per id.
+  const autoRan = useRef<string | null>(null);
+  useEffect(() => {
+    if (inicial && autoRan.current !== inicial) {
+      autoRan.current = inicial;
+      setEntrada(inicial);
+      void verify(inicial);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inicial]);
 
   return (
     <>
@@ -178,6 +197,13 @@ export function Verifier() {
                   <span className="muted">{TYPE_LABEL[item.tipo] ?? String(item.tipo)}</span>
                 </div>
                 <span className="valor">{item.valor}</span>
+                {item.veredito === 'OFICIAL' && isComunicado(item.comunicado) && (
+                  <div className="comunicado-oficial">
+                    <strong>{item.comunicado.titulo}</strong>
+                    <p style={{ margin: '4px 0' }}>{item.comunicado.resumo}</p>
+                    <span className="muted" style={{ fontSize: '0.85rem' }}>Publicado em: {item.comunicado.canal}</span>
+                  </div>
+                )}
                 <ul className="plain motivos">
                   {item.motivos.map((m) => (
                     <li key={m}>{m}</li>

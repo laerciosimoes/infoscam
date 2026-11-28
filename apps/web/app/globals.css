@@ -102,3 +102,42 @@ table.sim tr.changed td:last-child { color: var(--text); }
 @media (max-width: 480px) {
   .lina-pose { width: 64px; }
 }
+/* Protocol, assessor app, seals, incident runbook */
+select {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; max-width: 100%;
+}
+.banner-demo {
+  background: var(--unk-bg); color: var(--unk-fg); font-weight: 600; font-size: 0.85rem;
+  border-radius: 8px; padding: 6px 12px; margin: 0 0 8px; display: inline-block;
+}
+.card.phone { max-width: 420px; }
+.session-code { font-size: clamp(2rem, 10vw, 2.8rem); font-weight: 700; letter-spacing: 0.08em; margin: 12px 0 8px; }
+.countdown { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+.countdown span { display: block; height: 100%; background: var(--accent); transition: width 1s linear; }
+@media (prefers-reduced-motion: reduce) { .countdown span { transition: none; } }
+ol.steps { list-style: none; padding: 0; margin: 0; }
+.seal {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 8px;
+  border: 1px dashed var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; overflow-wrap: anywhere;
+}
+.seal-label { font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.06em; color: var(--muted); }
+.comunicado-oficial { border-left: 3px solid var(--ok-fg); padding: 4px 0 4px 12px; margin: 4px 0; }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+ul.checklist { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
+ul.checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+ul.checklist input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+ul.checklist .done { color: var(--muted); text-decoration: line-through; }
+details.modelo summary { cursor: pointer; font-weight: 600; }
+pre.modelo-texto {
+  white-space: pre-wrap; overflow-wrap: anywhere; font: 0.9rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0;
+}
+.copy-manual { display: grid; gap: 4px; flex-basis: 100%; font-size: 0.85rem; }
+.copy-manual textarea { min-height: 0; font-size: 0.85rem; }
+/* Header with many links: brand on its own line on phones, links wrap in tidy rows. */
+header.site nav a { white-space: nowrap; }
+@media (max-width: 640px) {
+  header.site nav { gap: 6px 14px; font-size: 0.92rem; }
+  header.site .brand { flex-basis: 100%; margin-right: 0; }
+}

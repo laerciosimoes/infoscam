@@ -16,6 +16,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="brand">PegaFraude</Link>
             <Link href="/verificar">Verificar</Link>
             <Link href="/carteira">Antes de assinar</Link>
+            <Link href="/protocolo">Protocolo</Link>
+            <Link href="/comunicados">Comunicados</Link>
+            <Link href="/assessor">App do assessor</Link>
+            <Link href="/incidente">Incidente</Link>
             <Link href="/oficial">Registro oficial</Link>
           </nav>
         </header>

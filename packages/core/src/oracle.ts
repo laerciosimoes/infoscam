@@ -1,6 +1,7 @@
 import { extractEntities, type Entity, type EntityType } from './detect/extract';
 import { normalizeEvmAddress, normalizeLinkHost, normalizePixKey, normalizeSessionCode } from './detect/normalize';
-import type { RegistryPayload, SignedRegistry } from './registry/types';
+import type { Comunicado, RegistryPayload, SignedRegistry } from './registry/types';
+import { verifyLiveCode } from './session/totp';
 import { verifyRegistry, type VerifyReason, type VerifyResult } from './registry/verify';
 import { deriveBrand, namesMatch } from './analyzers/brand';
 
@@ -11,6 +12,16 @@ export interface ResultItem {
   valor: string;
   veredito: Veredito;
   motivos: string[];
+  /** Comunicado only, when OFICIAL: the official text from the signed registry. */
+  comunicado?: Comunicado;
+}
+
+export interface OracleOptions {
+  /**
+   * Server secret for live session codes (PEGAFRAUDE_SESSION_SECRET, parsed with parseSessionSecret).
+   * Missing → live codes are NAO_FOI_POSSIVEL_CONFIRMAR (static registry codes are still checked).
+   */
+  sessionSecret?: Uint8Array | null;
 }
 
 export interface OracleResult {
@@ -27,6 +38,37 @@ export const MSG_NOTHING_FOUND = 'nenhum link, CNPJ, Pix, carteira ou código en
 const NOT_IN_REGISTRY = 'não consta no registro oficial';
 const IN_REGISTRY = 'consta no registro oficial assinado';
 const BRCODE_MISMATCH = 'Pix copia-e-cola não confere com o registro oficial';
+export const MSG_CODE_INVALID = 'código expirado ou inválido';
+export const MSG_CODE_UNCHECKABLE = 'não foi possível conferir códigos do app do assessor agora';
+export const MSG_TOO_MANY_CODES = 'muitos códigos na mesma consulta';
+/** Session codes checked per request; more would let someone brute-force live codes. */
+export const MAX_SESSION_CODES = 3;
+export const MSG_COMUNICADO_UNKNOWN = 'comunicado não consta no registro oficial';
+
+const hourFmt = new Intl.DateTimeFormat('pt-BR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'America/Sao_Paulo',
+});
+
+/** "09:10" in Brasília time. */
+export function formatHoraBrasilia(d: Date): string {
+  return hourFmt.format(d);
+}
+
+function brandShort(reg: RegistryPayload): string {
+  const t = deriveBrand(reg).tokens[0];
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : reg.company.name;
+}
+
+const dataFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
+
+/** "2026-11-28" → "28 de novembro de 2026". */
+export function formatDataComunicado(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : dataFmt.format(d);
+}
 
 const UNTRUSTED_REASON: Record<Exclude<VerifyReason, 'ok'>, string> = {
   malformed: 'registro oficial ilegível',
@@ -36,7 +78,8 @@ const UNTRUSTED_REASON: Record<Exclude<VerifyReason, 'ok'>, string> = {
   expired: 'registro oficial fora da validade',
 };
 
-function lookup(entity: Entity, reg: RegistryPayload, now: Date): ResultItem {
+/** Looks one entity up in an already verified registry payload. Exported for tests only. */
+export function lookupEntity(entity: Entity, reg: RegistryPayload, now: Date, opts: OracleOptions): ResultItem {
   const base = { tipo: entity.tipo, valor: entity.display };
   const ok = (extra?: string): ResultItem => ({
     ...base,
@@ -83,11 +126,34 @@ function lookup(entity: Entity, reg: RegistryPayload, now: Date): ResultItem {
       return hit ? ok(`${hit.label} (${hit.network})`) : no();
     }
     case 'codigo': {
+      // 1. Static codes listed in the signed registry (unchanged behavior).
       const hit = reg.session_codes.find((c) => normalizeSessionCode(c.code) === entity.value);
-      if (!hit) return no();
-      const exp = Date.parse(hit.expires_at);
-      if (Number.isNaN(exp) || now.getTime() >= exp) return no('código expirado');
-      return ok();
+      const exp = hit ? Date.parse(hit.expires_at) : NaN;
+      if (hit && !Number.isNaN(exp) && now.getTime() < exp) return ok();
+      // 2. Live codes from the assessor's app: only for assessors in the signed registry.
+      if (opts.sessionSecret) {
+        const live = verifyLiveCode(entity.value, reg.assessores, opts.sessionSecret, now);
+        if (live) {
+          return ok(`código do assessor ${live.assessor.nome} (${brandShort(reg)}), válido até ${formatHoraBrasilia(live.validoAte)}`);
+        }
+      }
+      if (hit) return no('código expirado');
+      // Fail-closed: without the secret a live code cannot be told apart from a random one
+      // (only when the registry lists assessores; otherwise no live code can exist).
+      if (!opts.sessionSecret && reg.assessores.length > 0) {
+        return { ...base, veredito: 'NAO_FOI_POSSIVEL_CONFIRMAR', motivos: [MSG_CODE_UNCHECKABLE] };
+      }
+      return no(MSG_CODE_INVALID);
+    }
+    case 'comunicado': {
+      const c = reg.comunicados.find((x) => x.id.toUpperCase() === entity.value);
+      if (!c) return no(MSG_COMUNICADO_UNKNOWN);
+      return {
+        ...base,
+        veredito: 'OFICIAL',
+        motivos: [IN_REGISTRY, `“${c.titulo}”, publicado em ${formatDataComunicado(c.data)} no canal oficial: ${c.canal}`],
+        comunicado: { ...c },
+      };
     }
   }
 }
@@ -97,8 +163,8 @@ function lookup(entity: Entity, reg: RegistryPayload, now: Date): ResultItem {
  * valid against the pinned key AND the registry is within its validity window.
  * Anything else about the registry turns every item into NAO_FOI_POSSIVEL_CONFIRMAR.
  */
-export function verifyInput(text: string, signedRegistry: SignedRegistry, now: Date): OracleResult {
-  return runOracle(text, signedRegistry, now).result;
+export function verifyInput(text: string, signedRegistry: SignedRegistry, now: Date, opts: OracleOptions = {}): OracleResult {
+  return runOracle(text, signedRegistry, now, opts).result;
 }
 
 /** Internal: the oracle result plus the entities (same order as `itens`) and registry check it used. */
@@ -108,7 +174,7 @@ export interface OracleRun {
   check: VerifyResult;
 }
 
-export function runOracle(text: string, signedRegistry: SignedRegistry, now: Date): OracleRun {
+export function runOracle(text: string, signedRegistry: SignedRegistry, now: Date, opts: OracleOptions = {}): OracleRun {
   const entities = extractEntities(text);
   const check = verifyRegistry(signedRegistry, now);
   const registro = {
@@ -128,9 +194,13 @@ export function runOracle(text: string, signedRegistry: SignedRegistry, now: Dat
     }));
   } else {
     const reg = check.payload;
+    let codes = 0;
     itens = entities.map((e) => {
+      if (e.tipo === 'codigo' && ++codes > MAX_SESSION_CODES) {
+        return { tipo: e.tipo, valor: e.display, veredito: 'NAO_FOI_POSSIVEL_CONFIRMAR', motivos: [MSG_TOO_MANY_CODES] };
+      }
       try {
-        return lookup(e, reg, now);
+        return lookupEntity(e, reg, now, opts);
       } catch {
         return { tipo: e.tipo, valor: e.display, veredito: 'NAO_FOI_POSSIVEL_CONFIRMAR', motivos: ['erro interno'] };
       }

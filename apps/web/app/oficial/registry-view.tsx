@@ -103,6 +103,22 @@ export function RegistryView() {
                 <li key={`${i}-${w.address}`}><span className="mono">{w.address}</span> <span className="muted">· {w.label} ({w.network})</span></li>
               ))}
             </ul>
+            {p.assessores.length > 0 && (
+              <>
+                <strong>Assessores (código de sessão no app oficial)</strong>
+                <ul className="plain">
+                  {p.assessores.map((a, i) => <li key={`${i}-${a.id}`}>{a.nome} <span className="muted">· {a.cargo}</span></li>)}
+                </ul>
+              </>
+            )}
+            {p.comunicados.length > 0 && (
+              <>
+                <strong>Comunicados</strong>
+                <ul className="plain">
+                  {p.comunicados.map((c, i) => <li key={`${i}-${c.id}`}><span className="mono">{c.id}</span> <span className="muted">· {c.titulo}</span></li>)}
+                </ul>
+              </>
+            )}
           </div>
         </>
       )}

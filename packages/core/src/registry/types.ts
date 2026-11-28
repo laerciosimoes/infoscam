@@ -19,6 +19,28 @@ export const sessionCodeSchema = z.object({
   expires_at: isoDate,
 });
 
+/** Assessor id format, e.g. "marina-duarte". */
+export const ASSESSOR_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+export const assessorSchema = z.object({
+  /** Stable id used in the live session code HMAC, e.g. "marina-duarte". */
+  id: z.string().regex(ASSESSOR_ID),
+  nome: z.string().min(1),
+  cargo: z.string().min(1),
+});
+
+export const COMUNICADO_ID = /^PF-C-\d{4}-\d{3}$/;
+
+export const comunicadoSchema = z.object({
+  id: z.string().regex(COMUNICADO_ID),
+  titulo: z.string().min(1),
+  /** Publication date, YYYY-MM-DD. */
+  data: z.iso.date(),
+  resumo: z.string().min(1),
+  /** Official channel where it was published. */
+  canal: z.string().min(1),
+});
+
 export const registryPayloadSchema = z.object({
   version: z.number().int().positive(),
   issued_at: isoDate,
@@ -34,10 +56,24 @@ export const registryPayloadSchema = z.object({
   wallets: z.array(addressEntrySchema),
   contracts: z.array(addressEntrySchema),
   session_codes: z.array(sessionCodeSchema),
-}).refine((p) => Date.parse(p.valid_until) > Date.parse(p.issued_at), {
-  message: 'valid_until must be after issued_at',
-  path: ['valid_until'],
-});
+  /** Since v2. Optional so older payloads still parse. */
+  assessores: z.array(assessorSchema).default([]),
+  /** Since v2. Optional so older payloads still parse. */
+  comunicados: z.array(comunicadoSchema).default([]),
+})
+  .refine((p) => Date.parse(p.valid_until) > Date.parse(p.issued_at), {
+    message: 'valid_until must be after issued_at',
+    path: ['valid_until'],
+  })
+  .refine((p) => unique(p.assessores.map((a) => a.id)), { message: 'duplicate assessor id', path: ['assessores'] })
+  .refine((p) => unique(p.comunicados.map((c) => c.id.toUpperCase())), {
+    message: 'duplicate comunicado id',
+    path: ['comunicados'],
+  });
+
+function unique(xs: string[]): boolean {
+  return new Set(xs).size === xs.length;
+}
 
 export const signatureSchema = z.object({
   alg: z.literal('Ed25519'),
@@ -49,6 +85,8 @@ export const signatureSchema = z.object({
 export type PixKey = z.infer<typeof pixKeySchema>;
 export type AddressEntry = z.infer<typeof addressEntrySchema>;
 export type SessionCode = z.infer<typeof sessionCodeSchema>;
+export type Assessor = z.infer<typeof assessorSchema>;
+export type Comunicado = z.infer<typeof comunicadoSchema>;
 export type RegistryPayload = z.infer<typeof registryPayloadSchema>;
 export type RegistrySignature = z.infer<typeof signatureSchema>;
 

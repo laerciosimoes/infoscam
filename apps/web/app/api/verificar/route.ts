@@ -8,6 +8,7 @@ import {
 } from '@pegafraude/core';
 import { readBodyCapped } from '@/lib/body';
 import { getSignedRegistry } from '@/lib/registry';
+import { getSessionSecret } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +34,8 @@ export async function POST(request: Request) {
   if (!req.ok) return Response.json({ erro: req.erro }, { status: 400 });
 
   try {
-    const result = await analyzeInput(req.entrada, getSignedRegistry(), new Date(), provider);
+    const sessionSecret = getSessionSecret();
+    const result = await analyzeInput(req.entrada, getSignedRegistry(), new Date(), provider, { sessionSecret });
     if (!result.registro.dentro_da_validade) {
       console.error('[verificar] registry not trusted', result.registro);
     }

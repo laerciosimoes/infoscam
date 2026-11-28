@@ -1,0 +1,62 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { deriveBrand, formatDataComunicado, sealPath, sealText, verifyRegistry } from '@pegafraude/core';
+import { getSignedRegistry } from '@/lib/registry';
+import { CopyButton } from '../copy-button';
+
+export const metadata: Metadata = { title: 'Comunicados oficiais · PegaFraude' };
+export const dynamic = 'force-dynamic';
+
+export default function ComunicadosPage() {
+  const check = verifyRegistry(getSignedRegistry(), new Date());
+  const reg = check.ok ? check.payload : undefined;
+  const empresa = reg ? deriveBrand(reg).displayName : '';
+  return (
+    <>
+      <h1>Comunicados oficiais</h1>
+      <p className="muted">
+        Estes são os comunicados que constam no registro oficial assinado. Cada um tem um selo com o número{' '}
+        <span className="mono">PF-C-…</span>. Para conferir um comunicado que você recebeu, digite o endereço do
+        PegaFraude e cole o número em <Link href="/verificar">/verificar</Link>.
+      </p>
+      <p className="card">
+        <strong>Uma imagem de selo, sozinha, não prova nada.</strong> Só vale a conferência do número no PegaFraude: o texto
+        que aparece lá é o oficial. Número que não existe = comunicado falso.
+      </p>
+      {!reg ? (
+        <p className="card">
+          <span className="chip pending">NÃO FOI POSSÍVEL CONFIRMAR</span> O registro oficial não pôde ser confirmado agora,
+          então nenhum comunicado é mostrado como oficial.
+        </p>
+      ) : reg.comunicados.length === 0 ? (
+        <p className="card">
+          Nenhum comunicado consta no registro oficial agora. Qualquer mensagem com um número <span className="mono">PF-C-…</span>{' '}
+          é falsa até aparecer aqui.
+        </p>
+      ) : (
+        reg.comunicados.map((c) => (
+          <article className="card" key={c.id}>
+            <div className="row">
+              <span className="chip OFICIAL">OFICIAL</span>
+              <span className="muted">{formatDataComunicado(c.data)}</span>
+            </div>
+            <h2 className="card-title" style={{ marginTop: 8 }}>{c.titulo}</h2>
+            <p>{c.resumo}</p>
+            <p className="muted" style={{ fontSize: '0.9rem' }}>Publicado em: {c.canal}</p>
+            <div className="seal">
+              <span className="seal-label">Selo</span>
+              <span className="mono">{c.id}</span>
+              <span>
+                Confira em pegafraude…<Link href={sealPath(c.id)}>{sealPath(c.id)}</Link>
+              </span>
+              <CopyButton text={sealText(c, empresa)} label="Copiar texto do selo" />
+            </div>
+          </article>
+        ))
+      )}
+      <p className="muted">
+        Teste com um número falso: <Link href={sealPath('PF-C-2026-999')}>{sealPath('PF-C-2026-999')}</Link>
+      </p>
+    </>
+  );
+}
