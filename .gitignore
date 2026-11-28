@@ -1,0 +1,23 @@
+# deps / build
+node_modules/
+.next/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# deploy
+.vercel/
+
+# BMAD personal config
+_bmad/config.user.toml
+
+# OS
+.DS_Store

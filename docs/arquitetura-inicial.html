@@ -1,0 +1,393 @@
+<title>PegaFraude Arquitetura MVP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: documento técnico de coluna única, faixas por seção, tabelas roláveis; identidade do briefing (navy + verde) */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --ink: #0c1f3a;
+  --muted: #51627a;
+  --line: #d9e0ea;
+  --brand: #0c1f3a;
+  --accent: #0e9f6e;
+  --accent-soft: #e3f5ee;
+  --ok: #0e8a5f;
+  --warn: #b26a00;
+  --bad: #c62828;
+  --ok-soft: #e4f4ec;
+  --warn-soft: #fbf0dc;
+  --bad-soft: #fbe6e6;
+  --code-bg: #eef2f7;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1424; --surface: #111e33; --ink: #e6edf6; --muted: #9aabc2; --line: #24344d;
+    --brand: #e6edf6; --accent: #34d399; --accent-soft: #0f3a2e;
+    --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
+    --ok-soft: #0f3324; --warn-soft: #3a2c0c; --bad-soft: #3b1717; --code-bg: #0d1a2c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1424; --surface: #111e33; --ink: #e6edf6; --muted: #9aabc2; --line: #24344d;
+  --brand: #e6edf6; --accent: #34d399; --accent-soft: #0f3a2e;
+  --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
+  --ok-soft: #0f3324; --warn-soft: #3a2c0c; --bad-soft: #3b1717; --code-bg: #0d1a2c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 48px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 40px); }
+h2 { font-size: 24px; }
+h3 { font-size: 17px; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+:not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0; font-size: 13px; line-height: 1.5; }
+section { display: grid; gap: 16px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); font-size: 17px; }
+header.top { display: grid; gap: 12px; padding-bottom: 24px; border-bottom: 2px solid var(--accent); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.chip.hot { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel h3 { display: flex; align-items: center; gap: 8px; }
+.panel ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.panel li { padding-left: 2px; }
+.who { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; }
+.who.g { background: var(--bad-soft); color: var(--bad); }
+.who.i { background: var(--ok-soft); color: var(--ok); }
+.who.a { background: var(--warn-soft); color: var(--warn); }
+.attack { color: var(--muted); }
+.attack b { color: var(--ink); font-weight: 600; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+td.day { font-family: var(--font-mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.decisions { display: grid; gap: 10px; counter-reset: d; }
+.decision { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.decision::before { counter-increment: d; content: "D" counter(d); font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent); padding-top: 2px; }
+.decision div { display: grid; gap: 4px; min-width: 0; }
+.decision span { color: var(--muted); font-size: 14px; }
+.verdicts { display: flex; flex-wrap: wrap; gap: 8px; }
+.v { font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 4px; }
+.v.ok { background: var(--ok-soft); color: var(--ok); }
+.v.warn { background: var(--warn-soft); color: var(--warn); }
+.v.bad { background: var(--bad-soft); color: var(--bad); }
+.v.na { background: var(--code-bg); color: var(--muted); }
+.lic-bad { color: var(--bad); font-weight: 600; }
+.note { font-size: 13px; color: var(--muted); }
+.open { border-left: 3px solid var(--warn); padding: 4px 0 4px 14px; display: grid; gap: 4px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">Hacklab GLINA · Desafio 10 · Rascunho v0.1 · 28/11/2026</div>
+  <h1>PegaFraude: arquitetura inicial do MVP</h1>
+  <p class="lead">Verificação em 10 segundos para o investidor, decodificador de transações em português e laboratório de segurança. Primeira versão para o time reagir e ajustar. Ela cabe nos 6 dias até a entrega de 04/12, 23h59.</p>
+  <div class="meta">
+    <span class="chip hot">Prazo 04/12 23h59</span>
+    <span class="chip">Demo 100% no navegador</span>
+    <span class="chip">Sem copyleft</span>
+    <span class="chip">Relevância e Validação ≥ 12</span>
+    <span class="chip">Testes só na cópia do lab</span>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">O que muda em relação ao briefing</div>
+  <h2>Decisões que as regras do edital forçam</h2>
+  <div class="decisions">
+    <div class="decision"><div><b>A demo não pode depender de extensão nem de WhatsApp real.</b><span>O checklist 9.2-A elimina quem exige instalar algo, criar conta ou fazer login. A extensão de carteira vira uma tela "pré-assinatura" no site com carteira de teste embutida. O WhatsApp vira um chat simulado no navegador.</span></div></div>
+    <div class="decision"><div><b>Biometria e fila de avaliadores humanos saem do MVP.</b><span>O D-10 não pede nenhuma das duas. A denúncia do investidor vira uma lista simples de casos no painel de incidentes.</span></div></div>
+    <div class="decision"><div><b>A Lina fala por templates determinísticos, sem LLM.</b><span>Cada sinal tem frase própria. Isso é testável, reproduzível e defensável em Validação. O site do evento avisa que "mais tecnologia não garante nota maior".</span></div></div>
+    <div class="decision"><div><b>O público vê a faixa de risco, nunca a pontuação exata.</b><span>É a contramedida do próprio briefing contra quem sonda o limiar. A pontuação numérica aparece só na página de métricas e nos testes.</span></div></div>
+    <div class="decision"><div><b>A entrada principal é "cole a mensagem inteira".</b><span>O sistema extrai links, CNPJ, chaves Pix, carteiras e códigos do texto e verifica cada um. É o diferencial de Criatividade e de Impacto, porque é exatamente o que a vítima tem nas mãos.</span></div></div>
+    <div class="decision"><div><b>Todo dado do mundo é fictício.</b><span>Empresa, domínios, CNPJ (com dígitos válidos), Pix, carteiras e páginas de phishing são fixtures declaradas no README. Os analisadores rodam a lógica real sobre esses dados. Consultas reais (RDAP, BrasilAPI) ficam atrás de uma chave, com timeout.</span></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Brainstorming · Persona Journey</div>
+  <h2>A jornada vista por três personagens</h2>
+  <div class="grid3">
+    <div class="panel">
+      <h3><span class="who g">Golpista</span></h3>
+      <ul>
+        <li class="attack"><b>Clona o PegaFraude</b> e manda um link de "verificação" que sempre diz OFICIAL. → Protocolo: o PegaFraude nunca manda link; o investidor digita o endereço. Cada veredito tem ID e QR que só abrem no domínio oficial.</li>
+        <li class="attack"><b>Manda print falso</b> de veredito. → Recibo com ID curto consultável que expira em 24 h. Print sem ID válido não vale nada.</li>
+        <li class="attack"><b>Compra domínio antigo</b> para escapar do sinal de idade. → Quem decide é o registro assinado (fail-closed). Também conta sinal de mudança recente em DNS, TLS e hospedagem.</li>
+        <li class="attack"><b>Usa homoglifo</b> (<code>gIina</code>, <code>rn</code> por <code>m</code>, punycode). → Detector de confusables e distância de edição contra os domínios oficiais.</li>
+        <li class="attack"><b>Usa Pix de empresa laranja</b> com nome parecido. → Lê o BR Code, compara CNPJ e nome do recebedor com o registro e checa o CRC.</li>
+        <li class="attack"><b>Liga como "suporte"</b> e pede para conectar a carteira. → O decodificador mostra "approve ilimitado para endereço fora do registro = Perigo".</li>
+        <li class="attack"><b>Manda PDF com logo.</b> → O upload do PDF extrai entidades e verifica cada uma. Comunicado oficial tem assinatura verificável.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3><span class="who i">Investidor</span></h3>
+      <ul>
+        <li>Uma única caixa que detecta sozinha o tipo: link, CNPJ, Pix, carteira, código ou a mensagem inteira.</li>
+        <li>Resposta em semáforo com a Lina: uma ou duas frases e o que fazer agora (não pagar, denunciar, ligar no canal oficial).</li>
+        <li>Chat simulado do WhatsApp: encaminhe a mensagem suspeita para o "PegaFraude" e veja a resposta como no celular.</li>
+        <li>Código de sessão de 6 dígitos para confirmar o assessor durante a ligação. Funciona contra voz clonada.</li>
+        <li>Antes de assinar: "Você daria a <code>0x9f…c1</code> acesso a TODO o seu saldo de USDC, para sempre."</li>
+        <li>Cartão de resultado para compartilhar no grupo da família, já com o link oficial.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3><span class="who a">Avaliador GLINA</span></h3>
+      <ul>
+        <li>Botões "teste um golpe" pré-carregados: o valor aparece em 10 segundos, sem digitar.</li>
+        <li>"Não confie no servidor": o navegador verifica a assinatura Ed25519 do registro e mostra a âncora na testnet.</li>
+        <li>Página de métricas gerada pelo CI: acertos, erros, falsos positivos e detecção do conjunto de casos.</li>
+        <li>Relatório do laboratório por gravidade. Cada falha tem um teste de exploit, vermelho antes e verde depois.</li>
+        <li>Página "checklist do desafio": cada item do D-10 ligado à sua evidência (tela, teste, commit).</li>
+        <li>Vídeo de 3 min em forma de história: o golpe acontece, o PegaFraude pega, o invasor tenta fazer o sistema "escrever a mentira", a porta fecha.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Visão geral</div>
+  <h2>Componentes</h2>
+  <p>A aplicação é um monorepo TypeScript publicado na Vercel. O núcleo de análise fica num pacote de funções puras, sem rede, para que testes e métricas rodem no CI sem depender de nada externo. O laboratório vive à parte, numa cópia isolada do sistema vulnerável fornecido.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  subgraph Canais["Canais de entrada (navegador)"]
+    V["/verificar<br/>caixa única + colar mensagem"]
+    W["/whatsapp<br/>chat simulado"]
+    C["/carteira<br/>pré-assinatura + carteira de teste"]
+    S["/sessao<br/>código do assessor"]
+  end
+  subgraph API["API Next.js (Route Handlers)"]
+    G["Guarda: rate limit IP/chave · validação · logs sem PII"]
+    X["Detector de tipo + extrator de entidades"]
+  end
+  subgraph Core["@pegafraude/core (funções puras)"]
+    O["Oráculo<br/>registro assinado Ed25519"]
+    A1["CNPJ"]
+    A2["Domínio"]
+    A3["HTML"]
+    A4["Pix / BR Code"]
+    A5["Decodificador tx<br/>+ simulação"]
+    R["Motor de risco<br/>pesos + regras decisivas"]
+    L["Lina<br/>templates PT-BR"]
+  end
+  subgraph Ops["Operação"]
+    K["Redis (Upstash)<br/>recibos · rate limit · incidentes"]
+    I["Incidentes + alerta<br/>roteiro 30 min"]
+    M["/metricas<br/>gerado pelo CI"]
+  end
+  CI["GitHub Actions<br/>2 aprovações → assina → ancora"] --> O
+  CI --> T["Sepolia testnet<br/>hash do registro"]
+  V & W & C & S --> G --> X
+  X --> O & A1 & A2 & A3 & A4 & A5
+  O & A1 & A2 & A3 & A4 & A5 --> R --> L
+  G --> K
+  R --> I
+  LAB["Laboratório (repo separado)<br/>cópia isolada · docker compose<br/>exploit-tests · correções"] -.relatório.-> M
+</pre>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Fluxo principal</div>
+  <h2>Uma verificação, do clique ao veredito</h2>
+  <div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant U as Investidor
+  participant API as /api/verificar
+  participant OR as Oráculo
+  participant AN as Analisadores
+  participant MR as Motor de risco
+  U->>API: cola mensagem / link / CNPJ / Pix / carteira
+  API->>API: rate limit, normaliza, detecta tipos, extrai entidades
+  API->>OR: item está no registro? assinatura válida?
+  alt no registro e assinatura válida
+    OR-->>API: OFICIAL (regra 3)
+  else assinatura inválida ou fonte indisponível
+    OR-->>API: NÃO FOI POSSÍVEL CONFIRMAR + abre incidente
+  else desconhecido
+    API->>AN: analisadores em paralelo (timeout 3 s cada)
+    AN-->>MR: sinais {id, peso, explicação}
+    MR-->>API: faixa + motivos (regras 1 e 2 decidem antes da soma)
+  end
+  API-->>U: veredito + Lina + recibo #ID (24 h)
+</pre>
+  </div>
+  <div class="verdicts">
+    <span class="v ok">OFICIAL</span>
+    <span class="v bad">NÃO RECONHECIDO · perigo</span>
+    <span class="v warn">NÃO RECONHECIDO · atenção</span>
+    <span class="v na">NÃO FOI POSSÍVEL CONFIRMAR</span>
+  </div>
+  <p class="note">Fail-closed: timeout, fonte fora do ar ou assinatura inválida nunca resultam em OFICIAL. O orçamento é de 3 s por analisador e 8 s no total, abaixo da meta de 10 s.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Contrato</div>
+  <h2>API</h2>
+  <div class="grid2">
+<pre>POST /api/verificar
+{ "entrada": "Olá! Sou da GLINA. Pague a taxa
+  de liberação no Pix 12.345.678/0001-90
+  ou acesse https://glina-invest.co/resgate" }
+
+200 OK
+{ "recibo": "PF-7K2Q-91",
+  "itens": [
+    { "tipo": "link", "valor": "glina-invest.co",
+      "veredito": "NAO_RECONHECIDO", "risco": "perigo",
+      "motivos": ["domínio criado há 4 dias",
+                  "imita glina.com.br"] },
+    { "tipo": "cnpj", "valor": "12.345.678/0001-90",
+      "veredito": "NAO_RECONHECIDO", "risco": "atencao",
+      "motivos": ["empresa aberta há 21 dias"] }],
+  "lina": "Pare um instante. Esse link não é da GLINA…",
+  "registro": { "versao": 3, "assinatura_valida": true } }</pre>
+<pre>GET  /api/registro          registro + assinatura + âncora
+GET  /api/recibo/:id        confere um veredito (anti-print)
+POST /api/transacao/decodificar
+     { "rede": "sepolia", "para": "0x…", "data": "0x095ea7b3…" }
+     → função, parâmetros, contrato, efeito antes/depois,
+       risco, frase da Lina
+POST /api/sessao            gera código de 6 dígitos (5 min, uso único)
+POST /api/sessao/conferir   investidor confere o código
+POST /api/denuncia          abre caso de incidente
+GET  /api/incidentes        painel (demo: perfil fictício pronto)
+
+Resposta pública: faixa e motivos, sem pontuação.
+Rate limit: 20 req/min por IP; 429 vira sinal de sondagem.</pre>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Stack</div>
+  <h2>Tecnologia e licenças</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Camada</th><th>Escolha</th><th>Licença</th><th>Por quê</th></tr></thead>
+      <tbody>
+        <tr><td>App + API</td><td>Next.js (App Router) na Vercel</td><td>MIT</td><td>Um deploy só, link público, sem servidor para manter.</td></tr>
+        <tr><td>Assinatura</td><td><code>@noble/ed25519</code> + <code>@noble/hashes</code></td><td>MIT</td><td>Roda igual no servidor e no navegador, para a verificação "confira você mesmo".</td></tr>
+        <tr><td>Carteira / tx</td><td><code>viem</code> (decodeFunctionData, ABIs ERC-20/721, EIP-2612, Permit2)</td><td>MIT</td><td>Decodificação e ancoragem na Sepolia. <span class="lic-bad">Evitar web3.js (LGPL).</span></td></tr>
+        <tr><td>Rate limit e estado</td><td><code>@upstash/ratelimit</code> + Upstash Redis</td><td>MIT</td><td>Funciona em serverless; guarda recibos com expiração e incidentes.</td></tr>
+        <tr><td>Validação</td><td><code>zod</code></td><td>MIT</td><td>Valida toda entrada na borda da API.</td></tr>
+        <tr><td>Domínio</td><td><code>tldts</code> + tabela de confusables própria</td><td>MIT</td><td>Extrai domínio registrável e detecta homoglifos.</td></tr>
+        <tr><td>HTML</td><td><code>parse5</code> (nunca executa o HTML)</td><td>MIT</td><td>Acha campos de seed/senha, forms para outro domínio, scripts ofuscados.</td></tr>
+        <tr><td>Testes</td><td><code>vitest</code> + Playwright</td><td>MIT / Apache-2.0</td><td>Unitários, conjunto de casos e exploit-tests do laboratório.</td></tr>
+        <tr><td>Carga</td><td><code>autocannon</code></td><td>MIT</td><td>Teste de sobrecarga na cópia do laboratório. <span class="lic-bad">Evitar k6 (AGPL).</span></td></tr>
+        <tr><td>Alerta</td><td>Webhook Discord + painel na página</td><td>n/a</td><td>Incidente visível na demo e no celular do time.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Repositório</div>
+  <h2>Estrutura</h2>
+<pre>pegafraude/
+├─ apps/web/                 Next.js: páginas + /api
+│  ├─ app/verificar  whatsapp  carteira  sessao  oficial
+│  ├─ app/laboratorio  metricas  incidentes  desafio   ← páginas para a banca
+│  └─ app/api/…
+├─ packages/core/            funções puras, 100% testadas
+│  ├─ oracle/   (verificar registro + assinatura)
+│  ├─ analyzers/ cnpj  domain  html  pix
+│  ├─ wallet/   decode  simulate
+│  ├─ risk/     pesos, regras decisivas, faixas
+│  └─ lina/     templates PT-BR por sinal
+├─ registry/                 registro.v{n}.json + .sig + ancora.json
+├─ fixtures/                 mundo fictício: empresa, domínios, páginas, Pix, txs
+│  └─ casos/legitimos/*.json   casos/maliciosos/*.json
+├─ scripts/                  assinar-registro.ts, ancorar.ts, metricas.ts
+├─ docs/                     protocolo, roteiro-30-min, relatorio-lab, uso-de-ia
+└─ .github/workflows/        ci.yml (testes + métricas), registro.yml (assina + ancora)
+
+lab/ → repositório separado: fork da cópia isolada do sistema fornecido,
+       docker compose, exploit-tests/, correções em PRs, autocannon/</pre>
+</section>
+
+<section>
+  <div class="eyebrow">Confiança</div>
+  <h2>Como o registro oficial é protegido</h2>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Quatro olhos sem construir painel</h3>
+      <ul>
+        <li>O registro só muda por Pull Request com 2 aprovações obrigatórias (branch protection).</li>
+        <li>No merge, o CI assina com a chave Ed25519 guardada nos secrets do GitHub. A chave nunca entra no código.</li>
+        <li>O CI publica o hash da versão na Sepolia e grava o tx hash em <code>ancora.json</code>.</li>
+        <li>O histórico do git, mais a âncora, forma a trilha de auditoria.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Rotação e revogação</h3>
+      <ul>
+        <li>Chave pública publicada em <code>/oficial</code> e no README, com <code>kid</code> e validade.</li>
+        <li>Revogar: nova chave + registro reassinado + entrada <code>revogada</code> na versão seguinte.</li>
+        <li>Assinatura que não confere: o verificador responde "não foi possível confirmar" e abre incidente automaticamente.</li>
+        <li>Log de vereditos encadeado por hash, com CPF/CNPJ mascarados (LGPD).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Plano</div>
+  <h2>Seis dias, três trilhas</h2>
+  <p>Se o time tiver mais de uma pessoa, as trilhas A (verificador), B (laboratório) e C (carteira) andam em paralelo. Com uma pessoa só, siga a ordem da tabela.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Dia</th><th>Entrega</th><th>Pronto quando</th></tr></thead>
+      <tbody>
+        <tr><td class="day">Sáb 28/11</td><td>Repo, Next.js na Vercel, registro fictício assinado, <code>/oficial</code> verificando no navegador. Pegar o link do laboratório na Plataforma. Protocolo + roteiro de 30 min (docs).</td><td>Link público abre em aba anônima</td></tr>
+        <tr><td class="day">Dom 29/11</td><td><code>/verificar</code> com detector e extrator; analisadores CNPJ, domínio e Pix; motor de risco; Lina; 5 mensagens falsas classificadas.</td><td>Resposta &lt; 10 s; fail-closed testado</td></tr>
+        <tr><td class="day">Seg 30/11</td><td>Laboratório: subir cópia isolada, mapear falhas por gravidade, exploit-test para cada uma (vermelho).</td><td>Relatório com impacto de cada falha</td></tr>
+        <tr><td class="day">Ter 01/12</td><td>Correções + defesas de base: rate limit, validação, segredos fora do código, hash de senha, sessões. Autocannon antes e depois.</td><td>Todo exploit-test verde; serviço de pé sob carga</td></tr>
+        <tr><td class="day">Qua 02/12</td><td>Decodificador + simulação (saldo e permissões antes e depois); <code>/carteira</code> com carteira de teste; analisador HTML; ancoragem na Sepolia.</td><td>approve MAX vira Perigo com frase clara</td></tr>
+        <tr><td class="day">Qui 03/12</td><td>Conjunto de casos (≥ 40) e <code>/metricas</code>; incidentes + alerta; chat WhatsApp simulado; página "checklist do desafio".</td><td>FP &lt; 2% e detecção &gt; 90% medidos</td></tr>
+        <tr><td class="day">Sex 04/12</td><td>README (como testar, limitações, dados fictícios, licenças), declaração de IA, vídeo de 3 min. Submeter até 18h, deixando 6 h de folga.</td><td>Selo "Projeto enviado" na Plataforma</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Pendências</div>
+  <h2>O que precisa de resposta do time</h2>
+  <div class="grid2">
+    <div class="open"><b>Link do laboratório</b><span class="note">O repositório do sistema vulnerável só aparece na Plataforma. A stack do laboratório pode mudar as trilhas B e C.</span></div>
+    <div class="open"><b>Bônus de 10 pontos</b><span class="note">Alguém do time fez check-in na live de 27/11? Se não, isso não tem mais volta, mas convém saber.</span></div>
+    <div class="open"><b>Tamanho do time</b><span class="note">Com 1 ou 2 pessoas, o nível Difícil completo é arriscado. Prioridade: o nível Médio sólido primeiro, depois a carteira.</span></div>
+    <div class="open"><b>Marca e cessão de PI</b><span class="note">Se ficar no top 3, a cessão de direitos à GLINA é total (item 13.1). Decidir antes se o nome e o domínio PegaFraude entram nisso.</span></div>
+  </div>
+</section>
+
+</div>
