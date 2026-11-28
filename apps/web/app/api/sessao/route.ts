@@ -1,6 +1,7 @@
 import { ASSESSOR_ID, liveCodeFor, verifyRegistry } from '@pegafraude/core';
 import { getSignedRegistry } from '@/lib/registry';
 import { getSessionSecret } from '@/lib/session';
+import { guard, observe } from '@/lib/sentinel/limiter';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +11,12 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
  * Demo of the assessor's official app: GET ?assessor=<id> → the live session code for now.
  * Only assessors listed in the verified signed registry get a code. No login (demo), no state.
  */
-export function GET(request: Request) {
+const ROTA = '/api/sessao';
+
+export async function GET(request: Request) {
+  const { ipHash, blocked } = await guard(request, ROTA);
+  if (blocked) return blocked;
+
   const id = new URL(request.url).searchParams.get('assessor') ?? '';
   if (!ASSESSOR_ID.test(id)) return Response.json({ erro: 'informe um assessor válido' }, { status: 400, headers: NO_STORE });
 
@@ -18,6 +24,7 @@ export function GET(request: Request) {
   const check = verifyRegistry(getSignedRegistry(), now);
   if (!check.ok || !check.payload) {
     console.error('[sessao] registry not trusted', check.reason);
+    observe((s, t) => s.registryUntrusted(ipHash, ROTA, check.reason, t));
     return Response.json({ erro: 'registro oficial não confirmado; nenhum código pode ser emitido agora' }, { status: 503, headers: NO_STORE });
   }
   const assessor = check.payload.assessores.find((a) => a.id === id);

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { MODULOS, NAV, PROPOSITO } from './modulos';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'PegaFraude',
-  description: 'Confira se um link, CNPJ, Pix, carteira ou código é oficial, contra um registro assinado.',
+  description: `${PROPOSITO}. Confira se um link, CNPJ, Pix, carteira, código ou transação é oficial, contra um registro assinado.`,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -12,15 +13,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR">
       <body>
         <header className="site">
-          <nav>
+          <nav aria-label="Módulos do PegaFraude">
             <Link href="/" className="brand">PegaFraude</Link>
-            <Link href="/verificar">Verificar</Link>
-            <Link href="/carteira">Antes de assinar</Link>
-            <Link href="/protocolo">Protocolo</Link>
-            <Link href="/comunicados">Comunicados</Link>
-            <Link href="/assessor">App do assessor</Link>
-            <Link href="/incidente">Incidente</Link>
-            <Link href="/oficial">Registro oficial</Link>
+            {NAV.map((id) => {
+              const m = MODULOS[id];
+              return (
+                <span className="nav-group" key={id}>
+                  <span className="nav-mod" aria-hidden="true">{m.curto}</span>
+                  {m.links.map((l) => (
+                    <Link key={l.href} href={l.href} aria-label={`${l.label} (${m.nome})`}>
+                      {l.label}
+                    </Link>
+                  ))}
+                </span>
+              );
+            })}
           </nav>
         </header>
         <main>{children}</main>

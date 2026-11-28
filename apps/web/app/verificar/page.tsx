@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { normalizeComunicadoId } from '@pegafraude/core';
 import { Verifier } from './verifier';
 
-export const metadata: Metadata = { title: 'Verificar · PegaFraude' };
+export const metadata: Metadata = { title: 'PegaFraude Shield · Verificar' };
 
 export default async function VerificarPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { c } = await searchParams;
@@ -10,6 +10,7 @@ export default async function VerificarPage({ searchParams }: { searchParams: Pr
   const inicial = (typeof c === 'string' && normalizeComunicadoId(c)) || undefined;
   return (
     <>
+      <p className="module-tag">PegaFraude Shield · Antes de confiar</p>
       <h1>É oficial?</h1>
       <p className="muted">
         Cole um link, CNPJ, chave Pix, carteira, código de sessão, número de comunicado ou a mensagem inteira que você

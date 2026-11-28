@@ -190,7 +190,10 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
         {!result && !erro && (
           <div className="card lina with-pose idle">
             <LinaPose pose="explicando" />
-            <p className="lina-text">Escolha um exemplo ou cole o pedido da carteira: eu explico o que sairia da sua carteira antes de você assinar.</p>
+            <div>
+              <span className="module-tag inline">Lina · PegaFraude Guardian</span>
+              <p className="lina-text">Escolha um exemplo ou cole o pedido da carteira: eu explico o que sairia da sua carteira antes de você assinar.</p>
+            </div>
           </div>
         )}
         {erro && <p className="error">{erro}</p>}
@@ -202,6 +205,7 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
               <div>
                 <div className="row">
                   <strong>Lina</strong>
+                  <span className="module-tag inline">PegaFraude Guardian</span>
                   <span className={`chip risk ${result.risco}`}>{RISK_LABEL[result.risco]}</span>
                 </div>
                 <p className="lina-text">{result.lina}</p>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LinaPose } from '../lina-pose';
 
-export const metadata: Metadata = { title: 'Isto é oficial? · PegaFraude' };
+export const metadata: Metadata = { title: 'PegaFraude Shield · Isto é oficial?' };
 
 const NUNCA = [
   'sua senha (do app, do banco ou da corretora)',
@@ -15,6 +15,7 @@ const NUNCA = [
 export default function ProtocoloPage() {
   return (
     <>
+      <p className="module-tag">PegaFraude Shield · Antes de confiar</p>
       <div className="hero">
         <LinaPose pose="explicando" />
         <h1>Isto é oficial? Confira em 3 passos</h1>

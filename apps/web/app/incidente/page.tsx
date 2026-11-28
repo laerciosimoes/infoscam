@@ -4,11 +4,12 @@ import { LinaPose } from '../lina-pose';
 import { Checklist, ModeloCard } from './checklist';
 import { AJUDA, ETAPAS, EVIDENCIAS, MODELOS, PAPEIS } from './roteiro';
 
-export const metadata: Metadata = { title: 'Roteiro de incidente · PegaFraude' };
+export const metadata: Metadata = { title: 'PegaFraude Sentinel · Roteiro de incidente' };
 
 export default function IncidentePage() {
   return (
     <>
+      <p className="module-tag">PegaFraude Sentinel · Antes de registrar</p>
       <div className="hero">
         <LinaPose pose="alerta" />
         <h1>Golpe em andamento: os primeiros 30 minutos</h1>

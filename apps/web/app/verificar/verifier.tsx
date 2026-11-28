@@ -174,6 +174,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               <div>
                 <div className="row">
                   <strong>Lina</strong>
+                  <span className="module-tag inline">PegaFraude Guardian</span>
                   <span className={`chip risk ${result.geral.risco}`}>Mensagem: {RISK_LABEL[result.geral.risco]}</span>
                 </div>
                 <p className="lina-text">{result.geral.lina}</p>
