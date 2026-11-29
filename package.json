@@ -16,6 +16,7 @@
     "sign-registry": "tsx scripts/sign-registry.ts",
     "gen-keypair": "tsx scripts/gen-keypair.ts",
     "gen-roteiro": "tsx scripts/gen-roteiro.ts",
+    "gen-metricas": "tsx scripts/gen-metricas.ts",
     "carga": "tsx scripts/carga.ts"
   },
   "devDependencies": {

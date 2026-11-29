@@ -34,3 +34,12 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-sentinel-marca.md`
   summary: Smoke test against `next start` asserting security headers and that client components hydrate under the CSP.
   evidence: No test checks headers; a stricter CSP would blank client pages with green CI.
+- source_spec: `_bmad-output/implementation-artifacts/spec-entrega-sentinel-compartilhado.md`
+  summary: Contract test of the Upstash shared-log adapter (Lua scripts, reply prefixes) and of the `publicView` read fallback.
+  evidence: Only a TypeScript fake backend is tested; a wrong head/total in the Lua would pass CI and show `cadeiaValida: false` in production.
+- source_spec: `_bmad-output/implementation-artifacts/spec-entrega-sentinel-compartilhado.md`
+  summary: Keep simulated Sentinel events and incidents in their own shared ring so simulations cannot evict real evidence.
+  evidence: Simulations write into the same 500-event / 50-incident shared store; repeated runs flush real attack evidence for every instance.
+- source_spec: `_bmad-output/implementation-artifacts/spec-entrega-sentinel-compartilhado.md`
+  summary: Count events dropped after the append retries and show it next to the chain status.
+  evidence: A dropped batch leaves a gap while the chain still reads "íntegra"; it happens under heavy concurrency, i.e. during attacks.

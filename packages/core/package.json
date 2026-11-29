@@ -6,7 +6,8 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
-    "./limits": "./src/wallet/limits.ts"
+    "./limits": "./src/wallet/limits.ts",
+    "./casos": "./src/casos.ts"
   },
   "scripts": {
     "test": "vitest run",

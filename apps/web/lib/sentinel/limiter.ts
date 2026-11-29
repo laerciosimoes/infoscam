@@ -3,13 +3,16 @@ import {
   JANELA_LIMITE_MS,
   LIMITES,
   MSG_LIMITE,
+  incidentesParaAlertar,
   Sentinel,
+  type MirrorResult,
   type Ocorrencia,
   type RotaLimitada,
 } from '@pegafraude/core';
 import { after } from 'next/server';
 import { sendAlert } from './alert';
 import { requestIpHash } from './ip';
+import { mirror, sharedLogEnabled } from './shared-log';
 import { getFallbackStore, getStore } from './store';
 
 /**
@@ -23,20 +26,47 @@ export function getSentinel(): Sentinel {
   return g.__pegafraudeSentinel;
 }
 
-/** Sends an alert (after the response) for every occurrence that opened a new incident. */
+/** Runs `fn` after the response when inside a request scope, otherwise fire and forget. */
+function later(fn: () => Promise<void>): void {
+  try {
+    after(fn);
+  } catch {
+    // Outside a request scope (should not happen in a route).
+    void fn();
+  }
+}
+
+async function alertFor(list: readonly Ocorrencia[], shared: MirrorResult | null): Promise<void> {
+  for (const inc of incidentesParaAlertar(list, shared)) await sendAlert(inc);
+}
+
+/**
+ * Hook every route uses for occurrences. After the response: mirror events and incidents to the
+ * shared log (when Upstash is configured, 1 s timeout), then send the alerts. Never affects the
+ * response or the verdict.
+ */
 export function dispatch(ocorrencias: Ocorrencia | Ocorrencia[]): void {
   const list = Array.isArray(ocorrencias) ? ocorrencias : [ocorrencias];
-  for (const o of list) {
-    // Simulated incidents never page the team: they only show on /sentinel.
-    if (!o.novoIncidente || !o.incidente || o.incidente.simulado) continue;
-    const inc = o.incidente;
+  if (list.length === 0) return;
+  if (!sharedLogEnabled() && !list.some((o) => o.novoIncidente && o.incidente && !o.incidente.simulado)) return;
+  later(async () => {
     try {
-      after(() => sendAlert(inc));
-    } catch {
-      // Outside a request scope (should not happen in a route): fire and forget.
-      void sendAlert(inc);
+      await alertFor(list, await mirror(list));
+    } catch (err) {
+      console.error('[sentinel] dispatch failed (ignored)', err);
     }
-  }
+  });
+}
+
+/** Like dispatch, but waits for the shared write (the simulation, so the next GET shows it on any instance). */
+export async function dispatchNow(ocorrencias: Ocorrencia[]): Promise<MirrorResult | null> {
+  const shared = await mirror(ocorrencias);
+  later(() =>
+    alertFor(ocorrencias, shared).catch((err) => {
+      console.error('[sentinel] dispatch failed (ignored)', err);
+    }),
+  );
+  return shared;
 }
 
 /** Records an observation without ever failing the request it belongs to. */

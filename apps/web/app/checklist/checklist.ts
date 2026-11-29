@@ -1,0 +1,236 @@
+/**
+ * D-10 delivery checklist: every briefing requirement (docs/PegaFraude_Hacklab_GLINA.pdf) and the
+ * submission rules, each with an honest status. `feito` needs a link that proves it; `parcial` and
+ * `pendente` need one line saying what is missing. packages/core/test/checklist.test.ts checks
+ * both, and that every internal link points to a page or file that exists.
+ */
+
+import metricas from '../metricas/metricas.json';
+
+export type Status = 'feito' | 'parcial' | 'pendente';
+
+export interface Item {
+  id: string;
+  titulo: string;
+  status: Status;
+  /** Where the evaluator sees it working: an app route ("/x"), the production demo or a file in this repo on GitHub. */
+  href?: string;
+  /** What exists today (short). */
+  evidencia?: string;
+  /** What is missing (required unless feito). */
+  falta?: string;
+}
+
+export interface Secao {
+  titulo: string;
+  itens: Item[];
+}
+
+export const DEMO = 'https://pegafraude.vercel.app';
+export const REPO = 'https://github.com/laerciosimoes/pegafraude';
+const blob = (path: string) => `${REPO}/blob/main/${path}`;
+
+export const SECOES: Secao[] = [
+  {
+    titulo: 'Fases do briefing',
+    itens: [
+      {
+        id: 'fase-1',
+        titulo: '1. Protocolo: página “isto é oficial?”, selo e código de sessão, roteiro de 30 min, mensagens falsas classificadas',
+        status: 'feito',
+        href: '/protocolo',
+        evidencia: `Protocolo em 3 passos, selos de comunicados, código ao vivo em /assessor, roteiro em /incidente e ${metricas.mensagens.maliciosos} mensagens maliciosas classificadas em /metricas.`,
+      },
+      {
+        id: 'fase-2',
+        titulo: '2. Serviço: API que verifica link, código ou carteira contra o registro assinado',
+        status: 'feito',
+        href: '/verificar',
+        evidencia: 'POST /api/verificar confere links, CNPJ, Pix, carteiras, códigos de sessão e comunicados contra o registro Ed25519.',
+      },
+      {
+        id: 'fase-3',
+        titulo: '3. Laboratório: cópia própria do sistema vulnerável, 3 ou mais falhas demonstradas, corrigidas e testadas',
+        status: 'pendente',
+        falta: 'Aguardando o link do repositório do laboratório na Plataforma; nenhum teste é feito antes de termos a cópia própria.',
+      },
+      {
+        id: 'fase-4',
+        titulo: '4. Carteira: decodificação e simulação de transação, classificação de risco, resumo humano',
+        status: 'feito',
+        href: '/carteira',
+        evidencia: 'Decodifica approve, transfer, setApprovalForAll, permit e Permit2, com antes/depois e resumo da Lina.',
+      },
+      {
+        id: 'fase-5',
+        titulo: '5. Operação: rate limit, teste de sobrecarga, registro de tentativas suspeitas e alerta de incidente',
+        status: 'feito',
+        href: '/sentinel',
+        evidencia: 'Limites por IP e por rota, log encadeado por hash compartilhado entre instâncias, incidentes com webhook e teste de carga em docs/carga.md.',
+      },
+    ],
+  },
+  {
+    titulo: 'Requisitos funcionais',
+    itens: [
+      {
+        id: 'RF1',
+        titulo: 'RF1. Verificar URL, código de mensagem, CNPJ, chave Pix ou endereço de carteira e responder em até 10 s',
+        status: 'feito',
+        href: '/verificar',
+        evidencia: 'Caixa única; timeout de 3 s por consulta e orçamento de 8 s por requisição.',
+      },
+      {
+        id: 'RF2',
+        titulo: 'RF2. Responder OFICIAL somente quando o item constar no registro assinado e a assinatura for válida',
+        status: 'feito',
+        href: '/oficial',
+        evidencia: 'Fail-closed: assinatura inválida ou registro vencido vira “não foi possível confirmar”; /oficial confere a assinatura no navegador.',
+      },
+      {
+        id: 'RF3',
+        titulo: 'RF3. Para itens desconhecidos, devolver NÃO RECONHECIDO com os sinais de risco, em português',
+        status: 'feito',
+        href: '/verificar',
+      },
+      {
+        id: 'RF4',
+        titulo: 'RF4. Decodificar transação (função, parâmetros, contrato) e gerar resumo de 1 a 2 frases',
+        status: 'feito',
+        href: '/carteira',
+      },
+      {
+        id: 'RF5',
+        titulo: 'RF5. Classificar risco em baixo, atenção ou perigo, com justificativa',
+        status: 'feito',
+        href: '/metricas',
+        evidencia: 'Faixa e motivos em /verificar e /carteira; resultado de cada caso do conjunto em /metricas.',
+      },
+      {
+        id: 'RF6',
+        titulo: 'RF6. Permitir denúncia pelo investidor e abrir caso de incidente para a equipe',
+        status: 'pendente',
+        falta: 'Ainda não há botão de denúncia: hoje só o Sentinel abre incidentes (a partir de ataques à API), e o roteiro de /incidente é seguido pela equipe.',
+      },
+      {
+        id: 'RF7',
+        titulo: 'RF7. Publicar comunicados oficiais com assinatura verificável',
+        status: 'feito',
+        href: '/comunicados',
+      },
+      {
+        id: 'RF8',
+        titulo: 'RF8. Simular a transação (saldo e permissões antes e depois)',
+        status: 'feito',
+        href: '/carteira',
+      },
+    ],
+  },
+  {
+    titulo: 'Requisitos não funcionais e de segurança',
+    itens: [
+      {
+        id: 'nfr-desempenho',
+        titulo: 'Desempenho: p95 abaixo de 10 s; consultas externas com timeout e cache curto',
+        status: 'parcial',
+        href: blob('docs/carga.md'),
+        evidencia: 'p95 medido com pnpm carga; timeout de 3 s por consulta.',
+        falta: 'As consultas externas usam um mundo fictício (fixtures); RDAP/BrasilAPI reais e o cache curto ainda não existem.',
+      },
+      {
+        id: 'nfr-disponibilidade',
+        titulo: 'Disponibilidade: limite por IP e por chave; degradação segura (nunca “oficial” se uma fonte cair)',
+        status: 'feito',
+        href: '/sentinel',
+        evidencia: 'Limite por IP e global por rota; se o Redis cair, contadores locais; vereditos continuam fail-closed.',
+      },
+      {
+        id: 'nfr-integridade',
+        titulo: 'Integridade: chave privada fora do código, em cofre de segredos; rotação e revogação documentadas',
+        status: 'parcial',
+        href: blob('README.md'),
+        evidencia: 'A chave só entra por variável de ambiente; a troca de chave está documentada em “Assinando o registro”.',
+        falta: 'Falta documentar a revogação de uma chave vazada e usar um cofre de segredos dedicado.',
+      },
+      {
+        id: 'nfr-entrada',
+        titulo: 'Entrada: validação e normalização de todo dado recebido; consultas parametrizadas; saída escapada',
+        status: 'feito',
+        href: blob('packages/core/src/request.ts'),
+        evidencia: 'Esquemas zod com limites de tamanho, normalização NFKC, sem SQL, saída escapada pelo React.',
+      },
+      {
+        id: 'nfr-acesso',
+        titulo: 'Acesso: senhas com hash forte e salt, sessões com expiração, MFA no painel de administração',
+        status: 'pendente',
+        falta: 'A demo não tem login nem painel; isso vale para o sistema do laboratório (fase 3), ainda não recebido.',
+      },
+      {
+        id: 'nfr-privacidade',
+        titulo: 'Privacidade (LGPD): não armazenar mais que o necessário; mascarar documentos nos logs',
+        status: 'feito',
+        href: '/sentinel',
+        evidencia: 'IP só como HMAC, texto digitado nunca guardado, CPF, CNPJ e e-mail mascarados nos eventos.',
+      },
+      {
+        id: 'nfr-auditoria',
+        titulo: 'Auditoria: registro imutável de cada veredito e de cada alteração no registro oficial',
+        status: 'parcial',
+        href: '/sentinel',
+        evidencia: 'Tentativas suspeitas ficam num log encadeado por hash; cada versão do registro é assinada.',
+        falta: 'Os vereditos comuns não entram no log, e o hash do registro ainda não é ancorado na rede de teste.',
+      },
+      {
+        id: 'qualidade',
+        titulo: 'Qualidade medida: conjunto de casos publicado; detecção de pelo menos 90% e no máximo 2% de falsos positivos',
+        status: 'feito',
+        href: '/metricas',
+      },
+    ],
+  },
+  {
+    titulo: 'Checklist de entrega',
+    itens: [
+      {
+        id: 'entrega-repo',
+        titulo: 'Repositório público',
+        status: 'feito',
+        href: REPO,
+      },
+      {
+        id: 'entrega-demo',
+        titulo: 'Demo pública no navegador, sem instalar nada, sem login e sem conta',
+        status: 'feito',
+        href: DEMO,
+      },
+      {
+        id: 'entrega-video',
+        titulo: 'Vídeo de pitch de até 3 minutos',
+        status: 'parcial',
+        href: blob('docs/roteiro-video-3min.md'),
+        evidencia: 'Roteiro cena a cena pronto.',
+        falta: 'Falta gravar, publicar e colar o link no formulário.',
+      },
+      {
+        id: 'entrega-licencas',
+        titulo: 'Só licenças permissivas, declaradas (nada copyleft)',
+        status: 'feito',
+        href: `${blob('README.md')}#licenças`,
+      },
+      {
+        id: 'entrega-ia',
+        titulo: 'Uso de IA declarado',
+        status: 'feito',
+        href: `${blob('README.md')}#declaração-de-uso-de-ia`,
+      },
+      {
+        id: 'entrega-formulario',
+        titulo: 'Todos os campos de “Meu projeto” preenchidos em hacklabglina.com/times',
+        status: 'pendente',
+        falta: 'Preencher até 04/12/2026, 23h59 (Brasília), com o link do vídeo.',
+      },
+    ],
+  },
+];
+
+export const ROTULO: Record<Status, string> = { feito: 'feito', parcial: 'parcial', pendente: 'pendente' };

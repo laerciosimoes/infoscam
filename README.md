@@ -156,8 +156,11 @@ orçamento de 8 s. Provedores reais (RDAP, BrasilAPI) entram depois, atrás da m
 esperada; `fixtures/casos/transacoes/{legitimas,maliciosas}/*.json` trazem o corpo de uma chamada a
 `/api/transacao/decodificar` e a faixa esperada, e entram nas mesmas métricas (com uma linha separada). O teste `packages/core/test/casos.test.ts` calcula a taxa de detecção (malicioso com faixa
 `atencao` ou `perigo`) e a de falsos positivos (legítimo com faixa diferente de `baixo`) e exige
-detecção ≥ 90% e falsos positivos ≤ 2% (meta do briefing). As métricas aparecem em todo `pnpm test`;
-para ver só elas:
+detecção ≥ 90% e falsos positivos ≤ 2% (meta do briefing). Os carregadores e o cálculo ficam em
+`packages/core/src/casos.ts` (`@pegafraude/core/casos`, só Node). `pnpm gen-metricas` roda o mesmo motor e grava
+`apps/web/app/metricas/metricas.json`, publicado em `/metricas` (detecção, falsos positivos, faixa exata, mensagens
+x transações e a tabela caso a caso, sem a pontuação interna); `test/metricas.test.ts` falha se o JSON commitado
+divergir de uma execução nova. As métricas aparecem em todo `pnpm test`; para ver só elas:
 
 ```bash
 pnpm --filter @pegafraude/core exec vitest run test/casos.test.ts
@@ -287,13 +290,29 @@ e sondagem. Tudo fica visível em `/sentinel`, uma página pública e só de lei
   `hash = SHA-256(prevHash + JSON canônico do evento)`. Editar, apagar (inclusive o mais novo ou o mais antigo)
   ou reordenar uma linha quebra a cadeia (`cadeiaValida: false`): além dos elos, o servidor confere o último
   hash e a contagem que guarda à parte e, enquanto o buffer não deu a volta, que o primeiro evento parte do
-  hash zero. Isso mostra adulteração da memória **desta instância**; a cadeia não é ancorada fora do servidor.
+  hash zero. Isso mostra adulteração do log exibido (o compartilhado, com Upstash, ou a memória da instância); a
+  cadeia não é ancorada fora do servidor.
   `ipHash` é um HMAC-SHA256 do IP com `PEGAFRAUDE_SENTINEL_SALT` (≥ 16 caracteres; mais curto é ignorado com
   aviso) ou, sem ele, o segredo de sessão; sem nenhum dos dois, uma chave derivada do token do Upstash (com erro
   no log) ou, por fim, uma chave aleatória por instância. O IP nunca é guardado, e a API pública mostra só os 8
   primeiros caracteres do hash. O texto digitado nunca entra num evento, e CPF, CNPJ e e-mail
   são mascarados em todo detalhe. Buffer circular dos últimos 500 eventos; o mesmo evento (tipo + rota +
   origem) entra no máximo uma vez por minuto, para o log continuar legível sob ataque.
+- **Log compartilhado entre instâncias (Upstash).** A detecção (janelas deslizantes) continua em cada
+  instância; só os eventos e incidentes resultantes, já mascarados, são copiados para o Redis, depois da resposta
+  (`after()`, timeout de 1 s; uma falha só vai para o log e nunca muda a resposta nem o veredito). O log
+  compartilhado tem a própria cadeia de hash, com o mesmo `chainEvent`/`verifyChainState` e o mesmo buffer de 500:
+  cada lote é encadeado sobre o último hash conhecido e gravado por um script Lua que só anexa se o topo ainda for
+  aquele (compare-and-append); se outra instância anexou antes, o lote é reencadeado sobre o topo novo (até 3
+  tentativas, depois é descartado com log). Incidentes são mesclados pela chave regra + `ipHash` (ou `*` nas regras
+  globais) + simulado, com janela aberta de 15 min: o id da primeira instância vale, as outras somam `contagem` e
+  movem `ultimoVisto`; no máximo 50. O webhook só sai quando a gravação compartilhada diz que o incidente é novo (ou,
+  se ela falhar, pela decisão local). `/api/sentinel/simular` espera a própria gravação, para o próximo `GET`
+  mostrar o incidente em qualquer instância. O painel e a API leem o log compartilhado
+  (`armazenamentoEventos: 'upstash'`); se a leitura falhar, mostram a memória da instância e dizem isso em
+  `instancia`. Sem Upstash, tudo fica como antes, em memória (`armazenamentoEventos: 'memoria'`). A lógica pura
+  (reencadear, mesclar, aparar) fica em `packages/core/src/sentinel/shared.ts`, testada com um store falso; o
+  adaptador está em `apps/web/lib/sentinel/shared-log.ts`.
 - **Eventos** (limiares numa tabela só, `packages/core/src/sentinel/events.ts`):
 
   | Evento | Gravidade | Quando |
@@ -336,9 +355,18 @@ e sondagem. Tudo fica visível em `/sentinel`, uma página pública e só de lei
 
 #### Limites do Sentinel
 
-- Eventos e incidentes ficam na memória de cada instância do servidor (na Vercel, cada função tem a sua); só
-  os contadores de limite são compartilhados quando o Upstash está configurado. A resposta da simulação traz
-  o próprio resultado, então o incidente simulado aparece mesmo que o próximo `GET` caia em outra instância.
+- A detecção é por instância: um ataque espalhado por várias instâncias soma em cada uma separadamente (os
+  incidentes resultantes se juntam no log compartilhado, mas um limiar como "5 códigos em 5 min" vale por
+  instância). Sem Upstash, eventos e incidentes ficam só na memória de cada instância e o painel pode mudar
+  conforme a instância que responde.
+- A gravação no log compartilhado é assíncrona (depois da resposta): um evento pode levar até ~1 s para aparecer
+  no painel, e sob concorrência extrema um lote pode ser descartado (com log) depois de 3 tentativas.
+- O agrupamento de eventos idênticos (no máximo um por minuto) é por instância: o log compartilhado pode ter uma
+  cópia do mesmo evento por instância.
+- Os incidentes compartilhados são listados pela ordem de criação (o mais recente criado primeiro), não pela
+  última ocorrência.
+- Uma gravação que estoura o timeout de 1 s ainda pode chegar depois; nesse caso a decisão de alerta já usou a
+  regra local, então um webhook duplicado é possível (raro).
 - Fora da Vercel e sem `PEGAFRAUDE_TRUST_PROXY=1`, todos os clientes dividem o balde "desconhecido". Não ligue
   `PEGAFRAUDE_TRUST_PROXY=1` num `next start` exposto direto à internet: o cliente poderia forjar o cabeçalho.
 - `/api/registro` é estática (servida do cache da Vercel) e não passa pelo limitador.
@@ -365,8 +393,10 @@ divergirem.
 | `/assessor` | Demonstração do app oficial do assessor: código de sessão ao vivo (5 min) |
 | `/comunicados` | Comunicados do registro assinado, com selo; `/verificar?c=ID` confere |
 | `/incidente` | Roteiro dos primeiros 30 minutos de um golpe, com checklist e modelos |
+| `/checklist` | Checklist do D-10: cada fase, RF1–RF8, requisito não funcional e item de entrega, com estado (feito, parcial, pendente), link e o que falta |
+| `/metricas` | Métricas do conjunto de casos, geradas pelo motor (`pnpm gen-metricas`): detecção, falsos positivos, faixa exata e tabela caso a caso |
 | `/sentinel` | PegaFraude Sentinel: limites ativos, eventos recentes, incidentes, estado da cadeia de hash e simulação de ataque |
-| `GET /api/sentinel/eventos` | `{ limites, cadeiaValida, cadeia{ultimoHash, total}, incidentes[], eventos[] (últimos 100, mais novo primeiro), armazenamentoLimites, alertaConfigurado }`, só dados mascarados (`ipHash` com 8 caracteres) |
+| `GET /api/sentinel/eventos` | `{ limites, cadeiaValida, cadeia{ultimoHash, total}, incidentes[], eventos[] (últimos 100, mais novo primeiro), armazenamentoEventos ('upstash' \| 'memoria'), instancia, armazenamentoLimites, alertaConfigurado }`, só dados mascarados (`ipHash` com 8 caracteres) |
 | `POST /api/sentinel/simular` | `{ "cenario": "forca_bruta" \| "rajada" \| "sondagem" }` → eventos sintéticos (`simulado: true`) e incidentes gerados; limite próprio de 5/min |
 | `GET /api/sessao?assessor=id` | `{ codigo, validoAte, trocaEm, agora, assessor{id, nome, cargo} }`; 404 se o assessor não consta, 503 sem segredo ou com registro não confirmado |
 | `GET /api/registro` | Payload + assinatura (`{ payload, signature }`) |
@@ -390,6 +420,7 @@ pnpm dev          # http://localhost:3000
 pnpm test         # testes do núcleo (vitest, sem rede)
 pnpm typecheck
 pnpm build        # build de produção do Next.js
+pnpm gen-metricas # regrava apps/web/app/metricas/metricas.json (depois de mudar o motor ou os casos)
 pnpm carga http://localhost:3000   # teste de carga (servidor: PEGAFRAUDE_TRUST_PROXY=1 pnpm --filter @pegafraude/web start)
 ```
 
@@ -403,14 +434,16 @@ packages/core/     funções puras: JSON canônico, verificação do registro, d
 registry/          registro.json (payload) + registro.sig.json (assinatura)
 fixtures/world/    mundo fictício: domínios (idade, TLS, DMARC), CNPJs (dados da Receita), tokens e carteira de teste
 fixtures/casos/    conjunto de casos legítimos e maliciosos (mensagens e transações)
-scripts/           gen-keypair.ts, sign-registry.ts, gen-roteiro.ts, carga.ts
+scripts/           gen-keypair.ts, sign-registry.ts, gen-roteiro.ts, gen-metricas.ts, carga.ts
+docs/              carga.md, roteiro-30-min.md, roteiro-video-3min.md (pitch de 3 min)
 ```
 
 Variáveis de ambiente (o Next.js lê de `apps/web/.env.local` ou das variáveis do projeto na
 Vercel): `PEGAFRAUDE_SESSION_SECRET` (códigos ao vivo), `PEGAFRAUDE_TRUST_PROXY=1` (opcional, só atrás de proxy próprio: aceita `x-forwarded-for`),
 `PEGAFRAUDE_CARGA_HOSTS` (opcional, hosts extras exatos para `pnpm carga`), `PEGAFRAUDE_SENTINEL_SALT` (opcional, chave do HMAC dos
 IPs), `PEGAFRAUDE_ALERT_WEBHOOK` (opcional, alerta de incidente), `UPSTASH_REDIS_REST_URL` /
-`UPSTASH_REDIS_REST_TOKEN` ou `KV_REST_API_URL` / `KV_REST_API_TOKEN` (opcionais, limites no Redis).
+`UPSTASH_REDIS_REST_TOKEN` ou `KV_REST_API_URL` / `KV_REST_API_TOKEN` (opcionais, limites e log compartilhado
+do Sentinel no Redis).
 
 ## Assinando o registro
 
@@ -454,8 +487,30 @@ pnpm licenses list --prod
 
 ## Declaração de uso de IA
 
-> _Rascunho: completar antes da entrega._ Este projeto foi desenvolvido com apoio de ferramentas de IA
-> (assistentes de código) para gerar e revisar partes do código, testes e documentação. As decisões
-> de arquitetura, as regras de segurança e o conteúdo final foram revisados pela equipe. Detalhar aqui:
-> ferramentas usadas, em quais partes e como o resultado foi validado.
+**O produto não usa IA.** Nenhum veredito, risco ou texto da demo é gerado por um modelo de linguagem: os
+vereditos saem do registro assinado e de regras determinísticas, e as frases da Lina (PegaFraude Guardian) saem
+de modelos fixos e testados (`packages/core/src/lina/templates.ts`). Não há chamada a LLM em tempo de execução.
 
+**Ferramentas de IA usadas para construir o projeto:**
+
+- **Claude Code (Anthropic, modelo Claude Opus), com o BMad Method**, neste repositório: escreveu a maior parte
+  do código (núcleo, analisadores, motor de risco, decodificador de transações, Sentinel, páginas), os testes,
+  os scripts e a documentação (README, `docs/`), a partir de especificações escritas e aprovadas pela equipe
+  (`_bmad-output/implementation-artifacts/spec-*.md`).
+- **ChatGPT (OpenAI) e Gemini (Google)**, fora deste repositório, como apoio da equipe em pesquisa e preparação
+  (por exemplo: entender o briefing, levantar golpes comuns contra investidores, revisar textos de apresentação).
+  _A equipe pode detalhar aqui o uso exato dessas duas ferramentas._
+
+**Como o resultado foi validado:**
+
+- Testes automatizados (`pnpm test`, vitest), incluindo o conjunto de casos legítimos e maliciosos com as metas do
+  briefing (detecção ≥ 90%, falsos positivos ≤ 2%, publicadas em `/metricas`), testes de adulteração da cadeia
+  de hash, de concorrência do log compartilhado (com um armazenamento falso) e de atualização dos documentos
+  gerados; mais `pnpm typecheck` e `pnpm build`, também no CI (`.github/workflows/ci.yml`).
+- Cada entrega passou por três revisores de IA independentes (revisão adversarial, caça a casos-limite e
+  lacunas de verificação), e os achados foram triados e corrigidos antes do merge. A triagem completa da
+  entrega mais recente está na seção "Review Triage Log" de
+  `_bmad-output/implementation-artifacts/spec-entrega-sentinel-compartilhado.md`.
+- Revisão humana: a equipe definiu a intenção de cada especificação, aprovou cada uma antes da implementação e
+  aprovou cada pull request antes do merge. Decisões de arquitetura e de segurança (fail-closed, registro
+  assinado, nada de dados pessoais nos logs, licenças só permissivas) são da equipe.

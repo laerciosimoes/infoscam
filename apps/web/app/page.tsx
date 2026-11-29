@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LinaPose } from './lina-pose';
-import { MODULOS, MOMENTOS, PROPOSITO, type ModuloId } from './modulos';
+import { ENTREGA, MODULOS, MOMENTOS, PROPOSITO, type ModuloId } from './modulos';
 
 const ORDEM: ModuloId[] = ['trust', 'shield', 'guardian', 'safesign', 'sentinel'];
 
@@ -65,6 +65,15 @@ export default function Home() {
           );
         })}
       </div>
+
+      <h2>Para a banca</h2>
+      <ul className="plain">
+        {ENTREGA.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href}>{l.label}</Link>: {l.descricao}.
+          </li>
+        ))}
+      </ul>
 
       <p className="muted" style={{ marginTop: 24 }}>
         Demonstração do Hacklab GLINA (D-10). A empresa “Aurora Investimentos S.A.” e todos os dados são fictícios. O
