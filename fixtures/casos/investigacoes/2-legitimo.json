@@ -1,0 +1,14 @@
+{
+  "titulo": "Legítimo: canais oficiais da Aurora",
+  "descricao": "Domínio, CNPJ e Pix copia-e-cola que constam no registro oficial assinado.",
+  "entrada": {
+    "url": "https://aurora-investimentos.example/aporte",
+    "cnpj": "12.345.678/0001-95",
+    "pix": "00020126540014br.gov.bcb.pix0132pix@aurora-investimentos.example5204000053039865406500.005802BR5923AURORA INVESTIMENTOS SA6009SAO PAULO62070503***63049240",
+    "telefone": ""
+  },
+  "esperado": {
+    "estado": "OFICIAL",
+    "titularidade": "consistente"
+  }
+}

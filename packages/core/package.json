@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./limits": "./src/wallet/limits.ts",
-    "./casos": "./src/casos.ts"
+    "./casos": "./src/casos.ts",
+    "./investigacao": "./src/investigate-limits.ts"
   },
   "scripts": {
     "test": "vitest run",

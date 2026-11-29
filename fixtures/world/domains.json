@@ -11,6 +11,7 @@
     "padaria-do-ze.example": { "registered_days_ago": 2190, "cert_days_ago": 60, "dmarc": true },
     "noticias-do-mercado.example": { "registered_days_ago": 3650, "cert_days_ago": 30, "dmarc": true },
     "loja-da-maria.example": { "registered_days_ago": 1200, "cert_days_ago": 45, "dmarc": true },
-    "xn--urora-investimentos-pop.example": { "registered_days_ago": 3, "cert_days_ago": 3, "dmarc": false }
+    "xn--urora-investimentos-pop.example": { "registered_days_ago": 3, "cert_days_ago": 3, "dmarc": false },
+    "moda-rapida-ofertas.example": { "registered_days_ago": 21, "cert_days_ago": 3, "dmarc": false }
   }
 }
