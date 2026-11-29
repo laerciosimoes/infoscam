@@ -1,0 +1,14 @@
+{
+  "titulo": "Golpe: site imitação paga pessoa física",
+  "descricao": "Domínio recém-criado que imita a Aurora, CNPJ inapto na Receita e Pix copia-e-cola para uma pessoa física.",
+  "entrada": {
+    "url": "https://aurora-investimentos-resgate.example/aporte",
+    "cnpj": "44.555.666/0001-81",
+    "pix": "00020126330014br.gov.bcb.pix0111123456789095204000053039865406500.005802BR5912JOAO P SILVA6009SAO PAULO62070503***6304A3EC",
+    "telefone": "(11) 91234-5678"
+  },
+  "esperado": {
+    "estado": "perigo",
+    "titularidade": "divergente"
+  }
+}

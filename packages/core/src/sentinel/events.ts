@@ -97,6 +97,7 @@ export const LIMITE_GLOBAL_POR_ROTA = 600;
 
 export const LIMITES = {
   '/api/verificar': { rota: '/api/verificar', porIp: 20, global: LIMITE_GLOBAL_POR_ROTA },
+  '/api/investigar': { rota: '/api/investigar', porIp: 20, global: LIMITE_GLOBAL_POR_ROTA },
   '/api/transacao/decodificar': { rota: '/api/transacao/decodificar', porIp: 20, global: LIMITE_GLOBAL_POR_ROTA },
   '/api/sessao': { rota: '/api/sessao', porIp: 10, global: LIMITE_GLOBAL_POR_ROTA },
   '/api/sentinel/simular': { rota: '/api/sentinel/simular', porIp: 5, global: LIMITE_GLOBAL_POR_ROTA },

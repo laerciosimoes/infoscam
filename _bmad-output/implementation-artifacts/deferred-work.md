@@ -43,3 +43,9 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-entrega-sentinel-compartilhado.md`
   summary: Count events dropped after the append retries and show it next to the chain status.
   evidence: A dropped batch leaves a gap while the chain still reads "íntegra"; it happens under heavy concurrency, i.e. during attacks.
+- source_spec: `_bmad-output/implementation-artifacts/spec-investigacao-tema.md`
+  summary: Reuse analyzeInput's lookups (or share its time budget and MAX_LOOKUPS) in investigate() before wiring a real provider.
+  evidence: investigate() makes up to 3 extra provider calls, each with a fresh 3 s timeout; harmless with fixtures, slow with RDAP/BrasilAPI.
+- source_spec: `_bmad-output/implementation-artifacts/spec-investigacao-tema.md`
+  summary: Route-level tests for /api/investigar (413, unreadable body, fail-closed 500, Sentinel observe) once apps/web has a test harness.
+  evidence: Only core logic is tested; the route wiring is verified manually.

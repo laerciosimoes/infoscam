@@ -46,7 +46,7 @@ export const SECOES: Secao[] = [
         titulo: '2. Serviço: API que verifica link, código ou carteira contra o registro assinado',
         status: 'feito',
         href: '/verificar',
-        evidencia: 'POST /api/verificar confere links, CNPJ, Pix, carteiras, códigos de sessão e comunicados contra o registro Ed25519.',
+        evidencia: 'POST /api/verificar confere links, CNPJ, Pix, carteiras, códigos de sessão e comunicados contra o registro Ed25519; POST /api/investigar (/investigacao) cruza o CNPJ declarado com o destinatário real do Pix.',
       },
       {
         id: 'fase-3',
@@ -103,8 +103,9 @@ export const SECOES: Secao[] = [
         id: 'RF5',
         titulo: 'RF5. Classificar risco em baixo, atenção ou perigo, com justificativa',
         status: 'feito',
-        href: '/metricas',
-        evidencia: 'Faixa e motivos em /verificar e /carteira; resultado de cada caso do conjunto em /metricas.',
+        href: '/investigacao',
+        evidencia:
+          'Faixa e motivos em /verificar e /carteira; na visão do analista (/investigacao), tabela de evidências com fonte e severidade de cada sinal; resultado de cada caso do conjunto em /metricas.',
       },
       {
         id: 'RF6',
@@ -177,7 +178,7 @@ export const SECOES: Secao[] = [
         titulo: 'Auditoria: registro imutável de cada veredito e de cada alteração no registro oficial',
         status: 'parcial',
         href: '/sentinel',
-        evidencia: 'Tentativas suspeitas ficam num log encadeado por hash; cada versão do registro é assinada.',
+        evidencia: 'Tentativas suspeitas ficam num log encadeado por hash; cada versão do registro é assinada; cada laudo de /investigacao traz uma impressão digital (SHA-256) que mostra se o JSON foi alterado depois de emitido (não é uma assinatura), com a versão e a chave do registro.',
         falta: 'Os vereditos comuns não entram no log, e o hash do registro ainda não é ancorado na rede de teste.',
       },
       {

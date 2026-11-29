@@ -35,6 +35,13 @@
       "situacao": "INAPTA",
       "opened_days_ago": 400,
       "cnae": { "codigo": "6201-5/01", "descricao": "Desenvolvimento de programas de computador sob encomenda" }
+    },
+    "55666777000181": {
+      "razao_social": "PAGFACIL INSTITUICAO DE PAGAMENTO S.A.",
+      "nome_fantasia": "PAGFACIL IP",
+      "situacao": "ATIVA",
+      "opened_days_ago": 2200,
+      "cnae": { "codigo": "6619-3/99", "descricao": "Outras atividades auxiliares dos serviços financeiros (gateway de pagamentos)" }
     }
   }
 }

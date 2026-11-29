@@ -1,0 +1,14 @@
+{
+  "titulo": "Suspeito: o Pix vai para um gateway",
+  "descricao": "Loja recém-aberta declara o próprio CNPJ, mas o Pix copia-e-cola paga outra empresa (um gateway de pagamentos).",
+  "entrada": {
+    "url": "https://moda-rapida-ofertas.example/checkout",
+    "cnpj": "11.222.333/0001-81",
+    "pix": "00020126360014br.gov.bcb.pix0114556667770001815204000053039865406189.905802BR5911PAGFACIL IP6009SAO PAULO62070503***63045F70",
+    "telefone": ""
+  },
+  "esperado": {
+    "estado": "atencao",
+    "titularidade": "divergente"
+  }
+}

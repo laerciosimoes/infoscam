@@ -17,12 +17,12 @@ Desafio 10. A demo abre direto no navegador: sem login, sem conta, sem instalar 
 
 | Momento | Pergunta | Módulos | Páginas |
 |---------|----------|---------|---------|
-| **Antes de confiar** | A mensagem, o link ou a carteira são reconhecidos pela instituição? Existem indícios de golpe? | PegaFraude Trust, PegaFraude Shield, PegaFraude Guardian | `/oficial`, `/comunicados`; `/verificar`, `/protocolo`, `/assessor`; quadros da Lina |
+| **Antes de confiar** | A mensagem, o link ou a carteira são reconhecidos pela instituição? Existem indícios de golpe? | PegaFraude Trust, PegaFraude Shield, PegaFraude Guardian | `/oficial`, `/comunicados`; `/verificar`, `/investigacao`, `/protocolo`, `/assessor`; quadros da Lina |
 | **Antes de autorizar** | O que acontecerá com meu dinheiro e meus ativos se eu confirmar esta transação? | PegaFraude SafeSign, PegaFraude Guardian | `/carteira` |
 | **Antes de registrar** | O sistema que escreve na blockchain tem controles capazes de impedir operações indevidas? | PegaFraude Sentinel | `/sentinel`, `/incidente` |
 
 - **PegaFraude Trust**: infraestrutura de confiança digital (registro oficial assinado, com validade e versão).
-- **PegaFraude Shield**: central de proteção ao investidor (verificador, protocolo, código de sessão).
+- **PegaFraude Shield**: central de proteção ao investidor (verificador, investigação do analista, protocolo, código de sessão).
 - **PegaFraude Guardian**: a Lina, que explica riscos em linguagem simples.
 - **PegaFraude SafeSign**: proteção antes da assinatura (decodificador de transações).
 - **PegaFraude Sentinel**: monitoramento e defesa da aplicação (limites, eventos, incidentes, carga).
@@ -68,6 +68,22 @@ _Central de proteção ao investidor._
   Cada sinal tem peso e uma explicação curta em português. O motor de risco combina os sinais e a Lina
   resume o resultado em uma ou duas frases.
 - Nenhuma pontuação numérica de risco é exposta nas respostas públicas: só a faixa (`risco`) e os `motivos`.
+- **Visão do analista (`/investigacao`).** Quatro campos (URL do site, CNPJ anunciado, chave ou Pix copia-e-cola,
+  telefone) e três cenários de 1 clique (`fixtures/casos/investigacoes/`). `POST /api/investigar` roda o mesmo
+  motor sobre a URL, o CNPJ e o Pix e mostra as 5 etapas reais (registro oficial, domínio, Receita & CNPJ,
+  Pix / BR Code, cruzamento de titularidade), cada achado com a sua fonte ("mundo fictício da demo" quando o
+  fato vem das fixtures). O cruzamento compara o CNPJ declarado com o destinatário real do Pix (chave CPF →
+  pessoa física; chave CNPJ → Receita fictícia; chave do registro → a empresa oficial; BR Code → favorecido):
+  pessoa física ou outra empresa é **divergência de titularidade**. O laudo traz um medidor de 3 faixas
+  (OFICIAL é um estado à parte), a tabela de evidências com severidade (Baixa/Média/Alta/Crítica, derivada da
+  faixa que cada sinal força sozinho), a Lina e um cartão de auditoria com a impressão digital do laudo
+  (SHA-256 do JSON canônico do resultado sem o próprio campo; "Copiar JSON" copia exatamente esse texto), a hora
+  UTC, a versão e a chave do registro e o job `PF-INV-…`. A impressão digital mostra se o JSON foi alterado
+  depois de emitido; não é uma assinatura. Só nesta visão, a divergência de titularidade põe um piso na faixa:
+  Pix para pessoa física → pelo menos perigo; para outra empresa → pelo menos atenção (`/verificar` e os pesos
+  do motor não mudam). Sem CNPJ digitado e com o site oficial, a empresa do registro vira o lado declarado. O
+  telefone não é conferido nesta demo (não há base de denúncias), nunca muda o risco e não é aceito sozinho.
+  Sem nota numérica, peso ou índice de confiança.
 
 #### Modelo de risco
 
@@ -267,7 +283,7 @@ curl -s localhost:3000/api/transacao/decodificar -H 'content-type: application/j
 _Monitoramento e defesa da aplicação._ O PegaFraude também precisa resistir a ataques: sobrecarga, força bruta
 e sondagem. Tudo fica visível em `/sentinel`, uma página pública e só de leitura, com dados mascarados.
 
-- **Limite de requisições em toda API pública** (por IP, por minuto): `/api/verificar` 20,
+- **Limite de requisições em toda API pública** (por IP, por minuto): `/api/verificar` 20, `/api/investigar` 20,
   `/api/transacao/decodificar` 20, `/api/sessao` 10, `/api/sentinel/simular` 5, `/api/sentinel/eventos` 60; e
   600/min por rota no total. Acima do limite: `429`, `Retry-After` e mensagem em português. Um cliente barrado
   pelo limite por IP não consome o limite global da rota, e uma recusa global devolve a vaga do IP (nos
@@ -387,6 +403,7 @@ divergirem.
 |------|-----------|
 | `/` | Página inicial: os 3 momentos e os 5 módulos |
 | `/verificar` | Caixa única, botões de exemplo, resumo da Lina, vereditos, faixa de risco e motivos por item |
+| `/investigacao` | PegaFraude Shield, visão do analista: cenários de 1 clique, 4 campos, etapas do motor, medidor de veredito, CNPJ declarado x destinatário real do Pix, evidências, Lina e trilha de auditoria (SHA-256); "Exportar laudo (PDF)" imprime em preto no branco |
 | `/carteira` | Antes de assinar: carteira de teste, exemplos, decodificação, antes/depois, risco e Lina |
 | `/oficial` | Baixa o registro e verifica a assinatura **no navegador** com a chave fixada |
 | `/protocolo` | "Isto é oficial?": 3 passos, "a Aurora nunca pede", como funciona o selo |
@@ -401,6 +418,7 @@ divergirem.
 | `GET /api/sessao?assessor=id` | `{ codigo, validoAte, trocaEm, agora, assessor{id, nome, cargo} }`; 404 se o assessor não consta, 503 sem segredo ou com registro não confirmado |
 | `GET /api/registro` | Payload + assinatura (`{ payload, signature }`) |
 | `POST /api/transacao/decodificar` | `{ "rede": "sepolia", "para": "0x…", "data": "0x…", "valor"?: "wei" }` ou `{ "typedData": {...} }` (até 20.000 caracteres) → `{ tipo, kind, funcao, parametros, contrato, efeitos[{ativo, antes, depois, tipo}], falharia, risco, motivos, lina, registro, carteira }`, sem pontuação |
+| `POST /api/investigar` | `{ "url"?, "cnpj"?, "pix"?, "telefone"? }` (URL, CNPJ ou Pix obrigatório; telefone sozinho → 400; até 2.000 caracteres cada, corpo até 32 KiB, acima → 413) → `{ veredito{estado, risco, rotulo}, lina, etapas[{id, titulo, descricao, status, achados[{texto, fonte, severidade?}]}], titularidade{estado, titulo, motivo}, declarado, destinatario, evidencias[{categoria, fonte, severidade, justificativa}], telefone{informado, nota}, registro, mensagem?, auditoria{sha256, algoritmo, emitidoEm, jobId, registro{versao, kid, assinaturaValida, dentroDaValidade}} }`, sem pontuação; em erro interno, `500` com `{ erro, registro{versao: null, assinatura_valida: false, dentro_da_validade: false} }` (nunca OFICIAL) |
 | `POST /api/verificar` | `{ "entrada": "..." }` (até 5.000 caracteres) → `{ itens[{tipo, valor, veredito, risco?, motivos}], geral{risco, lina, motivos}, registro, mensagem? }` |
 
 ```bash
@@ -472,12 +490,18 @@ ser reassinado com novas datas.
 Lina © GLINA — kit oficial para participantes do Hacklab Glina 2026. As poses em `apps/web/public/lina/`
 aparecem ao lado das frases da Lina (perigo → alerta, atenção → pensando, baixo → comemorando).
 
+A identidade visual (tema escuro, tipografia Inter e JetBrains Mono, cabeçalho e o layout de `/investigacao`)
+vem do protótipo infoscam feito pelo time. Só o visual foi reproduzido: nenhum código, dado ou recurso do
+protótipo foi copiado, e tudo o que a tela mostra sai do motor do PegaFraude.
+
 ## Licenças
 
 Código do projeto: MIT. Dependências de produção só com licenças permissivas (MIT, Apache-2.0, BSD,
 ISC, 0BSD). `viem` (MIT) está fixado na versão exata 2.57.19 e é usado só para decodificar ABI e validar
 typed data. O Sentinel usa `@upstash/ratelimit` e `@upstash/redis` (MIT) e, só em desenvolvimento,
-`autocannon` (MIT; k6 foi evitado por ser AGPL). Exceção a registrar: `caniuse-lite`, usado internamente pelo Next.js, é CC-BY-4.0
+`autocannon` (MIT; k6 foi evitado por ser AGPL). Os ícones vêm de `lucide-react` (ISC), fixado na versão
+exata 1.73.0. As fontes Inter e JetBrains Mono são da SIL Open Font License 1.1 (licença de fonte, não de
+código; permite uso e redistribuição) e são baixadas pelo `next/font` no build e servidas pelo próprio site. Exceção a registrar: `caniuse-lite`, usado internamente pelo Next.js, é CC-BY-4.0
 (atribuição, não copyleft). O pacote opcional `sharp` do Next.js (binários libvips sob LGPL) é ignorado
 via `ignoredOptionalDependencies` em `pnpm-workspace.yaml`. Confira com:
 

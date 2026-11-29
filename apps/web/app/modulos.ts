@@ -60,9 +60,10 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     curto: 'Shield',
     papel: 'Central de proteção ao investidor',
     descricao:
-      'Cole a mensagem inteira: links, CNPJ, Pix, carteiras e códigos são conferidos contra o registro assinado, com sinais de golpe e o que fazer agora. Inclui o protocolo “Isto é oficial?” e o código de sessão do assessor.',
+      'Cole a mensagem inteira: links, CNPJ, Pix, carteiras e códigos são conferidos contra o registro assinado, com sinais de golpe e o que fazer agora. Na visão do analista, cruza o CNPJ que o site declara com o destinatário real do Pix. Inclui o protocolo “Isto é oficial?” e o código de sessão do assessor.',
     links: [
       { href: '/verificar', label: 'Verificar' },
+      { href: '/investigacao', label: 'Investigação' },
       { href: '/protocolo', label: 'Protocolo' },
       { href: '/assessor', label: 'App do assessor' },
     ],

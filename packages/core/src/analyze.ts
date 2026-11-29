@@ -25,9 +25,14 @@ export interface AnalysisResult {
   mensagem?: string;
   /** Internal only (tests, metrics). Never sent to the public: use publicAnalysis(). */
   pontuacao: { geral: number; itens: (number | null)[] };
+  /**
+   * Internal only (the analyst view derives each evidence row's severity from them). Carries the
+   * signal weights, so it never leaves the server either: publicAnalysis() strips it.
+   */
+  sinais: { texto: Signal[]; itens: Signal[][] };
 }
 
-export type PublicAnalysis = Omit<AnalysisResult, 'pontuacao'>;
+export type PublicAnalysis = Omit<AnalysisResult, 'pontuacao' | 'sinais'>;
 
 export interface AnalyzeOptions extends OracleOptions {
   /** Timeout per provider lookup. Default 3 s. */
@@ -41,8 +46,8 @@ export const TOTAL_BUDGET_MS = 8000;
 /** Provider lookups per request; extra entities get the "não foi possível consultar" path. */
 export const MAX_LOOKUPS = 25;
 
-/** Runs one lookup with a hard timeout. Timeout, error or unknown entity all become null. */
-async function lookupWithin<T>(fn: (signal: AbortSignal) => Promise<T | null>, ms: number): Promise<T | null> {
+/** Runs one lookup with a hard timeout (also used by investigate()). Timeout, error or unknown entity all become null. */
+export async function lookupWithin<T>(fn: (signal: AbortSignal) => Promise<T | null>, ms: number): Promise<T | null> {
   if (ms <= 0) return null;
   const ac = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -213,13 +218,14 @@ export async function analyzeInput(
     },
     registro: oracle.registro,
     pontuacao: { geral: summary.score, itens: scoredItems.map((x) => x.score) },
+    sinais: { texto: txt, itens: scoredItems.map((x) => x.signals) },
   };
   if (oracle.mensagem) result.mensagem = oracle.mensagem;
   return result;
 }
 
-/** What the public API may send: everything except the numeric score. */
+/** What the public API may send: everything except the numeric score and the weighted signals. */
 export function publicAnalysis(r: AnalysisResult): PublicAnalysis {
-  const { pontuacao: _omit, ...rest } = r;
+  const { pontuacao: _omit, sinais: _signals, ...rest } = r;
   return rest;
 }
