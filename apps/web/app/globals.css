@@ -350,3 +350,23 @@ table.inv-table th { white-space: nowrap; }
   .inv-step { break-inside: avoid; }
   main { max-width: none; padding: 0; }
 }
+/* Home landing (two columns, from the infoscam prototype) */
+.landing { display: grid; gap: 48px; align-items: center; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 40px 0 24px; }
+.landing .eyebrow { font-size: 0.75rem; letter-spacing: 0.3em; }
+.landing-h1 { font-size: clamp(2rem, 4.5vw, 2.6rem); line-height: 1.15; font-weight: 700; margin: 12px 0 16px; }
+.landing-sub { margin: 0 0 12px; }
+.landing-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); padding: 32px;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
+}
+.landing-card-top { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; }
+.landing-card-top .brand-text { margin-right: auto; }
+.landing-lock { flex: none; }
+.landing-cta { display: flex; gap: 8px; align-items: center; justify-content: center; width: 100%; min-height: 48px; font-size: 1rem; font-weight: 600; text-decoration: none; }
+.landing-ou { display: flex; gap: 12px; align-items: center; margin: 24px 0; font-size: 0.75rem; color: var(--muted-foreground); }
+.landing-ou::before, .landing-ou::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.landing-alt { display: grid; gap: 10px; }
+.landing-alt .button-link { text-align: center; text-decoration: none; }
+.landing-note { margin: 16px 0 0; font-size: 0.8rem; }
+@media (max-width: 900px) { .landing { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 16px; } }
+@media (max-width: 480px) { .landing-card { padding: 20px; } }

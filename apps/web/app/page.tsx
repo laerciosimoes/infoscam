@@ -1,27 +1,47 @@
 import Link from 'next/link';
-import { LinaPose } from './lina-pose';
+import { LockOpen, Radar, ShieldCheck, Zap } from 'lucide-react';
 import { ENTREGA, MODULOS, MOMENTOS, PROPOSITO, type ModuloId } from './modulos';
 
 const ORDEM: ModuloId[] = ['trust', 'shield', 'guardian', 'safesign', 'sentinel'];
 
 export default function Home() {
   return (
-    <>
-      <div className="hero">
-        <LinaPose pose="ola" />
-        <div>
-          <p className="module-tag">PegaFraude</p>
-          <h1 style={{ marginTop: 4 }}>{PROPOSITO}.</h1>
-        </div>
+    <div className="wide">
+      <div className="landing">
+        <section>
+          <p className="eyebrow">Hacklab GLINA · Desafio 10</p>
+          <h1 className="landing-h1">Para onde o dinheiro vai não se falsifica.</h1>
+          <p className="muted landing-sub">
+            Cruzamos o CNPJ que o site declara com o destinatário real do Pix e conferimos link, CNPJ, Pix, carteira e
+            código de sessão com o registro oficial da empresa, assinado digitalmente. Só é OFICIAL o que está no
+            registro e tem assinatura válida.
+          </p>
+          <p className="muted landing-sub">Sem login, sem instalar nada.</p>
+        </section>
+        <section className="landing-card" aria-label="Comece por aqui">
+          <div className="landing-card-top">
+            <span className="brand-tile" aria-hidden="true">
+              <ShieldCheck size={24} />
+              <Radar size={16} className="radar" />
+            </span>
+            <span className="brand-text">
+              <span className="brand-name">PegaFraude</span>
+              <span className="brand-purpose">{PROPOSITO}</span>
+            </span>
+            <LockOpen size={16} className="muted landing-lock" aria-hidden="true" />
+          </div>
+          <Link href="/investigacao" className="button-link primary landing-cta">
+            <Zap size={16} aria-hidden="true" />
+            Investigar um caso (1 clique)
+          </Link>
+          <div className="landing-ou" aria-hidden="true">ou</div>
+          <div className="landing-alt">
+            <Link href="/verificar" className="button-link">Verificar uma mensagem</Link>
+            <Link href="/carteira" className="button-link">Conferir antes de assinar</Link>
+          </div>
+          <p className="muted landing-note">Dados de demonstração fictícios (Aurora Investimentos S.A.).</p>
+        </section>
       </div>
-      <p className="muted">
-        Recebeu uma mensagem em nome da sua corretora? Vai assinar algo na carteira? O PegaFraude compara o que você tem
-        nas mãos com o registro oficial da empresa, assinado digitalmente. Só é OFICIAL o que está no registro e tem
-        assinatura válida. Sem login, sem instalar nada.
-      </p>
-      <p>
-        <Link href="/verificar" className="button-link primary">Verificar uma mensagem agora</Link>
-      </p>
 
       <h2>Três momentos</h2>
       <ol className="momentos">
@@ -79,6 +99,6 @@ export default function Home() {
         Demonstração do Hacklab GLINA (D-10). A empresa “Aurora Investimentos S.A.” e todos os dados são fictícios. O
         app do assessor é público só para a banca testar; na vida real ele exige o login do assessor.
       </p>
-    </>
+    </div>
   );
 }
