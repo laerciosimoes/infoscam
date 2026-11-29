@@ -101,3 +101,9 @@ export const MODULOS: Record<ModuloId, Modulo> = {
 
 /** Nav order: modules that have pages (Guardian lives inside the Lina boxes). */
 export const NAV: ModuloId[] = ['trust', 'shield', 'safesign', 'sentinel'];
+
+/** Delivery pages (D-10): linked from the home page and the footer, not from the module nav. */
+export const ENTREGA: { href: string; label: string; descricao: string }[] = [
+  { href: '/checklist', label: 'Checklist do D-10', descricao: 'cada requisito do desafio, com o link onde funciona e o que ainda falta' },
+  { href: '/metricas', label: 'Métricas', descricao: 'detecção e falsos positivos do conjunto de casos, caso a caso' },
+];

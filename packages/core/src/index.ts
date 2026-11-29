@@ -102,3 +102,22 @@ export { checkLoadTarget, parseExtraHosts, type TargetCheck } from './sentinel/t
 export { sentinelObservation, type SentinelObservation } from './sentinel/observe';
 export { CENARIOS, SIM_IP, isCenario, type Cenario } from './sentinel/simulate';
 export { clientIpFrom, validWebhookUrl, IP_DESCONHECIDO, type IpTrust } from './sentinel/net';
+export {
+  appendShared,
+  upsertShared,
+  mergeIncident,
+  incidentKey,
+  rechain,
+  rechainAll,
+  trimRing,
+  mirrorPayload,
+  incidentesParaAlertar,
+  sharedSnapshot,
+  DeltaTracker,
+  MAX_RETRIES,
+  type SharedLogBackend,
+  type SharedState,
+  type RegistroIncidente,
+  type AppendResult,
+  type MirrorResult,
+} from './sentinel/shared';

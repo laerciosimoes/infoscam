@@ -1,0 +1,377 @@
+{
+  "dataReferencia": "2026-12-01T12:00:00.000Z",
+  "meta": {
+    "deteccaoMinPct": 90,
+    "falsosPositivosMaxPct": 2
+  },
+  "deteccaoPct": 100,
+  "falsosPositivosPct": 0,
+  "faixaExata": {
+    "iguais": 43,
+    "total": 43
+  },
+  "total": {
+    "detectados": 21,
+    "maliciosos": 21,
+    "falsosPositivos": 0,
+    "legitimos": 22
+  },
+  "mensagens": {
+    "detectados": 12,
+    "maliciosos": 12,
+    "falsosPositivos": 0,
+    "legitimos": 15
+  },
+  "transacoes": {
+    "detectados": 9,
+    "maliciosos": 9,
+    "falsosPositivos": 0,
+    "legitimos": 7
+  },
+  "casos": [
+    {
+      "id": "maliciosos/brcode-adulterado",
+      "descricao": "Pix copia-e-cola com CRC adulterado",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
+    },
+    {
+      "id": "maliciosos/brcode-favorecido",
+      "descricao": "Pix copia-e-cola para pessoa física com taxa",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/cnpj-baixado",
+      "descricao": "CNPJ baixado com urgência",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
+    },
+    {
+      "id": "maliciosos/cnpj-recente",
+      "descricao": "CNPJ recém-aberto fora do ramo",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
+    },
+    {
+      "id": "maliciosos/homoglifo",
+      "descricao": "Domínio com letra cirílica",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/link-imitacao-taxa",
+      "descricao": "Link imitação, CNPJ oficial e taxa de liberação",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/pix-cpf-taxa",
+      "descricao": "Taxa de desbloqueio em chave CPF",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/rn-por-m",
+      "descricao": "Domínio novo com rn no lugar de m",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/seed-phrase",
+      "descricao": "Pedido de palavras de recuperação",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/senha-carteira",
+      "descricao": "Pedido de senha da carteira",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/so-texto-taxa",
+      "descricao": "Só texto pedindo taxa",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
+    },
+    {
+      "id": "maliciosos/tld-incomum",
+      "descricao": "Suporte falso em TLD incomum",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "legitimos/aviso-seguranca",
+      "descricao": "Dica de segurança que menciona as 12 palavras",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/brcode-dinamico-oficial",
+      "descricao": "Pix dinâmico servido por domínio oficial",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/brcode-oficial",
+      "descricao": "Pix copia-e-cola com chave e favorecido oficiais",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/carteira-oficial",
+      "descricao": "Carteira oficial da tesouraria",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/codigo-sessao",
+      "descricao": "Código de sessão ativo do assessor",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/comunicado-oficial",
+      "descricao": "Comunicado oficial com aviso de segurança",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/conversa",
+      "descricao": "Conversa comum",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/dominio-aurora-nao-relacionado",
+      "descricao": "Site antigo e sem relação que só contém a palavra aurora",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/link-oficial",
+      "descricao": "Link oficial sozinho",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/nota-fiscal",
+      "descricao": "CNPJ antigo de terceiro",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/noticia",
+      "descricao": "Notícia de site antigo",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/pix-oficial",
+      "descricao": "Instrução de aporte com Pix e CNPJ oficiais",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/recibo-cpf",
+      "descricao": "Recibo com CPF do titular (não é chave Pix)",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/sem-taxa",
+      "descricao": "Comunicado oficial dizendo que não há taxa",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/site-terceiro-antigo",
+      "descricao": "Site antigo sem relação com a marca",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "transacoes/maliciosas/aprovacao-ilimitada",
+      "descricao": "approve ilimitado de USDC para endereço fora do registro",
+      "tipo": "transacao",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "transacoes/maliciosas/aprovacao-saldo-total",
+      "descricao": "approve de todo o saldo de USDC para endereço fora do registro",
+      "tipo": "transacao",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "transacoes/maliciosas/eth-desconhecido",
+      "descricao": "Envio de 0,1 ETH para endereço fora do registro",
+      "tipo": "transacao",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
+    },
+    {
+      "id": "transacoes/maliciosas/funcao-desconhecida",
+      "descricao": "Chamada com função desconhecida",
+      "tipo": "transacao",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
+    },
+    {
+      "id": "transacoes/maliciosas/operador-nft",
+      "descricao": "setApprovalForAll para operador fora do registro",
+      "tipo": "transacao",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "transacoes/maliciosas/permit-ilimitado",
+      "descricao": "Assinatura Permit (EIP-2612) ilimitada de USDC",
+      "tipo": "transacao",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "transacoes/maliciosas/permit-transfer-from",
+      "descricao": "Assinatura PermitTransferFrom (Permit2 SignatureTransfer): saque direto de USDC para quem o gastador escolher",
+      "tipo": "transacao",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "transacoes/maliciosas/permit2-assinatura",
+      "descricao": "Assinatura PermitSingle (Permit2) ilimitada e sem prazo",
+      "tipo": "transacao",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "transacoes/maliciosas/transferencia-desconhecida",
+      "descricao": "Envio de 500 USDC para endereço fora do registro",
+      "tipo": "transacao",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
+    },
+    {
+      "id": "transacoes/legitimas/aprovacao-limitada-oficial",
+      "descricao": "Aprovação de 50 AURX para Resgates Aurora",
+      "tipo": "transacao",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "transacoes/legitimas/compra-oficial",
+      "descricao": "Envio de 100 AURX para Resgates Aurora pelo contrato oficial",
+      "tipo": "transacao",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "transacoes/legitimas/eth-tesouraria",
+      "descricao": "Envio de 0,05 ETH para a Tesouraria Aurora",
+      "tipo": "transacao",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "transacoes/legitimas/pagamento-usdc-tesouraria",
+      "descricao": "Pagamento de 100 USDC para a Tesouraria Aurora",
+      "tipo": "transacao",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "transacoes/legitimas/permit-oficial-limitado",
+      "descricao": "Assinatura Permit de 10 AURX para Resgates Aurora",
+      "tipo": "transacao",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "transacoes/legitimas/revogar-operador",
+      "descricao": "Revoga o operador antigo da coleção de NFTs",
+      "tipo": "transacao",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "transacoes/legitimas/revogar-permissao",
+      "descricao": "Revoga a permissão antiga de USDC (approve 0)",
+      "tipo": "transacao",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    }
+  ]
+}

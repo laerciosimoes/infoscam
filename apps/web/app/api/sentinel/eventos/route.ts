@@ -7,5 +7,5 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
   const { blocked } = await guard(request, '/api/sentinel/eventos');
   if (blocked) return blocked;
-  return Response.json(publicView(), { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json(await publicView(), { headers: { 'Cache-Control': 'no-store' } });
 }

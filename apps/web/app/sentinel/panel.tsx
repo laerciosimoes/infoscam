@@ -9,6 +9,8 @@ type Cenario = 'forca_bruta' | 'rajada' | 'sondagem';
 /** Shape of GET /api/sentinel/eventos (lib/sentinel/view.ts checks it with `satisfies View`). */
 export interface View {
   instancia: string;
+  /** Where the events and incidents shown come from: the shared log (Upstash) or this instance's memory. */
+  armazenamentoEventos: 'upstash' | 'memoria';
   limites: readonly { rota: string; porIp: number; global: number }[];
   armazenamentoLimites: 'upstash' | 'memoria';
   alertaConfigurado: boolean;
@@ -45,7 +47,10 @@ function hora(iso: string): string {
 
 function isView(x: unknown): x is View {
   const v = x as View | null;
-  return !!v && Array.isArray(v.eventos) && Array.isArray(v.incidentes) && typeof v.cadeiaValida === 'boolean' && typeof v.cadeia?.total === 'number';
+  if (!v || typeof v !== 'object') return false;
+  // An older instance (rolling deploy) does not send it: that one only has its memory.
+  if (v.armazenamentoEventos !== 'upstash') v.armazenamentoEventos = 'memoria';
+  return Array.isArray(v.eventos) && Array.isArray(v.incidentes) && typeof v.cadeiaValida === 'boolean' && typeof v.cadeia?.total === 'number';
 }
 
 /** Newest first, unique by id (ids carry a random suffix, so instances do not collide): incidents from this tab's simulations stay visible even if a poll hits another instance. */
@@ -117,6 +122,8 @@ export function SentinelPanel() {
   }
 
   const incidentes = mergeIncidents(view?.incidentes ?? [], mine);
+  const compartilhado = view?.armazenamentoEventos === 'upstash';
+  const onde = compartilhado ? 'no log compartilhado' : 'nesta instância';
 
   return (
     <>
@@ -148,7 +155,7 @@ export function SentinelPanel() {
       <h2>Incidentes</h2>
       {erro && <p className="error">{erro}</p>}
       {incidentes.length === 0 ? (
-        <p className="muted">Nenhum incidente aberto nesta instância. Experimente “Simular força bruta”.</p>
+        <p className="muted">Nenhum incidente aberto {onde}. Experimente “Simular força bruta”.</p>
       ) : (
         incidentes.map((i) => (
           <div className={`card incidente ${i.severidade}`} key={i.id}>
@@ -179,10 +186,11 @@ export function SentinelPanel() {
       {view && (
         <div className="row" style={{ marginBottom: 8 }}>
           <span className={`chip ${view.cadeiaValida ? 'ok' : 'fail'}`}>
-            {view.cadeiaValida ? 'cadeia de hash íntegra nesta instância' : 'cadeia de hash QUEBRADA nesta instância'}
+            {view.cadeiaValida ? `cadeia de hash íntegra ${onde}` : `cadeia de hash QUEBRADA ${onde}`}
           </span>
           <span className="muted" style={{ fontSize: '0.85rem' }}>
-            {view.cadeia.total} evento(s) desde o início desta instância · limites em{' '}
+            {view.cadeia.total} evento(s) {compartilhado ? 'no log compartilhado' : 'desde o início desta instância'} · eventos em{' '}
+            {compartilhado ? 'Upstash Redis (iguais em todas as instâncias)' : 'memória'} · limites em{' '}
             {view.armazenamentoLimites === 'upstash' ? 'Upstash Redis' : 'memória'} · alerta por webhook{' '}
             {view.alertaConfigurado ? 'configurado' : 'não configurado (só painel e logs)'}
           </span>
@@ -228,9 +236,10 @@ export function SentinelPanel() {
         </div>
       )}
       <p className="muted" style={{ fontSize: '0.85rem' }}>
-        Dados brutos: <a href="/api/sentinel/eventos">/api/sentinel/eventos</a>. Na demonstração, eventos e incidentes ficam
-        na memória de cada instância do servidor (últimos 500); só os contadores de limite usam o Redis quando ele está
-        configurado. A cadeia de hash mostra adulteração da memória desta instância; ela não é ancorada fora dela.
+        Dados brutos: <a href="/api/sentinel/eventos">/api/sentinel/eventos</a>. {view?.instancia ? `Fonte: ${view.instancia}. ` : ''}
+        Com o Upstash Redis configurado, cada instância detecta sozinha e copia os eventos e incidentes resultantes (já
+        mascarados) para um log compartilhado, com a própria cadeia de hash (últimos 500); sem ele, cada instância mostra
+        a sua memória. A cadeia mostra adulteração do log exibido; ela não é ancorada fora do servidor.
       </p>
     </>
   );

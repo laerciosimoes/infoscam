@@ -64,6 +64,26 @@ function upstashEnv(): { url: string; token: string } | null {
   return url && token ? { url, token } : null;
 }
 
+let redis: Redis | null | undefined;
+
+/**
+ * The one Upstash client (rate limits and the shared Sentinel log), or null when Upstash is not
+ * configured or its settings are invalid.
+ */
+export function getRedis(): Redis | null {
+  if (redis !== undefined) return redis;
+  const env = upstashEnv();
+  redis = null;
+  if (env) {
+    try {
+      redis = new Redis({ url: env.url, token: env.token, retry: { retries: 1 }, enableTelemetry: false });
+    } catch (err) {
+      console.error('[sentinel] Upstash misconfigured, using the in-memory store', err instanceof Error ? err.message : err);
+    }
+  }
+  return redis;
+}
+
 let store: RateLimitStore | null = null;
 let fallback: MemoryStore | null = null;
 
@@ -75,14 +95,10 @@ export function getFallbackStore(): RateLimitStore {
 
 export function getStore(): RateLimitStore {
   if (store) return store;
-  const env = upstashEnv();
-  if (env) {
-    try {
-      store = new UpstashStore(new Redis({ url: env.url, token: env.token, retry: { retries: 1 }, enableTelemetry: false }));
-      return store;
-    } catch (err) {
-      console.error('[sentinel] Upstash misconfigured, using the in-memory store', err instanceof Error ? err.message : err);
-    }
+  const r = getRedis();
+  if (r) {
+    store = new UpstashStore(r);
+    return store;
   }
   if (process.env.VERCEL === '1') {
     console.warn('[sentinel] Upstash not configured on Vercel: rate limits are per serverless instance (in-memory)');

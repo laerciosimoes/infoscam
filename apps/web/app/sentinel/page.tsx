@@ -80,8 +80,9 @@ export default function SentinelPage() {
       <p className="muted" style={{ fontSize: '0.9rem' }}>
         Incidente: todo evento de gravidade alta, ou {LIMIARES.acumulo.min} eventos médios da mesma origem em 5 minutos.
         O mesmo padrão dentro de 15 minutos soma no incidente aberto e não dispara um novo alerta; repetições em menos de 1 minuto viram uma linha só. Se o armazenamento dos limites falhar 3 vezes em 5 minutos, abre um incidente médio. Cada evento guarda{' '}
-        <span className="mono">hash = SHA-256(prevHash + evento canônico)</span>: apagar ou editar uma linha na memória
-        desta instância quebra a cadeia (ela não é ancorada fora do servidor). A origem é um HMAC do IP; CPF, CNPJ e e-mail são mascarados.
+        <span className="mono">hash = SHA-256(prevHash + evento canônico)</span>: apagar ou editar uma linha do log
+        quebra a cadeia (ela não é ancorada fora do servidor). Com o Upstash Redis, todas as instâncias gravam e leem o
+        mesmo log compartilhado; a detecção continua em cada instância. A origem é um HMAC do IP; CPF, CNPJ e e-mail são mascarados.
       </p>
     </>
   );
