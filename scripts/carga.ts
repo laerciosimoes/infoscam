@@ -7,6 +7,12 @@
  * pace, then writes docs/carga.md with p50/p95, 2xx/429/5xx counts. Exits 1 on any 5xx or network error.
  *
  * Options: --duracao <s> (default 20), --conexoes <n> (default 20).
+ *
+ * Accounts: every /api/* route except /api/registro and /api/demo needs a Clerk session, so anonymous traffic is
+ * answered 401 by the proxy before reaching Sentinel. To load-test Sentinel itself, sign in in a
+ * browser and pass the session cookies: CARGA_COOKIE='__session=…; __client_uat=…' pnpm carga <url>.
+ * The cookie value is sent as the Cookie header and never printed or written to the report. Clerk's
+ * __session token is short-lived (about 1 minute), so copy it right before running.
  */
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -47,6 +53,10 @@ if (!check.ok) {
   process.exit(1);
 }
 const base = check.url.origin;
+
+/** Optional session cookie (CARGA_COOKIE) sent on every request; never logged. */
+const COOKIE = (process.env.CARGA_COOKIE ?? '').trim();
+const cookieHeader: Record<string, string> = COOKIE ? { Cookie: COOKIE } : {};
 
 // Documentation-range IPs (RFC 5737). They become distinct clients only when the server trusts
 // x-forwarded-for (PEGAFRAUDE_TRUST_PROXY=1 on a local `next start`). On Vercel the platform's own
@@ -99,7 +109,7 @@ async function visitante(t: Tally, ate: number): Promise<void> {
     try {
       const res = await fetch(`${base}/api/verificar`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': IP_VISITANTE },
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': IP_VISITANTE, ...cookieHeader },
         body: MENSAGEM,
         signal: AbortSignal.timeout(10_000),
       });
@@ -114,7 +124,7 @@ async function visitante(t: Tally, ate: number): Promise<void> {
 }
 
 async function main() {
-  console.log(`carga: alvo ${base}, ${DURACAO}s, ${CONEXOES} conexões`);
+  console.log(`carga: alvo ${base}, ${DURACAO}s, ${CONEXOES} conexões, ${COOKIE ? 'com sessão (CARGA_COOKIE)' : 'sem sessão'}`);
   const api = tally('POST /api/verificar (cliente agressivo)');
   const home = tally('GET / (mesmo cliente agressivo)');
   const normal = tally('POST /api/verificar (visitante normal, 1 a cada 4 s)');
@@ -125,7 +135,7 @@ async function main() {
     runCannon(api, {
       url: `${base}/api/verificar`,
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': IP_ATACANTE },
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': IP_ATACANTE, ...cookieHeader },
       body: MENSAGEM,
       connections: CONEXOES,
       duration: DURACAO,
@@ -133,7 +143,7 @@ async function main() {
     }),
     runCannon(home, {
       url: `${base}/`,
-      headers: { 'x-forwarded-for': IP_ATACANTE },
+      headers: { 'x-forwarded-for': IP_ATACANTE, ...cookieHeader },
       connections: Math.max(1, Math.floor(CONEXOES / 4)),
       duration: DURACAO,
       timeout: 10,
@@ -147,9 +157,10 @@ async function main() {
       nome: t.nome,
       total,
       ok: count(t, (c) => c >= 200 && c < 300),
+      r401: count(t, (c) => c === 401),
       r429: count(t, (c) => c === 429),
       r5xx: count(t, (c) => c >= 500),
-      outros: count(t, (c) => (c < 200 || c >= 300) && c !== 429 && c < 500),
+      outros: count(t, (c) => (c < 200 || c >= 300) && c !== 401 && c !== 429 && c < 500),
       erros: t.erros,
       p50: pct(t.latencias, 50),
       p95: pct(t.latencias, 95),
@@ -165,10 +176,20 @@ async function main() {
       ? '- 5xx: **0**; erros de rede: **0**. O serviço respondeu a todas as requisições durante o teste.'
       : `- **Falhas:** ${total5xx} resposta(s) 5xx e ${totalErros} erro(s) de rede. Veja o log do servidor.`,
   );
+  const total401 = agressivo.r401 + visit.r401;
+  if (total401 > 0) {
+    leitura.push(
+      `- **${total401} resposta(s) 401** em \`/api/verificar\`: ${COOKIE ? 'a sessão de `CARGA_COOKIE` não foi aceita (expirou?)' : 'teste sem sessão'}. ` +
+        'Sem login, o proxy de contas (`apps/web/proxy.ts`) responde 401 antes do Sentinel, então o limitador não chega a atuar. ' +
+        'Para medir o Sentinel, rode de novo com `CARGA_COOKIE`.',
+    );
+  }
   leitura.push(
     agressivo.r429 > 0
       ? `- O cliente agressivo recebeu ${agressivo.r429} resposta(s) 429 (limite por IP de 20/min) e ${agressivo.ok} 2xx; p95 de ${agressivo.p95.toFixed(1)} ms.`
-      : `- **O cliente agressivo não recebeu nenhum 429**: o limitador não atuou (${agressivo.ok} 2xx). Confira a configuração.`,
+      : agressivo.r401 > 0
+        ? `- O cliente agressivo não recebeu 429: as ${agressivo.r401} requisição(ões) sem sessão pararam no proxy com 401.`
+        : `- **O cliente agressivo não recebeu nenhum 429**: o limitador não atuou (${agressivo.ok} 2xx). Confira a configuração.`,
   );
   if (visit.total === 0) {
     leitura.push('- **O visitante normal não recebeu resposta.**');
@@ -191,15 +212,22 @@ async function main() {
     '`localhost`/`127.0.0.1`, `pegafraude.vercel.app`, um preview `pegafraude-*-laerciosimoes-projects.vercel.app` ou um host',
     'listado exatamente em `PEGAFRAUDE_CARGA_HOSTS`.',
     '',
+    'Contas: toda rota de `/api/*` exige sessão do Clerk, menos `/api/registro` e `/api/demo`. Sem login, o tráfego para no proxy',
+    '(`apps/web/proxy.ts`) com `401` antes de chegar ao Sentinel; a página inicial `/` continua pública. Para testar o',
+    'Sentinel, entre no navegador e passe os cookies da sessão: `CARGA_COOKIE=\'__session=…; __client_uat=…\' pnpm carga <alvo>`',
+    '(copie logo antes de rodar: o token `__session` do Clerk vale cerca de 1 minuto; o valor nunca é impresso nem gravado',
+    'neste relatório).',
+    '',
     `- Alvo: \`${base}\``,
     `- Início: ${inicio.toISOString()}`,
     `- Duração: ${DURACAO} s; ${CONEXOES} conexões em \`/api/verificar\` e ${Math.max(1, Math.floor(CONEXOES / 4))} em \`/\``,
+    `- Sessão: ${COOKIE ? 'sim (`CARGA_COOKIE`)' : 'não (requisições anônimas)'}`,
     `- Cliente agressivo: \`x-forwarded-for: ${IP_ATACANTE}\`; visitante normal: \`${IP_VISITANTE}\` (faixas de documentação, RFC 5737; só contam como clientes distintos com \`PEGAFRAUDE_TRUST_PROXY=1\` no servidor)`,
     '',
-    '| Fluxo | Respostas | 2xx | 429 | 5xx | Outros | Erros de rede | p50 (ms) | p95 (ms) |',
-    '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+    '| Fluxo | Respostas | 2xx | 401 | 429 | 5xx | Outros | Erros de rede | p50 (ms) | p95 (ms) |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ...linhas.map(
-      (l) => `| ${l.nome} | ${l.total} | ${l.ok} | ${l.r429} | ${l.r5xx} | ${l.outros} | ${l.erros} | ${l.p50.toFixed(1)} | ${l.p95.toFixed(1)} |`,
+      (l) => `| ${l.nome} | ${l.total} | ${l.ok} | ${l.r401} | ${l.r429} | ${l.r5xx} | ${l.outros} | ${l.erros} | ${l.p50.toFixed(1)} | ${l.p95.toFixed(1)} |`,
     ),
     '',
     '## Leitura',

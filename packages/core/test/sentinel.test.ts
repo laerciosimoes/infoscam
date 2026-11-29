@@ -66,6 +66,7 @@ describe('rate limit (pure fixed window)', () => {
     expect(LIMITES['/api/transacao/decodificar']!.porIp).toBe(20);
     expect(LIMITES['/api/sessao']!.porIp).toBe(10);
     expect(LIMITES['/api/sentinel/simular']!.porIp).toBe(5);
+    expect(LIMITES['/api/demo']!.porIp).toBe(30);
     for (const l of Object.values(LIMITES)) expect(l.global).toBe(600);
   });
 

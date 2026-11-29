@@ -49,3 +49,12 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-investigacao-tema.md`
   summary: Route-level tests for /api/investigar (413, unreadable body, fail-closed 500, Sentinel observe) once apps/web has a test harness.
   evidence: Only core logic is tested; the route wiring is verified manually.
+- source_spec: `_bmad-output/implementation-artifacts/spec-contas-clerk.md`
+  summary: Route tests for GET /api/demo (303 Location format, safe redirect_url wiring, 503 body without Clerk detail, externalId lookup/creation fallback).
+  evidence: Only destinoSeguro is unit-tested; the route is checked by the post-deploy curl smoke test alone, and apps/web has no route test harness.
+- source_spec: `_bmad-output/implementation-artifacts/spec-contas-clerk.md`
+  summary: Make `pnpm carga` refuse to rewrite docs/carga.md when 401s dominate (no CARGA_COOKIE or an expired one).
+  evidence: Since login, an anonymous run only exercises the proxy's 401 path yet still overwrites the committed Sentinel measurement and exits 0.
+- source_spec: `_bmad-output/implementation-artifacts/spec-contas-clerk.md`
+  summary: Clerk development-instance limits (user cap, instance sign-in settings) can make demo creation return 503; consider a production Clerk instance on a team-owned domain.
+  evidence: Unverified until the first production call to /api/demo; open sign-up shares the dev instance's user cap with the demo user.

@@ -19,7 +19,7 @@ export default function AssessorPage() {
   return (
     <>
       <p className="module-tag">PegaFraude Shield · Antes de confiar</p>
-      <p className="banner-demo">Demonstração do app oficial do assessor · sem login · dados fictícios</p>
+      <p className="banner-demo">Demonstração do app oficial do assessor · sem o login do assessor · dados fictícios</p>
       <p className="card lina atencao">{AVISO_DEMO}</p>
       <div className="hero">
         <LinaPose pose="ola" />

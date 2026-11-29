@@ -164,7 +164,15 @@ export const SECOES: Secao[] = [
         id: 'nfr-acesso',
         titulo: 'Acesso: senhas com hash forte e salt, sessões com expiração, MFA no painel de administração',
         status: 'pendente',
-        falta: 'A demo não tem login nem painel; isso vale para o sistema do laboratório (fase 3), ainda não recebido.',
+        falta: 'As contas da demo ficam no Clerk (hash de senha e expiração de sessão são dele; veja “Controle de acesso”), mas não há painel de administração nem MFA exigido; o requisito vale para o sistema do laboratório (fase 3), ainda não recebido.',
+      },
+      {
+        id: 'acesso-contas',
+        titulo: 'Controle de acesso: cadastro aberto, sessão obrigatória fora da página inicial e acesso demo em 1 clique',
+        status: 'feito',
+        href: '/criar-conta',
+        evidencia:
+          'Contas no Clerk (cadastro aberto, em português); apps/web/proxy.ts exige sessão em toda página e API, menos /, /entrar, /criar-conta, /api/registro e /api/demo; sem sessão, páginas vão para /entrar e APIs respondem 401. O botão “Entrar como analista demo (1 clique)” entra sem senha com um ticket do Clerk de 5 minutos.',
       },
       {
         id: 'nfr-privacidade',
@@ -200,9 +208,10 @@ export const SECOES: Secao[] = [
       },
       {
         id: 'entrega-demo',
-        titulo: 'Demo pública no navegador, sem instalar nada, sem login e sem conta',
+        titulo: 'Demo pública no navegador, sem instalar nada e sem login ou conta do avaliador (acesso de teste embutido)',
         status: 'feito',
         href: DEMO,
+        evidencia: 'Abre no navegador, sem instalar nada. O site tem contas, mas o acesso de teste é embutido: “Entrar como analista demo (1 clique)” na página inicial entra sem senha, sem cadastro e sem conta própria.',
       },
       {
         id: 'entrega-video',

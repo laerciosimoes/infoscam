@@ -25,7 +25,7 @@ export default function InvestigacaoPage() {
       <p className="muted">
         Cruze o CNPJ que um site declara com o destinatário real do Pix. Cada etapa mostra só o que o motor do
         PegaFraude encontrou, com a fonte de cada achado: o registro oficial assinado, o próprio BR Code ou o mundo
-        fictício da demo (Receita, idade de domínio, TLS e DMARC simulados). Sem login. Para o investidor, a visão
+        fictício da demo (Receita, idade de domínio, TLS e DMARC simulados). Conta própria ou acesso demo em 1 clique, sem instalar nada. Para o investidor, a visão
         simples continua em <Link href="/verificar">Verificar</Link>.
       </p>
       <InvestigationPanel cenarios={CENARIOS} />

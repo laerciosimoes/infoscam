@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { LockOpen, Radar, ShieldCheck, Zap } from 'lucide-react';
+import { Lock, Radar, ShieldCheck } from 'lucide-react';
+import { DemoButton } from './demo-button';
 import { ENTREGA, MODULOS, MOMENTOS, PROPOSITO, type ModuloId } from './modulos';
 
 const ORDEM: ModuloId[] = ['trust', 'shield', 'guardian', 'safesign', 'sentinel'];
@@ -16,7 +17,7 @@ export default function Home() {
             código de sessão com o registro oficial da empresa, assinado digitalmente. Só é OFICIAL o que está no
             registro e tem assinatura válida.
           </p>
-          <p className="muted landing-sub">Sem login, sem instalar nada.</p>
+          <p className="muted landing-sub">Conta própria ou acesso demo em 1 clique, sem instalar nada.</p>
         </section>
         <section className="landing-card" aria-label="Comece por aqui">
           <div className="landing-card-top">
@@ -28,18 +29,19 @@ export default function Home() {
               <span className="brand-name">PegaFraude</span>
               <span className="brand-purpose">{PROPOSITO}</span>
             </span>
-            <LockOpen size={16} className="muted landing-lock" aria-hidden="true" />
+            <Lock size={16} className="muted landing-lock" aria-hidden="true" />
           </div>
-          <Link href="/investigacao" className="button-link primary landing-cta">
-            <Zap size={16} aria-hidden="true" />
-            Investigar um caso (1 clique)
-          </Link>
+          <DemoButton />
           <div className="landing-ou" aria-hidden="true">ou</div>
           <div className="landing-alt">
+            <Link href="/investigacao" className="button-link">Investigar um caso</Link>
             <Link href="/verificar" className="button-link">Verificar uma mensagem</Link>
             <Link href="/carteira" className="button-link">Conferir antes de assinar</Link>
           </div>
-          <p className="muted landing-note">Dados de demonstração fictícios (Aurora Investimentos S.A.).</p>
+          <p className="muted landing-note">
+            O acesso demo entra sem senha numa conta compartilhada; para a sua, <Link href="/criar-conta">crie uma conta</Link>.
+            Dados de demonstração fictícios (Aurora Investimentos S.A.).
+          </p>
         </section>
       </div>
 
