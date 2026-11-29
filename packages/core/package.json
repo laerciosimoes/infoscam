@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./limits": "./src/wallet/limits.ts",
     "./casos": "./src/casos.ts",
-    "./investigacao": "./src/investigate-limits.ts"
+    "./investigacao": "./src/investigate-limits.ts",
+    "./acesso": "./src/acesso.ts"
   },
   "scripts": {
     "test": "vitest run",

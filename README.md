@@ -5,7 +5,9 @@
 O PegaFraude ajuda o investidor a conferir, em segundos, se um link, CNPJ, chave Pix, carteira, código de
 sessão, comunicado, transação ou uma mensagem inteira é **oficial**, comparando com um registro oficial
 assinado digitalmente (Ed25519). Também defende a si mesmo contra abuso. Demonstração do Hacklab GLINA,
-Desafio 10. A demo abre direto no navegador: sem login, sem conta, sem instalar nada.
+Desafio 10. A demo abre direto no navegador, sem instalar nada. O site tem contas (cadastro aberto), e o acesso de
+teste vem embutido: na página inicial, **"Entrar como analista demo (1 clique)"** entra sem senha, sem cadastro e
+sem conta própria. Veja [Acesso](#acesso).
 
 > **Todos os dados são fictícios.** A empresa "Aurora Investimentos S.A. (fictícia)", os domínios
 > `.example`, o CNPJ `12.345.678/0001-95` (dígitos verificadores válidos, mas inventado), as chaves Pix,
@@ -190,7 +192,7 @@ PegaFraude; 2) cole no verificador; 3) na ligação, peça o código de sessão 
 
 #### Códigos de sessão ao vivo (app do assessor)
 
-- `/assessor` é uma **demonstração do app oficial do assessor**, sem login: escolha o assessor, veja o
+- `/assessor` é uma **demonstração do app oficial do assessor** (sem o login do assessor): escolha o assessor, veja o
   código `PF-` de 6 dígitos, a contagem regressiva e "leia este código ao cliente". O investidor copia o
   código para `/verificar` e vê `OFICIAL` com o nome do assessor ("código do assessor Marina Duarte (Aurora),
   válido até HH:MM", horário de Brasília).
@@ -397,11 +399,40 @@ o PegaFraude ajuda em cada passo". Nada é enviado: nenhum SMS, e-mail ou mensag
 `apps/web/app/incidente/roteiro.ts`; o markdown é gerado com `pnpm gen-roteiro` e um teste falha se os dois
 divergirem.
 
+## Acesso
+
+O PegaFraude pede uma sessão em tudo, menos na página inicial, e já traz o acesso de teste embutido. As contas ficam no **Clerk** (serviço externo de
+autenticação, provisionado pelo Vercel Marketplace), com telas em português no tema escuro do site.
+
+- **Cadastro aberto:** qualquer pessoa cria a própria conta em [`/criar-conta`](https://pegafraude.vercel.app/criar-conta)
+  e entra em [`/entrar`](https://pegafraude.vercel.app/entrar).
+- **Acesso demo em 1 clique (para a avaliação):** o botão **"Entrar como analista demo (1 clique)"**, na página
+  inicial e em `/entrar`, chama `GET /api/demo` (pública, sem sessão, mas com limite de 30/min por IP no Sentinel). A rota acha o
+  usuário demo compartilhado pelo ID externo fixo (ou o cria na primeira vez, **sem senha**, pela API de backend
+  do Clerk), emite um *sign-in token* do Clerk válido por 5 minutos e responde `303` para
+  `/entrar?__clerk_ticket=…`; o componente de login do Clerk consome o ticket e leva a `/investigacao` (ou ao
+  `redirect_url` informado, só se for um caminho do próprio site; qualquer outro destino é descartado). Não existe
+  senha demo em lugar nenhum. Se o Clerk falhar, a rota responde `503` com `{ "erro": "…" }`, sem detalhes.
+  A conta é compartilhada: os dados da demo são fictícios e nada do que se digita é guardado.
+- **Rotas públicas** (lista única e testada em `packages/core/src/acesso.ts`): `/`, `/entrar` e `/criar-conta`
+  (com as subpáginas do Clerk), `GET /api/registro` (o registro assinado é público: o navegador confere a
+  assinatura sozinho), `GET /api/demo` (o acesso demo) e os arquivos estáticos. A comparação é literal e sensível a maiúsculas: `/entrar-falso`,
+  `/API/registro`, `//entrar` ou `/%65ntrar` não são públicas.
+- **Sem sessão:** páginas redirecionam para `/entrar` e voltam ao endereço original depois do login; `/api/*`
+  responde `401` com `{ "erro": "…" }`, antes de a rota rodar (sem leitura do corpo e sem evento do Sentinel).
+  Quem faz isso é `apps/web/proxy.ts` (`clerkMiddleware`).
+- **Instância de desenvolvimento do Clerk:** instâncias de produção do Clerk exigem um domínio próprio, e
+  `pegafraude.vercel.app` não é. Por isso a demo usa a instância de desenvolvimento do Marketplace: o Clerk mostra
+  um selo "development mode" e limita o número de usuários. Com uma chave de produção (`pk_live_`), as chamadas ao
+  Clerk passam pelo próprio site em `/__clerk` (`frontendApiProxy`); a CSP só abre o necessário (Frontend API do
+  Clerk, `img.clerk.com`, Cloudflare Turnstile e `worker-src 'self' blob:`). A telemetria do Clerk fica desligada.
+
 ## Páginas e API
 
 | Rota | O que faz |
 |------|-----------|
-| `/` | Página inicial: os 3 momentos e os 5 módulos |
+| `/` | Página inicial: os 3 momentos e os 5 módulos (pública) |
+| `/entrar`, `/criar-conta` | Login e cadastro (Clerk, em português; públicas) |
 | `/verificar` | Caixa única, botões de exemplo, resumo da Lina, vereditos, faixa de risco e motivos por item |
 | `/investigacao` | PegaFraude Shield, visão do analista: cenários de 1 clique, 4 campos, etapas do motor, medidor de veredito, CNPJ declarado x destinatário real do Pix, evidências, Lina e trilha de auditoria (SHA-256); "Exportar laudo (PDF)" imprime em preto no branco |
 | `/carteira` | Antes de assinar: carteira de teste, exemplos, decodificação, antes/depois, risco e Lina |
@@ -416,7 +447,8 @@ divergirem.
 | `GET /api/sentinel/eventos` | `{ limites, cadeiaValida, cadeia{ultimoHash, total}, incidentes[], eventos[] (últimos 100, mais novo primeiro), armazenamentoEventos ('upstash' \| 'memoria'), instancia, armazenamentoLimites, alertaConfigurado }`, só dados mascarados (`ipHash` com 8 caracteres) |
 | `POST /api/sentinel/simular` | `{ "cenario": "forca_bruta" \| "rajada" \| "sondagem" }` → eventos sintéticos (`simulado: true`) e incidentes gerados; limite próprio de 5/min |
 | `GET /api/sessao?assessor=id` | `{ codigo, validoAte, trocaEm, agora, assessor{id, nome, cargo} }`; 404 se o assessor não consta, 503 sem segredo ou com registro não confirmado |
-| `GET /api/registro` | Payload + assinatura (`{ payload, signature }`) |
+| `GET /api/registro` | Payload + assinatura (`{ payload, signature }`); pública |
+| `GET /api/demo` | Acesso demo em 1 clique (pública): `303` para `/entrar?__clerk_ticket=…` (ticket do Clerk de 5 min); `?redirect_url=` só aceita caminho do próprio site (padrão `/investigacao`); `503 { erro }` se o Clerk falhar; limite de 30/min por IP |
 | `POST /api/transacao/decodificar` | `{ "rede": "sepolia", "para": "0x…", "data": "0x…", "valor"?: "wei" }` ou `{ "typedData": {...} }` (até 20.000 caracteres) → `{ tipo, kind, funcao, parametros, contrato, efeitos[{ativo, antes, depois, tipo}], falharia, risco, motivos, lina, registro, carteira }`, sem pontuação |
 | `POST /api/investigar` | `{ "url"?, "cnpj"?, "pix"?, "telefone"? }` (URL, CNPJ ou Pix obrigatório; telefone sozinho → 400; até 2.000 caracteres cada, corpo até 32 KiB, acima → 413) → `{ veredito{estado, risco, rotulo}, lina, etapas[{id, titulo, descricao, status, achados[{texto, fonte, severidade?}]}], titularidade{estado, titulo, motivo}, declarado, destinatario, evidencias[{categoria, fonte, severidade, justificativa}], telefone{informado, nota}, registro, mensagem?, auditoria{sha256, algoritmo, emitidoEm, jobId, registro{versao, kid, assinaturaValida, dentroDaValidade}} }`, sem pontuação; em erro interno, `500` com `{ erro, registro{versao: null, assinatura_valida: false, dentro_da_validade: false} }` (nunca OFICIAL) |
 | `POST /api/verificar` | `{ "entrada": "..." }` (até 5.000 caracteres) → `{ itens[{tipo, valor, veredito, risco?, motivos}], geral{risco, lina, motivos}, registro, mensagem? }` |
@@ -426,7 +458,7 @@ curl -s localhost:3000/api/verificar -H 'content-type: application/json' \
   -d '{"entrada":"https://www.aurora-investimentos.example/resgate"}'
 ```
 
-Toda rota de `/api/*` acima (menos `/api/registro`, estática e servida do cache) passa pelo limitador do Sentinel: acima do limite, `429` com `Retry-After` e `{ erro, tenteEmSegundos }`.
+Toda rota de `/api/*` acima exige sessão (sem ela, `401`), menos `/api/registro` (pública, estática e servida do cache, fora do limitador) e `/api/demo` (pública). Todas, menos `/api/registro`, passam pelo limitador do Sentinel: acima do limite, `429` com `Retry-After` e `{ erro, tenteEmSegundos }`. O `curl` acima precisa do cookie de uma sessão (`-H 'cookie: __session=…'`).
 
 ## Rodando
 
@@ -439,7 +471,7 @@ pnpm test         # testes do núcleo (vitest, sem rede)
 pnpm typecheck
 pnpm build        # build de produção do Next.js
 pnpm gen-metricas # regrava apps/web/app/metricas/metricas.json (depois de mudar o motor ou os casos)
-pnpm carga http://localhost:3000   # teste de carga (servidor: PEGAFRAUDE_TRUST_PROXY=1 pnpm --filter @pegafraude/web start)
+pnpm carga http://localhost:3000   # teste de carga (servidor: PEGAFRAUDE_TRUST_PROXY=1 pnpm --filter @pegafraude/web start; CARGA_COOKIE=… para passar do login)
 ```
 
 Estrutura:
@@ -457,7 +489,8 @@ docs/              carga.md, roteiro-30-min.md, roteiro-video-3min.md (pitch de 
 ```
 
 Variáveis de ambiente (o Next.js lê de `apps/web/.env.local` ou das variáveis do projeto na
-Vercel): `PEGAFRAUDE_SESSION_SECRET` (códigos ao vivo), `PEGAFRAUDE_TRUST_PROXY=1` (opcional, só atrás de proxy próprio: aceita `x-forwarded-for`),
+Vercel; `vercel env pull apps/web/.env.local` baixa as do projeto): `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` e `CLERK_SECRET_KEY`
+(contas, Clerk; obrigatórias para `pnpm build` e `pnpm dev`), `PEGAFRAUDE_SESSION_SECRET` (códigos ao vivo), `PEGAFRAUDE_TRUST_PROXY=1` (opcional, só atrás de proxy próprio: aceita `x-forwarded-for`),
 `PEGAFRAUDE_CARGA_HOSTS` (opcional, hosts extras exatos para `pnpm carga`), `PEGAFRAUDE_SENTINEL_SALT` (opcional, chave do HMAC dos
 IPs), `PEGAFRAUDE_ALERT_WEBHOOK` (opcional, alerta de incidente), `UPSTASH_REDIS_REST_URL` /
 `UPSTASH_REDIS_REST_TOKEN` ou `KV_REST_API_URL` / `KV_REST_API_TOKEN` (opcionais, limites e log compartilhado
@@ -497,10 +530,13 @@ protótipo foi copiado, e tudo o que a tela mostra sai do motor do PegaFraude.
 ## Licenças
 
 Código do projeto: MIT. Dependências de produção só com licenças permissivas (MIT, Apache-2.0, BSD,
-ISC, 0BSD). `viem` (MIT) está fixado na versão exata 2.57.19 e é usado só para decodificar ABI e validar
+ISC, 0BSD, Unlicense). `viem` (MIT) está fixado na versão exata 2.57.19 e é usado só para decodificar ABI e validar
 typed data. O Sentinel usa `@upstash/ratelimit` e `@upstash/redis` (MIT) e, só em desenvolvimento,
 `autocannon` (MIT; k6 foi evitado por ser AGPL). Os ícones vêm de `lucide-react` (ISC), fixado na versão
-exata 1.73.0. As fontes Inter e JetBrains Mono são da SIL Open Font License 1.1 (licença de fonte, não de
+exata 1.73.0. As contas usam `@clerk/nextjs` e `@clerk/localizations` (MIT, com as dependências `@clerk/react`,
+`@clerk/shared` e `@clerk/backend`, também MIT, que trazem
+`glob-to-regexp` (BSD-2-Clause), `standardwebhooks` (MIT) e `fast-sha256` (Unlicense, domínio público, permissiva)); o Clerk em si é um serviço externo de autenticação, e o código
+de interface que ele carrega no navegador (`@clerk/clerk-js`, `@clerk/ui`) também é MIT. As fontes Inter e JetBrains Mono são da SIL Open Font License 1.1 (licença de fonte, não de
 código; permite uso e redistribuição) e são baixadas pelo `next/font` no build e servidas pelo próprio site. Exceção a registrar: `caniuse-lite`, usado internamente pelo Next.js, é CC-BY-4.0
 (atribuição, não copyleft). O pacote opcional `sharp` do Next.js (binários libvips sob LGPL) é ignorado
 via `ignoredOptionalDependencies` em `pnpm-workspace.yaml`. Confira com:

@@ -4,6 +4,16 @@ Gerado por `pnpm carga <alvo>` (`scripts/carga.ts`, autocannon, MIT). O script r
 `localhost`/`127.0.0.1`, `pegafraude.vercel.app`, um preview `pegafraude-*-laerciosimoes-projects.vercel.app` ou um host
 listado exatamente em `PEGAFRAUDE_CARGA_HOSTS`.
 
+Contas: toda rota de `/api/*` exige sessão do Clerk, menos `/api/registro` e `/api/demo`. Sem login, o tráfego para no proxy
+(`apps/web/proxy.ts`) com `401` antes de chegar ao Sentinel; a página inicial `/` continua pública. Para testar o
+Sentinel, entre no navegador e passe os cookies da sessão: `CARGA_COOKIE='__session=…; __client_uat=…' pnpm carga <alvo>`
+(copie logo antes de rodar: o token `__session` do Clerk vale cerca de 1 minuto; o valor nunca é impresso nem gravado
+neste relatório).
+
+> A medição abaixo é de 28/11/2026, **antes** do controle de acesso: as requisições anônimas ainda chegavam ao
+> Sentinel. Uma nova rodada sem `CARGA_COOKIE` mostraria `401` em `/api/verificar`; com `CARGA_COOKIE`, as
+> requisições voltam a chegar ao Sentinel.
+
 - Alvo: `http://localhost:3123`
 - Início: 2026-11-28T20:05:19.428Z
 - Duração: 20 s; 20 conexões em `/api/verificar` e 5 em `/`

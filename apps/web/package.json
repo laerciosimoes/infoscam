@@ -11,6 +11,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@clerk/localizations": "^4.28.0",
+    "@clerk/nextjs": "^7.10.10",
     "@pegafraude/core": "workspace:*",
     "@upstash/ratelimit": "^2.2.3",
     "@upstash/redis": "^1.41.1",

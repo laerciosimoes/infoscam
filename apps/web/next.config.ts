@@ -1,9 +1,27 @@
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
+import { CLERK_PROXIED, frontendApiHost } from './lib/clerk-config';
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 const dev = process.env.NODE_ENV === 'development';
+
+/**
+ * Clerk (accounts): the bare minimum it needs. With the Frontend API proxy (production instance)
+ * clerk-js, its UI bundle and every API call come from our own origin under /__clerk, so 'self'
+ * covers them; on the development instance the Frontend API host from the publishable key is named
+ * explicitly. Plus: avatars (img.clerk.com), bot protection (Cloudflare Turnstile, script + iframe)
+ * and the Web Worker clerk-js starts from a blob: URL.
+ */
+const clerkFapi = CLERK_PROXIED ? '' : frontendApiHost();
+const clerkHost = clerkFapi ? ` https://${clerkFapi}` : '';
+const turnstile = 'https://challenges.cloudflare.com';
+if (!dev && !CLERK_PROXIED && !clerkFapi) {
+  console.warn(
+    '[next.config] NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ausente ou inválida: a CSP sai sem o host do Clerk e o login não vai carregar. ' +
+      'Rode `vercel env pull apps/web/.env.local` antes de um build de produção.',
+  );
+}
 
 /**
  * CSP: everything from our own origin. Next.js streams its RSC payload in inline <script> tags and
@@ -12,11 +30,13 @@ const dev = process.env.NODE_ENV === 'development';
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}${clerkHost} ${turnstile}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://img.clerk.com",
   "font-src 'self' data:",
-  `connect-src 'self'${dev ? ' ws: wss:' : ''}`,
+  `connect-src 'self'${clerkHost}${dev ? ' ws: wss:' : ''}`,
+  `frame-src 'self' ${turnstile}`,
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -28,6 +48,9 @@ const nextConfig: NextConfig = {
   // sharp (LGPL binaries) is intentionally not installed; no image optimization needed.
   images: { unoptimized: true },
   poweredByHeader: false,
+  // Clerk telemetry off everywhere: the provider gets telemetry={false}; the server SDK (proxy,
+  // auth()) only reads this variable, so it is inlined at build time.
+  env: { NEXT_PUBLIC_CLERK_TELEMETRY_DISABLED: '1' },
   turbopack: { root: repoRoot },
   async headers() {
     return [

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEMO, REPO, SECOES } from '../../../apps/web/app/checklist/checklist';
@@ -19,7 +19,9 @@ function resolvable(href: string): boolean {
   if (href === DEMO || href === REPO) return true;
   if (href.startsWith('/')) {
     const dir = resolve(root, 'apps/web/app', `.${href.split(/[?#]/)[0]}`);
-    return existsSync(resolve(dir, 'page.tsx'));
+    if (existsSync(resolve(dir, 'page.tsx'))) return true;
+    // Optional catch-all route (e.g. /criar-conta → criar-conta/[[...criar-conta]]/page.tsx, the Clerk pages).
+    return existsSync(dir) && readdirSync(dir).some((d) => /^\[\[\.\.\.[\w-]+\]\]$/.test(d) && existsSync(resolve(dir, d, 'page.tsx')));
   }
   const prefix = `${REPO}/blob/main/`;
   if (!href.startsWith(prefix)) return false;

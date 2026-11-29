@@ -152,3 +152,4 @@ export {
   type DestinatarioPix,
 } from './investigate';
 export * from './investigate-limits';
+export * from './acesso';
