@@ -1,0 +1,7 @@
+{
+  "descricao": "Caso-limite: loja parceira legítima recém-aberta em domínio .xyz com urgência promocional (falso positivo controlado)",
+  "entrada": "Compre o ingresso de lançamento hoje em https://startup-parceira.xyz/ingressos (vagas urgentes).",
+  "esperado": {
+    "risco": "atencao"
+  }
+}

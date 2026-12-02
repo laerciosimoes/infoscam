@@ -41,6 +41,7 @@ import {
 } from '@pegafraude/core/investigacao';
 import { CopyButton } from '../copy-button';
 import { LinaPose } from '../lina-pose';
+import { ReportButton } from '../report-button';
 
 export interface Cenario {
   titulo: string;
@@ -593,11 +594,20 @@ function Resultado({ r, onNova }: { r: Investigacao; onNova: () => void }) {
         <div className={`card lina with-pose ${linaRisco}`} style={{ margin: 16 }}>
           <LinaPose risco={linaRisco} />
           <div>
-            <p className="module-tag">PegaFraude Guardian · Lina</p>
+            <p className="module-tag">InfoScam Guardian · Lina</p>
             <p className="lina-text">{r.lina}</p>
           </div>
         </div>
       </section>
+
+      {r.veredito.estado !== 'OFICIAL' && r.veredito.risco !== 'baixo' && (
+        <ReportButton
+          origem="investigacao"
+          item={r.declarado?.cnpj ?? r.destinatario?.documento ?? r.auditoria.jobId}
+          risco={r.veredito.risco}
+          resumo={`${r.veredito.rotulo}: ${r.titularidade.motivo}`}
+        />
+      )}
 
       <section className="inv-card inv-audit" aria-labelledby="audit-titulo">
         <Fingerprint size={32} aria-hidden="true" className="inv-audit-icon" />

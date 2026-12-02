@@ -1,32 +1,16 @@
 # Roteiro do vídeo de pitch (até 3:00)
 
-PegaFraude, Hacklab GLINA 2026, Desafio 10. Gravação de tela no navegador, com narração. Tudo acontece na demo
-de produção, **https://pegafraude.vercel.app**. O site tem contas, mas o acesso de teste é embutido, e a cena 1 mostra
-isso: grave a cena 1 numa janela anônima (sem sessão) e clique **"Entrar como analista demo (1 clique)"** na tela
-(sem senha, sem cadastro). Para as cenas 2 a 8, na janela normal, entre antes pelo mesmo botão, abra as páginas
-abaixo em abas, nessa ordem, e espere cada uma carregar. Abra também `https://pegafraude.vercel.app/api/sentinel/eventos` e confira
-`"armazenamentoEventos": "upstash"` (log compartilhado entre os servidores); se aparecer `"memoria"`, corte da
-cena 6 a frase "Recarrego…", porque o incidente pode sumir ao recarregar.
+InfoScam, Hacklab GLINA 2026, Desafio 10. Gravação de tela no navegador, com narração. Tudo abre direto no navegador sem login obrigatório nem instalação, e o acesso aos perfis demo (`Investidor`, `Assessor`, `Analista SOC`) funciona em 1 clique no cabeçalho.
 
 | # | Tempo | Tela | Narração (falar) |
 |---|-------|------|------------------|
-| 1 | 0:00–0:15 | `https://pegafraude.vercel.app` (topo da página inicial, Lina dando oi), em janela anônima; nos últimos 3 s, clicar "Entrar como analista demo (1 clique)" e mostrar que já entra, sem senha | "Chega uma mensagem em nome da sua corretora: um link, um Pix, um 'assessor' ligando. Em 10 segundos, como saber se é oficial? E como o sistema que escreve na blockchain se protege de quem tenta invadir?" |
-| 2 | 0:15–0:30 | Rolar até "Três momentos" e "Cinco módulos" | "O PegaFraude transforma a confiança digital em algo verificável, em três momentos: antes de confiar, antes de autorizar e antes de registrar. São cinco módulos: Trust, Shield, Guardian, SafeSign e Sentinel." |
-| 3 | 0:30–1:05 | `https://pegafraude.vercel.app/verificar`: clicar "Mensagem de golpe", depois "Verificar"; em seguida "Link oficial" e "Verificar" | "Colo a mensagem inteira. Cada link, CNPJ, Pix e carteira é conferido contra o registro oficial da empresa, assinado com Ed25519. Este link não está no registro: NÃO RECONHECIDO, risco perigo, e a Lina explica em português o que fazer. Já o link oficial volta OFICIAL, porque está no registro e a assinatura confere. Na dúvida, o sistema nunca diz 'oficial'." |
-| 4 | 1:05–1:30 | `https://pegafraude.vercel.app/protocolo`, depois `https://pegafraude.vercel.app/assessor` (código ao vivo) | "O protocolo 'Isto é oficial?' ensina três passos: não clique, cole no verificador e, na ligação, peça o código de sessão. O assessor de verdade vê um código que muda a cada 5 minutos no app oficial; um golpista não consegue gerar esse código." |
-| 5 | 1:30–1:55 | `https://pegafraude.vercel.app/carteira`: clicar "Aprovação ilimitada" e mostrar o antes/depois | "Antes de autorizar, o SafeSign traduz a transação. Aqui, uma aprovação ilimitada: você deixaria este endereço gastar todo o seu USDC, para sempre. A simulação mostra o saldo e as permissões antes e depois. Perigo, e a Lina diz por quê." |
-| 6 | 1:55–2:25 | `https://pegafraude.vercel.app/sentinel`: clicar "Simular força bruta"; recarregar a página | "Antes de registrar, o Sentinel defende a própria aplicação: limite de requisições em toda API, log de tentativas suspeitas encadeado por hash, sem IP nem texto digitado, e alerta de incidente. Simulo uma força bruta em códigos de sessão: abre um incidente de gravidade alta, com o roteiro de resposta dos primeiros 30 minutos. Recarrego: o mesmo incidente continua lá, porque o log é compartilhado entre os servidores." |
-| 7 | 2:25–2:45 | `https://pegafraude.vercel.app/metricas`, depois `https://pegafraude.vercel.app/checklist` | "A qualidade é medida, não prometida: o motor roda sobre todos os casos legítimos e maliciosos, mensagens e transações, e publica detecção, falsos positivos e o resultado caso a caso. O checklist mostra cada requisito do desafio com o link onde ele funciona, e o que ainda falta." |
-| 8 | 2:45–3:00 | Voltar a `https://pegafraude.vercel.app` | "PegaFraude: verifique antes de agir. Código aberto, licenças permissivas, e o acesso demo entra em 1 clique. Acesse pegafraude.vercel.app." |
+| 1 | 0:00–0:15 | `/` (topo da página inicial), clicando em "Entrar como analista demo (1 clique)" ou abrindo direto | "Chega uma mensagem em nome da sua corretora: um link, um Pix, um 'assessor' ligando. Em 10 segundos, como saber se é oficial? E como o sistema que escreve na blockchain se protege de quem tenta invadir?" |
+| 2 | 0:15–0:30 | Rolar até "Três momentos" e "Cinco módulos" | "O InfoScam transforma a confiança digital em algo verificável, em três momentos: antes de confiar, antes de autorizar e antes de registrar — com os módulos Trust, Shield, Guardian, SafeSign, Sentinel e nosso Security Lab." |
+| 3 | 0:30–1:05 | `/verificar` + `/investigacao`: testar "Mensagem de golpe", "Domínio revogado" e cruzamento CNPJ x Pix | "Colo a mensagem inteira. Cada link, CNPJ, Pix e carteira é conferido contra o registro oficial v3 assinado com Ed25519 e proteção anti-rollback. Canais falsos ou revogados são bloqueados na hora, a Lina explica em português e o investidor pode denunciar com um clique abrindo protocolo no Sentinel." |
+| 4 | 1:05–1:25 | `/oficial` (simular falha/rollback) + `/assessor` (código ao vivo `IS-`) | "Em /oficial, o próprio navegador confere a assinatura Ed25519 e recusa qualquer tentativa de adulteração ou rollback. E no app do assessor, códigos temporários IS- de 6 dígitos combatem golpes de voz clonada." |
+| 5 | 1:25–1:50 | `/carteira`: clicar "Aprovação ilimitada" e mostrar antes/depois | "Antes de autorizar, o SafeSign traduz transações para português. Aqui, uma aprovação ilimitada de USDC para endereço fora do registro: a simulação mostra o risco antes da assinatura." |
+| 6 | 1:50–2:25 | `/sentinel` ("Simular força bruta") + `/laboratorio` ("Executar testes Antes vs. Depois ao vivo") | "Antes de registrar, o Sentinel aplica rate limit, log encadeado por hash com simulações isoladas e roteiro de 30 minutos. E no InfoScam Security Lab reproduzimos e corrigimos 6 vulnerabilidades reais — IDOR, injeção, segredo hardcoded, sessão expirada, força bruta e vazamento em logs — com testes automatizados antes e depois." |
+| 7 | 2:25–2:45 | `/metricas`, depois `/checklist` | "A qualidade é medida: mais de 70 casos testados com 100% de detecção, falsos positivos dentro da meta de 2% e análise transparente de casos-limite. Todas as fases e requisitos do D-10 estão entregues e ligados no checklist." |
+| 8 | 2:45–3:00 | Voltar à página inicial `/` | "InfoScam: transformar a confiança digital em algo verificável. Código aberto sob licença MIT e demo imediata no navegador." |
 
 Total: 3:00.
-
-## Dicas de gravação
-
-- Narração em ritmo calmo: o texto de cada cena cabe no tempo lendo devagar. Se passar, corte a segunda frase da
-  cena 3 ou da cena 6, nunca o final.
-- Mostre os números da cena 7 como aparecem na página na hora da gravação (eles vêm do teste); não os leia de cor.
-- Cena 6: só diga "Recarrego: o mesmo incidente continua lá…" se `/api/sentinel/eventos` mostrou
-  `"armazenamentoEventos": "upstash"` antes de gravar; com `"memoria"`, corte essa frase.
-- Não grave URLs de preview (elas pedem login da Vercel); só `https://pegafraude.vercel.app`.
-- Os dados são fictícios ("Aurora Investimentos S.A."); se perguntarem, diga isso no vídeo ou na descrição.

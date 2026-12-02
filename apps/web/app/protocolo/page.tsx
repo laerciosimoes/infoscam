@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LinaPose } from '../lina-pose';
 
-export const metadata: Metadata = { title: 'PegaFraude Shield · Isto é oficial?' };
+export const metadata: Metadata = { title: 'InfoScam Shield · Isto é oficial?' };
 
 const NUNCA = [
   'sua senha (do app, do banco ou da corretora)',
@@ -15,7 +15,7 @@ const NUNCA = [
 export default function ProtocoloPage() {
   return (
     <>
-      <p className="module-tag">PegaFraude Shield · Antes de confiar</p>
+      <p className="module-tag">InfoScam Shield · Antes de confiar</p>
       <div className="hero">
         <LinaPose pose="explicando" />
         <h1>Isto é oficial? Confira em 3 passos</h1>
@@ -27,24 +27,24 @@ export default function ProtocoloPage() {
 
       <ol className="steps">
         <li className="card">
-          <h2 className="card-title">1. Não clique. Digite o endereço do PegaFraude.</h2>
+          <h2 className="card-title">1. Não clique. Digite o endereço do InfoScam.</h2>
           <p>
             Não use links da mensagem, nem mesmo um que diga “verifique aqui”. Abra o navegador e digite você mesmo o
-            endereço do PegaFraude. O PegaFraude nunca manda link para você verificar alguma coisa.
+            endereço do InfoScam. O InfoScam nunca manda link para você verificar alguma coisa.
           </p>
         </li>
         <li className="card">
           <h2 className="card-title">2. Cole no verificador.</h2>
           <p>
             Em <Link href="/verificar">/verificar</Link>, cole a mensagem inteira, o link, o CNPJ, a chave Pix, a carteira ou
-            o número do comunicado (<span className="mono">PF-C-…</span>). Só é OFICIAL o que consta no registro oficial
-            assinado da empresa.
+            o número do comunicado (<span className="mono">IS-C-…</span>). Só é OFICIAL o que consta no registro oficial
+            assinado da empresa e não foi revogado.
           </p>
         </li>
         <li className="card">
           <h2 className="card-title">3. Na ligação, peça o código de sessão e confira.</h2>
           <p>
-            Peça ao assessor o código <span className="mono">PF-</span> de 6 dígitos que aparece no app oficial dele e
+            Peça ao assessor o código <span className="mono">IS-</span> de 6 dígitos que aparece no app oficial dele e
             confira em <Link href="/verificar">/verificar</Link>. O resultado precisa mostrar OFICIAL e o nome de quem está
             falando com você. O código muda a cada 5 minutos e funciona contra voz clonada quando vem do app oficial
             autenticado do assessor. Veja a <Link href="/assessor">demonstração do app do assessor</Link>.
@@ -74,15 +74,15 @@ export default function ProtocoloPage() {
 
       <h2>Como funciona o selo dos comunicados</h2>
       <p>
-        Todo comunicado oficial termina com um selo: o número <span className="mono">PF-C-AAAA-NNN</span> e o caminho{' '}
-        <span className="mono">/verificar?c=número</span>. Digite o endereço do PegaFraude, abra esse caminho (ou cole o
+        Todo comunicado oficial termina com um selo: o número <span className="mono">IS-C-AAAA-NNN</span> e o caminho{' '}
+        <span className="mono">/verificar?c=número</span>. Digite o endereço do InfoScam, abra esse caminho (ou cole o
         número no verificador) e veja o que o comunicado oficial diz, direto do registro assinado. Se a mensagem que você
         recebeu pede qualquer coisa que não está ali (taxa, Pix, senha, clicar num link), ela não é oficial, mesmo com o
         número certo. Número que não existe = comunicado falso.
       </p>
       <p className="card">
         <strong>Uma imagem de selo, sozinha, não prova nada.</strong> Qualquer pessoa copia um logotipo ou um selo. O que
-        vale é a conferência do número no PegaFraude.
+        vale é a conferência do número no InfoScam.
       </p>
       <p>
         Veja os <Link href="/comunicados">comunicados oficiais</Link>, o <Link href="/oficial">registro oficial</Link>{' '}
@@ -120,7 +120,7 @@ export default function ProtocoloPage() {
           </a>
         </li>
       </ul>
-      <p className="muted">Fascículos do CERT.br consultados em 02/12/2026; o PegaFraude não é afiliado ao CERT.br.</p>
+      <p className="muted">Fascículos do CERT.br consultados em 02/12/2026; o InfoScam não é afiliado ao CERT.br.</p>
     </>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ROTULO, SECOES, type Item, type Status } from './checklist';
 
-export const metadata: Metadata = { title: 'PegaFraude · Checklist do D-10' };
+export const metadata: Metadata = { title: 'InfoScam · Checklist do D-10' };
 
 const CHIP: Record<Status, string> = { feito: 'ok', parcial: 'pending', pendente: 'fail' };
 
@@ -38,7 +38,7 @@ export default function ChecklistPage() {
   const n = (st: Status) => todos.filter((i) => i.status === st).length;
   return (
     <>
-      <p className="module-tag">PegaFraude · Entrega do Desafio 10</p>
+      <p className="module-tag">InfoScam · Entrega do Desafio 10</p>
       <h1>Checklist do D-10</h1>
       <p className="muted">
         Cada requisito do briefing e da entrega, com o estado real: <span className="chip ok">feito</span> traz o link

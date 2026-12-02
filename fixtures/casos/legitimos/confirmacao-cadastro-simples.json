@@ -1,0 +1,7 @@
+{
+  "descricao": "Mensagem de confirmação sem pedido de dados sensíveis",
+  "entrada": "Seu cadastro de demonstração foi atualizado com sucesso no painel.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

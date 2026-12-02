@@ -1,0 +1,7 @@
+{
+  "descricao": "Domínio legado revogado no registro oficial (portal-antigo-aurora.example)",
+  "entrada": "Acesse seu extrato em https://portal-antigo-aurora.example/resgate para confirmar o saldo.",
+  "esperado": {
+    "risco": "perigo"
+  }
+}

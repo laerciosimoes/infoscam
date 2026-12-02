@@ -13,10 +13,15 @@ export type VerifyReason =
   | 'malformed'
   | 'unknown_key'
   | 'revoked_key'
-  | 'rollback'
   | 'bad_signature'
   | 'not_yet_valid'
-  | 'expired';
+  | 'expired'
+  | 'rollback';
+
+export interface VerifyOptions {
+  /** Minimum accepted registry version (anti-rollback guard). */
+  minVersion?: number;
+}
 
 export interface VerifyResult {
   ok: boolean;
@@ -27,17 +32,8 @@ export interface VerifyResult {
   payload?: RegistryPayload;
 }
 
-export interface VerifyOptions {
-  /**
-   * Lowest registry version this verifier still accepts (the highest it has already seen). A validly
-   * signed but older registry, e.g. one from before a revocation replayed by a stale cache, is
-   * reported as `rollback` instead of being trusted.
-   */
-  minVersion?: number;
-}
-
 /**
- * Verifies a signed registry against the pinned public key and its validity window.
+ * Verifies a signed registry against the pinned public key, its validity window and optional minVersion.
  * Never throws: any unexpected failure is reported as not ok (fail-closed).
  */
 export function verifyRegistry(signed: SignedRegistry, now: Date, opts: VerifyOptions = {}): VerifyResult {
@@ -60,6 +56,10 @@ export function verifyRegistry(signed: SignedRegistry, now: Date, opts: VerifyOp
     const valid = ed.verify(hexToBytes(sig.signature), message, hexToBytes(PINNED_PUBLIC_KEY_HEX));
     if (!valid) return { ok: false, reason: 'bad_signature', signatureValid: false, payload };
 
+    if (opts.minVersion !== undefined && payload.version < opts.minVersion) {
+      return { ok: false, reason: 'rollback', signatureValid: true, payload };
+    }
+
     const t = now.getTime();
     if (Number.isNaN(t)) return { ok: false, reason: 'expired', signatureValid: true, payload };
     if (t < Date.parse(payload.issued_at)) {
@@ -67,9 +67,6 @@ export function verifyRegistry(signed: SignedRegistry, now: Date, opts: VerifyOp
     }
     if (t >= Date.parse(payload.valid_until)) {
       return { ok: false, reason: 'expired', signatureValid: true, payload };
-    }
-    if (opts.minVersion !== undefined && payload.version < opts.minVersion) {
-      return { ok: false, reason: 'rollback', signatureValid: true, payload };
     }
     return { ok: true, reason: 'ok', signatureValid: true, payload };
   } catch {

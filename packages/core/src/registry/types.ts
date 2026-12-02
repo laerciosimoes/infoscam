@@ -15,7 +15,7 @@ export const addressEntrySchema = z.object({
 });
 
 export const sessionCodeSchema = z.object({
-  code: z.string().regex(/^PF-\d{6}$/),
+  code: z.string().regex(/^(?:IS|PF)-\d{6}$/),
   expires_at: isoDate,
 });
 
@@ -29,7 +29,7 @@ export const assessorSchema = z.object({
   cargo: z.string().min(1),
 });
 
-export const COMUNICADO_ID = /^PF-C-\d{4}-\d{3}$/;
+export const COMUNICADO_ID = /^(?:IS|PF)-C-\d{4}-\d{3}$/;
 
 export const comunicadoSchema = z.object({
   id: z.string().regex(COMUNICADO_ID),
@@ -41,20 +41,11 @@ export const comunicadoSchema = z.object({
   canal: z.string().min(1),
 });
 
-/** Kinds of registry entries that can be revoked (same names as the detector's entity types). */
-export const REVOGAVEL = ['link', 'cnpj', 'pix', 'carteira', 'codigo', 'comunicado'] as const;
-
-/**
- * An entry that was official and no longer is (leaked Pix key, retired domain, compromised wallet...).
- * Revocation wins over the active lists: a value listed here is never OFICIAL, even if it was left
- * in `domains`/`pix_keys`/... by mistake.
- */
-export const revogadoSchema = z.object({
-  tipo: z.enum(REVOGAVEL),
-  /** As the investor would paste it (link, CNPJ, Pix key, address, code or comunicado id). */
-  valor: z.string().min(1),
-  revogado_em: isoDate,
-  motivo: z.string().min(1),
+export const revokedEntrySchema = z.object({
+  kind: z.enum(['domain', 'cnpj', 'pix', 'wallet', 'contract', 'assessor', 'comunicado', 'session_code']),
+  value: z.string().min(1),
+  revoked_at: isoDate,
+  reason: z.string().min(1),
 });
 
 export const registryPayloadSchema = z.object({
@@ -76,8 +67,8 @@ export const registryPayloadSchema = z.object({
   assessores: z.array(assessorSchema).default([]),
   /** Since v2. Optional so older payloads still parse. */
   comunicados: z.array(comunicadoSchema).default([]),
-  /** Since v3. Optional so older payloads still parse. */
-  revogados: z.array(revogadoSchema).default([]),
+  /** Since v3. Explicitly revoked channels/keys/wallets/codes that must never verify as official. */
+  revoked: z.array(revokedEntrySchema).default([]),
 })
   .refine((p) => Date.parse(p.valid_until) > Date.parse(p.issued_at), {
     message: 'valid_until must be after issued_at',
@@ -105,7 +96,7 @@ export type AddressEntry = z.infer<typeof addressEntrySchema>;
 export type SessionCode = z.infer<typeof sessionCodeSchema>;
 export type Assessor = z.infer<typeof assessorSchema>;
 export type Comunicado = z.infer<typeof comunicadoSchema>;
-export type Revogado = z.infer<typeof revogadoSchema>;
+export type RevokedEntry = z.infer<typeof revokedEntrySchema>;
 export type RegistryPayload = z.infer<typeof registryPayloadSchema>;
 export type RegistrySignature = z.infer<typeof signatureSchema>;
 

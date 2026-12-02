@@ -41,10 +41,10 @@ describe('session/totp', () => {
     expect(parseSessionSecret(SECRET_HEX.replace('0', 'z'))).toBeNull();
   });
 
-  it('codes are PF- + 6 digits, deterministic, per assessor and per window', () => {
+  it('codes are IS- + 6 digits, deterministic, per assessor and per window', () => {
     const w = currentWindow(NOW);
     const a = sessionCode(SECRET, 'marina-duarte', w);
-    expect(a).toMatch(/^PF-\d{6}$/);
+    expect(a).toMatch(/^IS-\d{6}$/);
     expect(sessionCode(SECRET, 'marina-duarte', w)).toBe(a);
     expect(sessionCode(SECRET, 'rafael-teixeira', w)).not.toBe(a);
     expect(sessionCode(SECRET, 'marina-duarte', w + 1)).not.toBe(a);
@@ -107,8 +107,8 @@ describe('live session codes in the oracle (I/O matrix)', () => {
     expect(MSG_CODE_INVALID).toBe('código expirado ou inválido');
   });
 
-  it('random code PF-000000 → NAO_RECONHECIDO', () => {
-    const c = 'PF-000000';
+  it('random code IS-000000 → NAO_RECONHECIDO', () => {
+    const c = 'IS-000000';
     // Guard: the fixed secret must not happen to produce this code.
     expect([codeAt(NOW), codeAt(minutesAgo(5))]).not.toContain(c);
     expect(run(c).itens).toMatchObject([{ tipo: 'codigo', veredito: 'NAO_RECONHECIDO' }]);
@@ -123,14 +123,14 @@ describe('live session codes in the oracle (I/O matrix)', () => {
       expect(run(codeAt(NOW), opts).itens).toMatchObject([
         { tipo: 'codigo', veredito: 'NAO_FOI_POSSIVEL_CONFIRMAR', motivos: [MSG_CODE_UNCHECKABLE] },
       ]);
-      expect(run('PF-482913', opts).itens).toMatchObject([{ veredito: 'OFICIAL' }]);
-      expect(run('PF-105377', opts).itens).toMatchObject([{ veredito: 'NAO_RECONHECIDO', motivos: ['código expirado'] }]);
+      expect(run('IS-482913', opts).itens).toMatchObject([{ veredito: 'OFICIAL' }]);
+      expect(run('IS-105377', opts).itens).toMatchObject([{ veredito: 'NAO_RECONHECIDO', motivos: ['código expirado'] }]);
     }
   });
 
   it('secret missing and no assessores in the registry → unknown code is just NAO_RECONHECIDO', () => {
     const reg = registryPayloadSchema.parse({ ...loadSigned().payload, assessores: [] });
-    const [entity] = extractEntities('PF-123456');
+    const [entity] = extractEntities('IS-123456');
     expect(lookupEntity(entity!, reg, NOW, {})).toMatchObject({ veredito: 'NAO_RECONHECIDO', motivos: [MSG_CODE_INVALID] });
     // With assessores listed, the same code fails closed.
     const withAssessores = registryPayloadSchema.parse(loadSigned().payload);
@@ -138,7 +138,7 @@ describe('live session codes in the oracle (I/O matrix)', () => {
   });
 
   it(`checks at most ${MAX_SESSION_CODES} session codes per request`, () => {
-    const codes = ['PF-482913', codeAt(NOW), 'PF-000001', codeAt(minutesAgo(5)), 'PF-000002'];
+    const codes = ['IS-482913', codeAt(NOW), 'IS-000001', codeAt(minutesAgo(5)), 'IS-000002'];
     const r = run(codes.join(' '));
     expect(r.itens.map((i) => i.veredito)).toEqual([
       'OFICIAL',
@@ -152,14 +152,14 @@ describe('live session codes in the oracle (I/O matrix)', () => {
   });
 
   it('existing static session codes keep working with the secret set', () => {
-    expect(run('PF-482913').itens).toMatchObject([{ veredito: 'OFICIAL' }]);
-    expect(run('PF-105377').itens).toMatchObject([{ veredito: 'NAO_RECONHECIDO', motivos: ['código expirado'] }]);
+    expect(run('IS-482913').itens).toMatchObject([{ veredito: 'OFICIAL' }]);
+    expect(run('IS-105377').itens).toMatchObject([{ veredito: 'NAO_RECONHECIDO', motivos: ['código expirado'] }]);
   });
 
   it('tampered registry (assessores edited after signing) → NAO_FOI_POSSIVEL_CONFIRMAR', () => {
     const s = loadSigned();
     s.payload.assessores.push({ id: 'golpista-falso', nome: 'Golpista', cargo: 'Assessor' });
-    const r = run(`${codeAt(NOW, 'golpista-falso')} ${codeAt(NOW)} PF-482913 PF-C-2026-001`, { sessionSecret: SECRET }, s);
+    const r = run(`${codeAt(NOW, 'golpista-falso')} ${codeAt(NOW)} IS-482913 IS-C-2026-001`, { sessionSecret: SECRET }, s);
     expect(r.itens).toHaveLength(4);
     for (const item of r.itens) expect(item.veredito).toBe('NAO_FOI_POSSIVEL_CONFIRMAR');
     expect(r.registro.assinatura_valida).toBe(false);

@@ -9,7 +9,7 @@ import permit from '../../../../fixtures/casos/transacoes/maliciosas/permit-ilim
 import transferencia from '../../../../fixtures/casos/transacoes/maliciosas/transferencia-desconhecida.json';
 import { WalletChecker, type Example } from './checker';
 
-export const metadata: Metadata = { title: 'PegaFraude SafeSign · Antes de assinar' };
+export const metadata: Metadata = { title: 'InfoScam SafeSign · Antes de assinar' };
 
 /** Example buttons reuse the case-set fixtures, so the demo and the tests show the same transactions. */
 const EXAMPLES: Example[] = [
@@ -25,7 +25,7 @@ const EXAMPLES: Example[] = [
 export default function CarteiraPage() {
   return (
     <>
-      <p className="module-tag">PegaFraude SafeSign · Antes de autorizar</p>
+      <p className="module-tag">InfoScam SafeSign · Antes de autorizar</p>
       <h1>Antes de assinar</h1>
       <p className="muted">
         A carteira mostra hexadecimal; aqui você vê o que a transação faria de verdade: o que sai da carteira, para

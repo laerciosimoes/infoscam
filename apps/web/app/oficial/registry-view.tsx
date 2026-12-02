@@ -3,28 +3,34 @@
 import { useEffect, useState } from 'react';
 import {
   PINNED_KID,
+  PINNED_MIN_VERSION,
   PINNED_PUBLIC_KEY_HEX,
   formatCnpj,
   verifyRegistry,
+  type SignedRegistry,
   type VerifyReason,
   type VerifyResult,
 } from '@pegafraude/core';
 
 const REASON_LABEL: Record<VerifyReason, string> = {
-  ok: 'assinatura confere e o registro está dentro da validade',
+  ok: 'assinatura confere, versão dentro do esperado e registro dentro da validade',
   malformed: 'registro ilegível ou incompleto',
   unknown_key: 'assinado por uma chave desconhecida',
   revoked_key: 'assinado por uma chave revogada: não confie neste registro',
-  rollback: 'este registro é mais antigo do que uma versão que este navegador já conferiu (possível cache desatualizado ou reenvio de versão antiga)',
   bad_signature: 'a assinatura não confere: o registro pode ter sido alterado',
   not_yet_valid: 'o registro ainda não está em vigor',
   expired: 'o registro está fora da validade',
+  rollback:
+    'versão antiga do registro rejeitada: mais antiga do que a mínima fixada no código ou do que uma versão que este navegador já conferiu (cache desatualizado ou reenvio de versão antiga)',
 };
 
 const dateFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
 const fmt = (iso: string) => dateFmt.format(new Date(iso));
 
-type State = { status: 'loading' } | { status: 'error' } | { status: 'done'; result: VerifyResult };
+type State =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'done'; raw: SignedRegistry; result: VerifyResult; modoSimulacao: string | null };
 
 /**
  * Highest registry version this browser has already verified. A lower version afterwards (stale
@@ -32,7 +38,7 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'done'; res
  * Per-browser convenience only: the server never relies on it, and it degrades to "no memory" when
  * storage is unavailable.
  */
-const VERSAO_VISTA = 'pegafraude:registro:maiorVersao';
+const VERSAO_VISTA = 'infoscam:registro:maiorVersao';
 function lerVersaoVista(): number | undefined {
   try {
     const n = Number(window.localStorage.getItem(VERSAO_VISTA));
@@ -43,11 +49,14 @@ function lerVersaoVista(): number | undefined {
 }
 function gravarVersaoVista(v: number) {
   try {
-    window.localStorage.setItem(VERSAO_VISTA, String(v));
+    if (v > (lerVersaoVista() ?? 0)) window.localStorage.setItem(VERSAO_VISTA, String(v));
   } catch {
     /* sem armazenamento: só não lembra */
   }
 }
+
+/** The fixed minimum (PINNED_MIN_VERSION) or the highest version this browser has seen, whichever is higher. */
+const versaoMinima = () => Math.max(PINNED_MIN_VERSION, lerVersaoVista() ?? 0);
 
 export function RegistryView() {
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -56,11 +65,11 @@ export function RegistryView() {
     let cancelled = false;
     fetch('/api/registro', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((signed) => {
+      .then((signed: SignedRegistry) => {
         if (cancelled) return;
-        const result = verifyRegistry(signed, new Date(), { minVersion: lerVersaoVista() });
+        const result = verifyRegistry(signed, new Date(), { minVersion: versaoMinima() });
         if (result.ok && result.payload) gravarVersaoVista(result.payload.version);
-        setState({ status: 'done', result });
+        setState({ status: 'done', raw: signed, result, modoSimulacao: null });
       })
       .catch(() => {
         if (!cancelled) setState({ status: 'error' });
@@ -69,6 +78,45 @@ export function RegistryView() {
       cancelled = true;
     };
   }, []);
+
+  function simular(modo: 'integro' | 'adulterado' | 'expirado' | 'rollback') {
+    if (state.status !== 'done') return;
+    const copia = structuredClone(state.raw) as { payload: Record<string, unknown>; signature: Record<string, unknown> };
+    const agora = new Date();
+    if (modo === 'integro') {
+      setState({
+        ...state,
+        result: verifyRegistry(copia, agora, { minVersion: versaoMinima() }),
+        modoSimulacao: null,
+      });
+      return;
+    }
+    if (modo === 'adulterado') {
+      const domains = Array.isArray(copia.payload.domains) ? [...copia.payload.domains] : [];
+      domains.push('aurora-falso.example');
+      copia.payload.domains = domains;
+      setState({
+        ...state,
+        result: verifyRegistry(copia, agora, { minVersion: PINNED_MIN_VERSION }),
+        modoSimulacao: 'Simulação: domínio inserido sem reassinar (assinatura inválida → fail-closed)',
+      });
+      return;
+    }
+    if (modo === 'expirado') {
+      setState({
+        ...state,
+        result: verifyRegistry(copia, new Date('2027-02-01T00:00:00Z'), { minVersion: PINNED_MIN_VERSION }),
+        modoSimulacao: 'Simulação: relógio após o vencimento do registro (expirado → fail-closed)',
+      });
+      return;
+    }
+    copia.payload.version = 1;
+    setState({
+      ...state,
+      result: verifyRegistry(copia, agora, { minVersion: PINNED_MIN_VERSION }),
+      modoSimulacao: `Simulação: tentativa de rollback para versão v1 (mínimo v${PINNED_MIN_VERSION})`,
+    });
+  }
 
   if (state.status === 'loading') {
     return <p className="card"><span className="chip pending">VERIFICANDO</span> Conferindo a assinatura no navegador…</p>;
@@ -81,22 +129,28 @@ export function RegistryView() {
     );
   }
 
-  const { result } = state;
-  // Never show payload fields unless the signature checked out against the pinned key.
+  const { result, modoSimulacao } = state;
   const p = result.signatureValid ? result.payload : undefined;
   return (
     <>
       <div className="card">
         <div className="row">
-          <span className={`chip ${result.ok ? 'ok' : 'fail'}`}>{result.ok ? 'ASSINATURA OK' : 'FALHA'}</span>
+          <span className={`chip ${result.ok ? 'ok' : 'fail'}`}>{result.ok ? 'ASSINATURA OK' : 'FALHA (FAIL-CLOSED)'}</span>
           <strong>
-            {result.ok ? 'Assinatura verificada no seu navegador' : 'Não confie neste registro'}
+            {result.ok ? 'Assinatura verificada no seu navegador' : 'Não confie neste registro: nada é confirmado como OFICIAL'}
           </strong>
         </div>
         <p style={{ marginBottom: 8 }}>{capitalize(REASON_LABEL[result.reason])}.</p>
+        {modoSimulacao && (
+          <p className="banner-demo" style={{ marginBottom: 10 }}>
+            {modoSimulacao}
+          </p>
+        )}
         <dl className="kv">
           <dt>Chave fixada</dt>
           <dd className="mono">{PINNED_KID} · {PINNED_PUBLIC_KEY_HEX}</dd>
+          <dt>Versão mínima aceita</dt>
+          <dd className="mono">v{PINNED_MIN_VERSION} (anti-rollback)</dd>
           {p && (
             <>
               <dt>Empresa</dt>
@@ -110,6 +164,20 @@ export function RegistryView() {
             </>
           )}
         </dl>
+      </div>
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Testar falhas criptográficas e anti-rollback no navegador</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Demonstração do comportamento fail-closed exigido pelo guia do D-10: se a assinatura falhar, o registro vencer
+          ou sofrer rollback, o InfoScam recusa confirmar qualquer item.
+        </p>
+        <div className="row examples">
+          <button type="button" onClick={() => simular('integro')}>Registro oficial íntegro</button>
+          <button type="button" onClick={() => simular('adulterado')}>Simular assinatura adulterada</button>
+          <button type="button" onClick={() => simular('expirado')}>Simular registro vencido</button>
+          <button type="button" onClick={() => simular('rollback')}>Simular rollback (v1)</button>
+        </div>
       </div>
 
       {p && result.ok && (
@@ -139,18 +207,6 @@ export function RegistryView() {
                 </ul>
               </>
             )}
-            {p.revogados.length > 0 && (
-              <>
-                <strong>Revogados (não são mais oficiais)</strong>
-                <ul className="plain">
-                  {p.revogados.map((r, i) => (
-                    <li key={`${i}-${r.tipo}-${r.valor}`}>
-                      <span className="mono">{r.valor}</span> <span className="muted">· {r.motivo} · desde {fmt(r.revogado_em)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
             {p.comunicados.length > 0 && (
               <>
                 <strong>Comunicados</strong>
@@ -160,6 +216,23 @@ export function RegistryView() {
               </>
             )}
           </div>
+
+          <h2>Canais e chaves revogados</h2>
+          <div className="card">
+            {p.revoked.length === 0 ? (
+              <p className="muted" style={{ margin: 0 }}>Nenhum item revogado nesta versão.</p>
+            ) : (
+              <ul className="plain">
+                {p.revoked.map((r, i) => (
+                  <li key={`${i}-${r.value}`}>
+                    <span className="chip fail">REVOGADO</span>{' '}
+                    <span className="mono">{r.kind}: {r.value}</span>{' '}
+                    <span className="muted">({r.revoked_at.slice(0, 10)}) — {r.reason}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </>
       )}
     </>
@@ -167,5 +240,5 @@ export function RegistryView() {
 }
 
 function capitalize(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }

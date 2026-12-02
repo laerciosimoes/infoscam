@@ -18,7 +18,7 @@ Fase 3 do Desafio 10 ("Não caia no golpe nem deixe invadir"). Resultados da úl
   A chave "vazada" usada no teste F4 não fica neste repositório: o script a lê da imagem original do Juice Shop.
 - **Versão examinada.** Imagem `bkimminich/juice-shop@sha256:b3450d95…c5ad` (v19.2.1, commit `8d112d6`). A versão
   corrigida (`lab/Dockerfile.corrigido`) parte **do mesmo digest** e só troca os arquivos tocados pelos patches de
-  `lab/patches/`. O relatório registra o sha256 de cada patch e o commit do PegaFraude.
+  `lab/patches/`. O relatório registra o sha256 de cada patch e o commit do InfoScam (repositório pegafraude).
 
 ## Como rodar
 
@@ -114,7 +114,7 @@ verificamos esses controles, nessas rotas, e o Juice Shop continua cheio de outr
      `JUICE_JWT_PUBLIC_KEY_FILE`, montados no contêiner como somente leitura. Sem eles o servidor **não sobe**
      (fail-closed), em vez de voltar para a chave antiga.
   3. **A chave não entra neste repositório:** antes dos patches, o Dockerfile troca a linha da chave publicada por um
-     marcador (`sed`), e o patch `04` parte desse marcador. Nenhum arquivo do PegaFraude contém a chave, nem como
+     marcador (`sed`), e o patch `04` parte desse marcador. Nenhum arquivo do InfoScam contém a chave, nem como
      linha removida de um diff.
   4. **Trava no build:** `lab/Dockerfile.corrigido` falha se a string `BEGIN RSA PRIVATE KEY` aparecer em `lib/`,
      `routes/` ou no JavaScript compilado. Essa trava pegou um caso real: o `patch` com fuzz deixou um
@@ -129,7 +129,7 @@ verificamos esses controles, nessas rotas, e o Juice Shop continua cheio de outr
 
 As correções não registram tokens, senhas nem o corpo do login. As respostas de erro são genéricas ("Sessão
 inválida ou expirada", "Acesso negado a esta cesta") e não dizem qual verificação falhou nem se o objeto existe.
-O PegaFraude segue a mesma regra no próprio Sentinel (IP só como HMAC, CPF/CNPJ/e-mail mascarados, texto digitado
+O InfoScam segue a mesma regra no próprio Sentinel (IP só como HMAC, CPF/CNPJ/e-mail mascarados, texto digitado
 nunca no log). No laboratório não adicionamos log de falhas de autenticação e autorização (ASVS 16.3.1 e 16.3.2,
 nível 2): fica como próximo passo.
 
@@ -144,6 +144,6 @@ nível 2): fica como próximo passo.
   corrigido).
 - **Patches sobre o compilado.** A versão corrigida recompila só os 4 arquivos alterados (`transpileModule`, sem
   checagem de tipos). O comportamento é verificado pelos testes de ponta a ponta, não pelo typecheck do Juice Shop.
-- **Limite de requisições e carga** foram testados no próprio PegaFraude (Sentinel, [`carga.md`](carga.md)), não no
+- **Limite de requisições e carga** foram testados no próprio InfoScam (Sentinel, [`carga.md`](carga.md)), não no
   Juice Shop. Limite de requisições é uma camada de defesa, não promessa contra qualquer ataque de
   indisponibilidade.

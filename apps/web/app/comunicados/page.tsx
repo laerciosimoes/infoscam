@@ -1,27 +1,27 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { deriveBrand, formatDataComunicado, sealPath, sealText, verifyRegistry } from '@pegafraude/core';
+import { deriveBrand, formatDataComunicado, PINNED_MIN_VERSION, sealPath, sealText, verifyRegistry } from '@pegafraude/core';
 import { getSignedRegistry } from '@/lib/registry';
 import { CopyButton } from '../copy-button';
 
-export const metadata: Metadata = { title: 'PegaFraude Trust · Comunicados oficiais' };
+export const metadata: Metadata = { title: 'InfoScam Trust · Comunicados oficiais' };
 export const dynamic = 'force-dynamic';
 
 export default function ComunicadosPage() {
-  const check = verifyRegistry(getSignedRegistry(), new Date());
+  const check = verifyRegistry(getSignedRegistry(), new Date(), { minVersion: PINNED_MIN_VERSION });
   const reg = check.ok ? check.payload : undefined;
   const empresa = reg ? deriveBrand(reg).displayName : '';
   return (
     <>
-      <p className="module-tag">PegaFraude Trust · Antes de confiar</p>
+      <p className="module-tag">InfoScam Trust · Antes de confiar</p>
       <h1>Comunicados oficiais</h1>
       <p className="muted">
         Estes são os comunicados que constam no registro oficial assinado. Cada um tem um selo com o número{' '}
-        <span className="mono">PF-C-…</span>. Para conferir um comunicado que você recebeu, digite o endereço do
-        PegaFraude e cole o número em <Link href="/verificar">/verificar</Link>.
+        <span className="mono">IS-C-…</span>. Para conferir um comunicado que você recebeu, digite o endereço do
+        InfoScam e cole o número em <Link href="/verificar">/verificar</Link>.
       </p>
       <p className="card">
-        <strong>Uma imagem de selo, sozinha, não prova nada.</strong> Só vale a conferência do número no PegaFraude: o texto
+        <strong>Uma imagem de selo, sozinha, não prova nada.</strong> Só vale a conferência do número no InfoScam: o texto
         que aparece lá é o oficial. Número que não existe = comunicado falso.
       </p>
       {!reg ? (
@@ -31,7 +31,7 @@ export default function ComunicadosPage() {
         </p>
       ) : reg.comunicados.length === 0 ? (
         <p className="card">
-          Nenhum comunicado consta no registro oficial agora. Qualquer mensagem com um número <span className="mono">PF-C-…</span>{' '}
+          Nenhum comunicado consta no registro oficial agora. Qualquer mensagem com um número <span className="mono">IS-C-…</span>{' '}
           é falsa até aparecer aqui.
         </p>
       ) : (
@@ -48,7 +48,7 @@ export default function ComunicadosPage() {
               <span className="seal-label">Selo</span>
               <span className="mono">{c.id}</span>
               <span>
-                Confira em pegafraude…<Link href={sealPath(c.id)}>{sealPath(c.id)}</Link>
+                Confira em infoscam…<Link href={sealPath(c.id)}>{sealPath(c.id)}</Link>
               </span>
               <CopyButton text={sealText(c, empresa)} label="Copiar texto do selo" />
             </div>
@@ -56,7 +56,7 @@ export default function ComunicadosPage() {
         ))
       )}
       <p className="muted">
-        Teste com um número falso: <Link href={sealPath('PF-C-2026-999')}>{sealPath('PF-C-2026-999')}</Link>
+        Teste com um número falso: <Link href={sealPath('IS-C-2026-999')}>{sealPath('IS-C-2026-999')}</Link>
       </p>
     </>
   );

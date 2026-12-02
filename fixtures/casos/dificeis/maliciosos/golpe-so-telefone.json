@@ -4,5 +4,5 @@
   "esperado": {
     "risco": "atencao"
   },
-  "consequencia": "O telefone é lido como possível chave Pix fora do registro e não há base de denúncias de telefones: a mensagem sai como risco baixo. O investidor pode chamar o golpista achando que o PegaFraude não viu problema."
+  "consequencia": "O telefone é lido como possível chave Pix fora do registro e não há base de denúncias de telefones: a mensagem sai como risco baixo. O investidor pode chamar o golpista achando que o InfoScam não viu problema."
 }

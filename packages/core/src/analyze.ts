@@ -3,7 +3,7 @@ import { sanitizeMerchantName } from './analyzers/brcode';
 import { cnpjSignals } from './analyzers/cnpj';
 import { domainSignals, findLookalike } from './analyzers/domain';
 import { pixSignals } from './analyzers/pix';
-import type { Signal } from './analyzers/signal';
+import { makeSignal, type Signal } from './analyzers/signal';
 import { textSignals } from './analyzers/text';
 import type { Entity } from './detect/extract';
 import { normalizeLinkHost } from './detect/normalize';
@@ -133,7 +133,10 @@ export async function analyzeInput(
   const deadline = Date.now() + (opts.totalBudgetMs ?? TOTAL_BUDGET_MS);
   const remaining = () => Math.min(lookupMs, deadline - Date.now());
 
-  const { result: oracle, entities, check } = runOracle(text, signedRegistry, now, { sessionSecret: opts.sessionSecret });
+  const { result: oracle, entities, check } = runOracle(text, signedRegistry, now, {
+    sessionSecret: opts.sessionSecret,
+    minRegistryVersion: opts.minRegistryVersion,
+  });
   const trusted = check.ok && !!check.payload;
   const brand = deriveBrand(trusted ? (check.payload ?? null) : null);
   // The message presents itself as the brand: names it, or uses a lookalike domain/e-mail.
@@ -164,6 +167,9 @@ export async function analyzeInput(
     try {
       if (!e) throw new Error('entity/item mismatch');
       signals = itemSignals(e, facts[i] ?? {}, brand, now, brandClaimed);
+      if (item.revogado) {
+        signals.unshift(makeSignal('registro_item_revogado', item.motivos[0] ?? 'item revogado no registro oficial'));
+      }
       extra = brcodeNote(e);
     } catch {
       floor = 'atencao';

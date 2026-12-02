@@ -1,6 +1,14 @@
 import { extractEntities, type Entity, type EntityType } from './detect/extract';
-import { normalizeEvmAddress, normalizeLinkHost, normalizePixKey, normalizeSessionCode } from './detect/normalize';
-import type { Comunicado, RegistryPayload, Revogado, SignedRegistry } from './registry/types';
+import {
+  normalizeCnpj,
+  normalizeComunicadoId,
+  normalizeCpf,
+  normalizeEvmAddress,
+  normalizeLinkHost,
+  normalizePixKey,
+  normalizeSessionCode,
+} from './detect/normalize';
+import type { Comunicado, RegistryPayload, RevokedEntry, SignedRegistry } from './registry/types';
 import { verifyLiveCode } from './session/totp';
 import { verifyRegistry, type VerifyReason, type VerifyResult } from './registry/verify';
 import { deriveBrand, namesMatch } from './analyzers/brand';
@@ -12,18 +20,20 @@ export interface ResultItem {
   valor: string;
   veredito: Veredito;
   motivos: string[];
+  /** True when the entity is explicitly revoked in the verified signed registry. */
+  revogado?: true;
   /** Comunicado only, when OFICIAL: the official text from the signed registry. */
   comunicado?: Comunicado;
-  /** Present when the value was official and was revoked in the signed registry. */
-  revogado?: { em: string; motivo: string };
 }
 
 export interface OracleOptions {
   /**
-   * Server secret for live session codes (PEGAFRAUDE_SESSION_SECRET, parsed with parseSessionSecret).
-   * Missing → live codes are NAO_FOI_POSSIVEL_CONFIRMAR (static registry codes are still checked).
+   * Server secret for live session codes (INFOSCAM_SESSION_SECRET / PEGAFRAUDE_SESSION_SECRET).
+   * Missing -> live codes are NAO_FOI_POSSIVEL_CONFIRMAR (static registry codes are still checked).
    */
   sessionSecret?: Uint8Array | null;
+  /** Minimum accepted registry version (anti-rollback guard). */
+  minRegistryVersion?: number;
 }
 
 export interface OracleResult {
@@ -68,7 +78,7 @@ function brandShort(reg: RegistryPayload): string {
 
 const dataFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 
-/** "2026-11-28" → "28 de novembro de 2026". */
+/** "2026-11-28" -> "28 de novembro de 2026". */
 export function formatDataComunicado(iso: string): string {
   const d = new Date(`${iso}T00:00:00Z`);
   return Number.isNaN(d.getTime()) ? iso : dataFmt.format(d);
@@ -78,61 +88,81 @@ const UNTRUSTED_REASON: Record<Exclude<VerifyReason, 'ok'>, string> = {
   malformed: 'registro oficial ilegível',
   unknown_key: 'registro assinado por chave desconhecida',
   revoked_key: 'registro assinado por uma chave revogada',
-  rollback: 'registro oficial mais antigo do que a versão já conferida',
   bad_signature: 'assinatura do registro oficial inválida',
   not_yet_valid: 'registro oficial ainda não está em vigor',
   expired: 'registro oficial fora da validade',
+  rollback: 'versão antiga do registro rejeitada (proteção anti-rollback)',
 };
 
-export const MSG_REVOGADO_ACAO = 'não use; confirme pelo canal oficial';
+function matchesRevoked(entry: RevokedEntry, kind: RevokedEntry['kind'], normalizedValue: string): boolean {
+  if (entry.kind !== kind) return false;
+  switch (kind) {
+    case 'domain':
+      return normalizeLinkHost(entry.value) === normalizedValue;
+    case 'cnpj':
+      return normalizeCnpj(entry.value) === normalizedValue;
+    case 'wallet':
+    case 'contract':
+      return normalizeEvmAddress(entry.value) === normalizedValue;
+    case 'session_code':
+      return normalizeSessionCode(entry.value) === normalizedValue;
+    case 'comunicado':
+      return normalizeComunicadoId(entry.value) === normalizedValue;
+    case 'assessor':
+      return entry.value.trim().toLowerCase() === normalizedValue.trim().toLowerCase();
+    case 'pix': {
+      const v = entry.value.trim();
+      const target = normalizedValue.trim().toLowerCase();
+      if (v.toLowerCase() === target) return true;
+      for (const t of ['email', 'phone', 'evp'] as const) {
+        if (normalizePixKey(t, v) === target) return true;
+      }
+      return normalizeCpf(v) === target || normalizeCnpj(v) === target.toUpperCase();
+    }
+  }
+}
 
-/** "2026-12-01T12:00:00Z" → "1 de dezembro de 2026" (Brasília). */
-const revogadoFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'America/Sao_Paulo' });
+export function findRevoked(reg: RegistryPayload, kinds: RevokedEntry['kind'][], normalizedValue: string): RevokedEntry | undefined {
+  return reg.revoked.find((r) => kinds.some((k) => matchesRevoked(r, k, normalizedValue)));
+}
 
-/**
- * The revoked entry matching this entity, if any. Revoked values are normalized with the same
- * detector the investor's input goes through, so formatting differences ("12.345.678/0001-95" vs
- * "12345678000195", "https://x.example/a" vs "x.example") still match.
- */
-export function findRevogado(entity: Entity, revogados: readonly Revogado[]): Revogado | undefined {
-  return revogados.find((r) => {
-    if (r.tipo !== entity.tipo) return false;
-    const e = extractEntities(r.valor).find((x) => x.tipo === r.tipo);
-    return !!e && e.value === entity.value;
-  });
+function revokedReason(r: RevokedEntry): string {
+  const datePart = r.revoked_at.slice(0, 10);
+  return `REVOGADO no registro oficial em ${datePart}: ${r.reason}`;
 }
 
 /** Looks one entity up in an already verified registry payload. Exported for tests only. */
 export function lookupEntity(entity: Entity, reg: RegistryPayload, now: Date, opts: OracleOptions): ResultItem {
   const base = { tipo: entity.tipo, valor: entity.display };
-  // Revocation wins over every active list (fail-safe if a value was left there by mistake).
-  const rev = findRevogado(entity, reg.revogados);
-  if (rev) {
-    const em = revogadoFmt.format(new Date(rev.revogado_em));
-    return {
-      ...base,
-      veredito: 'NAO_RECONHECIDO',
-      motivos: [`revogado do registro oficial em ${em}: ${rev.motivo}`, MSG_REVOGADO_ACAO],
-      revogado: { em: rev.revogado_em, motivo: rev.motivo },
-    };
-  }
   const ok = (extra?: string): ResultItem => ({
     ...base,
     veredito: 'OFICIAL',
     motivos: extra ? [IN_REGISTRY, extra] : [IN_REGISTRY],
   });
   const no = (motivo = NOT_IN_REGISTRY): ResultItem => ({ ...base, veredito: 'NAO_RECONHECIDO', motivos: [motivo] });
+  const revoked = (r: RevokedEntry): ResultItem => ({
+    ...base,
+    veredito: 'NAO_RECONHECIDO',
+    revogado: true,
+    motivos: [revokedReason(r)],
+  });
 
   switch (entity.tipo) {
     case 'link': {
+      const rev = findRevoked(reg, ['domain'], entity.value);
+      if (rev) return revoked(rev);
       const official = reg.domains.some((d) => normalizeLinkHost(d) === entity.value);
       return official ? ok() : no();
     }
     case 'cnpj': {
       if (!entity.valid) return no('CNPJ inválido');
+      const rev = findRevoked(reg, ['cnpj'], entity.value);
+      if (rev) return revoked(rev);
       return reg.cnpjs.includes(entity.value) ? ok() : no();
     }
     case 'pix': {
+      const revPix = findRevoked(reg, ['pix', 'cnpj'], entity.value);
+      if (revPix) return revoked(revPix);
       const br = entity.brcode;
       let label: string | undefined;
       let official = false;
@@ -144,43 +174,48 @@ export function lookupEntity(entity: Entity, reg: RegistryPayload, now: Date, op
         official = !!hit;
         label = hit?.label;
       } else if (br && !br.key && br.locationUrl) {
-        // Dynamic Pix: the payload is served by the location URL's host.
         const host = normalizeLinkHost(br.locationUrl);
+        if (host) {
+          const revLoc = findRevoked(reg, ['domain'], host);
+          if (revLoc) return revoked(revLoc);
+        }
         official = !!host && reg.domains.some((d) => normalizeLinkHost(d) === host);
         label = 'Pix dinâmico servido por domínio oficial';
       }
       if (!br) return official ? ok(label) : no();
-      // A BR Code is OFICIAL only if the key (or location) is official AND the CRC is valid AND
-      // the merchant name is the official company. Anything else is a doctored or third-party code.
       if (!official) return no();
       const merchantOk = !!br.merchantName && namesMatch(br.merchantName, deriveBrand(reg));
       return br.crcValid && merchantOk ? ok(label) : no(BRCODE_MISMATCH);
     }
     case 'carteira': {
+      const rev = findRevoked(reg, ['wallet', 'contract'], entity.value);
+      if (rev) return revoked(rev);
       const hit = [...reg.wallets, ...reg.contracts].find((w) => normalizeEvmAddress(w.address) === entity.value);
       return hit ? ok(`${hit.label} (${hit.network})`) : no();
     }
     case 'codigo': {
-      // 1. Static codes listed in the signed registry (unchanged behavior).
+      const revCode = findRevoked(reg, ['session_code'], entity.value);
+      if (revCode) return revoked(revCode);
       const hit = reg.session_codes.find((c) => normalizeSessionCode(c.code) === entity.value);
       const exp = hit ? Date.parse(hit.expires_at) : NaN;
       if (hit && !Number.isNaN(exp) && now.getTime() < exp) return ok();
-      // 2. Live codes from the assessor's app: only for assessors in the signed registry.
       if (opts.sessionSecret) {
         const live = verifyLiveCode(entity.value, reg.assessores, opts.sessionSecret, now);
         if (live) {
+          const revAssessor = findRevoked(reg, ['assessor'], live.assessor.id);
+          if (revAssessor) return revoked(revAssessor);
           return ok(`código do assessor ${live.assessor.nome} (${brandShort(reg)}), válido até ${formatHoraBrasilia(live.validoAte)}`);
         }
       }
       if (hit) return no('código expirado');
-      // Fail-closed: without the secret a live code cannot be told apart from a random one
-      // (only when the registry lists assessores; otherwise no live code can exist).
       if (!opts.sessionSecret && reg.assessores.length > 0) {
         return { ...base, veredito: 'NAO_FOI_POSSIVEL_CONFIRMAR', motivos: [MSG_CODE_UNCHECKABLE] };
       }
       return no(MSG_CODE_INVALID);
     }
     case 'comunicado': {
+      const rev = findRevoked(reg, ['comunicado'], entity.value);
+      if (rev) return revoked(rev);
       const c = reg.comunicados.find((x) => x.id.toUpperCase() === entity.value);
       if (!c) return no(MSG_COMUNICADO_UNKNOWN);
       return {
@@ -194,8 +229,8 @@ export function lookupEntity(entity: Entity, reg: RegistryPayload, now: Date, op
 }
 
 /**
- * The oracle. OFICIAL only when the entity is in the registry AND the signature is
- * valid against the pinned key AND the registry is within its validity window.
+ * The oracle. OFICIAL only when the entity is in the registry, not revoked, AND the signature is
+ * valid against the pinned key AND the registry is within its validity window and minVersion.
  * Anything else about the registry turns every item into NAO_FOI_POSSIVEL_CONFIRMAR.
  */
 export function verifyInput(text: string, signedRegistry: SignedRegistry, now: Date, opts: OracleOptions = {}): OracleResult {
@@ -211,7 +246,7 @@ export interface OracleRun {
 
 export function runOracle(text: string, signedRegistry: SignedRegistry, now: Date, opts: OracleOptions = {}): OracleRun {
   const entities = extractEntities(text);
-  const check = verifyRegistry(signedRegistry, now);
+  const check = verifyRegistry(signedRegistry, now, { minVersion: opts.minRegistryVersion });
   const registro = {
     versao: check.payload?.version ?? null,
     assinatura_valida: check.signatureValid,

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Comunicado, EntityType, PublicAnalysis, Risco, Veredito } from '@pegafraude/core';
 import { LinaPose } from '../lina-pose';
+import { ReportButton } from '../report-button';
 
 const MAX_CHARS = 5000;
 const FAIL_CLOSED = 'Não foi possível confirmar agora. Não pague nada e procure o canal oficial.';
@@ -14,10 +15,11 @@ const EXAMPLES: { label: string; value: string }[] = [
   { label: 'CNPJ inválido', value: '12.345.678/0001-00' },
   { label: 'Pix oficial', value: 'pix@aurora-investimentos.example' },
   { label: 'Carteira oficial', value: '0xE4B5A0590002BC1C9D0E5F4FD98749FFD51D5451' },
-  { label: 'Código do assessor', value: 'PF-482913' },
-  { label: 'Código expirado', value: 'PF-105377' },
-  { label: 'Comunicado oficial', value: 'PF-C-2026-001' },
-  { label: 'Comunicado falso', value: 'PF-C-2026-999' },
+  { label: 'Código do assessor', value: 'IS-482913' },
+  { label: 'Código expirado', value: 'IS-105377' },
+  { label: 'Comunicado oficial', value: 'IS-C-2026-001' },
+  { label: 'Comunicado falso', value: 'IS-C-2026-999' },
+  { label: 'Domínio revogado', value: 'https://portal-antigo-aurora.example/resgate' },
   {
     label: 'Mensagem de golpe',
     value:
@@ -174,7 +176,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               <div>
                 <div className="row">
                   <strong>Lina</strong>
-                  <span className="module-tag inline">PegaFraude Guardian</span>
+                  <span className="module-tag inline">InfoScam Guardian</span>
                   <span className={`chip risk ${result.geral.risco}`}>Mensagem: {RISK_LABEL[result.geral.risco]}</span>
                 </div>
                 <p className="lina-text">{result.geral.lina}</p>
@@ -225,6 +227,14 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               {result.registro.valido_ate ? ` · válido até ${validadeFmt.format(new Date(result.registro.valido_ate))}` : ''}
               . Estar no registro prova correspondência com a lista oficial, não que um investimento seja seguro.
             </p>
+            {result.geral.risco !== 'baixo' && (
+              <ReportButton
+                origem="verificar"
+                item={result.itens.map((i) => i.valor).join(', ') || 'mensagem suspeita'}
+                risco={result.geral.risco}
+                resumo={result.geral.motivos.join('; ') || result.geral.lina}
+              />
+            )}
           </>
         )}
       </section>

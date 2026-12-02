@@ -15,9 +15,11 @@ export default function Home() {
           <p className="muted landing-sub">
             Cruzamos o CNPJ que o site declara com o destinatário real do Pix e conferimos link, CNPJ, Pix, carteira e
             código de sessão com o registro oficial da empresa, assinado digitalmente. Só é OFICIAL o que está no
-            registro e tem assinatura válida.
+            registro, não foi revogado e tem assinatura válida.
           </p>
-          <p className="muted landing-sub">Conta própria ou acesso demo em 1 clique, sem instalar nada.</p>
+          <p className="muted landing-sub">
+            Avaliação imediata no navegador (sem cadastro obrigatório, sem instalar nada) + perfis demo em 1 clique.
+          </p>
         </section>
         <section className="landing-card" aria-label="Comece por aqui">
           <div className="landing-card-top">
@@ -26,20 +28,21 @@ export default function Home() {
               <Radar size={16} className="radar" />
             </span>
             <span className="brand-text">
-              <span className="brand-name">PegaFraude</span>
+              <span className="brand-name">InfoScam</span>
               <span className="brand-purpose">{PROPOSITO}</span>
             </span>
             <Lock size={16} className="muted landing-lock" aria-hidden="true" />
           </div>
           <DemoButton />
-          <div className="landing-ou" aria-hidden="true">ou</div>
+          <div className="landing-ou" aria-hidden="true">ou acesse direto</div>
           <div className="landing-alt">
             <Link href="/investigacao" className="button-link">Investigar um caso</Link>
             <Link href="/verificar" className="button-link">Verificar uma mensagem</Link>
             <Link href="/carteira" className="button-link">Conferir antes de assinar</Link>
           </div>
           <p className="muted landing-note">
-            O acesso demo entra sem senha numa conta compartilhada; para a sua, <Link href="/criar-conta">crie uma conta</Link>.
+            Todas as telas funcionam direto sem login; troque entre os perfis <span className="mono">Investidor</span>,{' '}
+            <span className="mono">Assessor</span> e <span className="mono">Analista SOC</span> no cabeçalho em 1 clique.
             Dados de demonstração fictícios (Aurora Investimentos S.A.).
           </p>
         </section>

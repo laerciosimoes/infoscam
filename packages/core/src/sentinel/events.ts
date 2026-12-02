@@ -1,4 +1,4 @@
-/** PegaFraude Sentinel: event and incident types, severities and the thresholds table. */
+/** InfoScam Sentinel: event and incident types, severities and the thresholds table. */
 
 export type TipoEvento =
   | 'limite_excedido'
@@ -6,7 +6,9 @@ export type TipoEvento =
   | 'forca_bruta_codigo'
   | 'registro_nao_confiavel'
   | 'sondagem_limiar'
-  | 'limiter_indisponivel';
+  | 'limiter_indisponivel'
+  | 'acesso_nao_autorizado'
+  | 'denuncia_investidor';
 
 export type Severidade = 'alta' | 'media' | 'baixa';
 
@@ -42,9 +44,11 @@ export interface Incidente {
 export const SEVERIDADE: Record<TipoEvento, Severidade> = {
   forca_bruta_codigo: 'alta',
   registro_nao_confiavel: 'alta',
+  acesso_nao_autorizado: 'alta',
   limite_excedido: 'media',
   rajada_nao_reconhecido: 'media',
   sondagem_limiar: 'media',
+  denuncia_investidor: 'media',
   limiter_indisponivel: 'baixa',
 };
 
@@ -55,6 +59,8 @@ export const DESCRICAO: Record<TipoEvento | 'acumulo_medio', string> = {
   registro_nao_confiavel: 'registro oficial não confiável (assinatura ou validade)',
   sondagem_limiar: 'sondagem do limiar com entradas quase idênticas',
   limiter_indisponivel: 'limitador indisponível (falha aberta)',
+  acesso_nao_autorizado: 'tentativa de acesso sem permissão (RBAC)',
+  denuncia_investidor: 'denúncia de suspeita enviada pelo investidor',
   acumulo_medio: 'vários eventos suspeitos da mesma origem',
 };
 
@@ -82,6 +88,8 @@ export const LIMIARES = {
   /** Ring buffers. */
   maxEventos: 500,
   maxIncidentes: 50,
+  maxEventosSimulados: 50,
+  maxIncidentesSimulados: 20,
   /** Distinct sources tracked per sliding window before the oldest is dropped. */
   maxChaves: 5000,
 } as const;
@@ -103,6 +111,8 @@ export const LIMITES = {
   '/api/sentinel/simular': { rota: '/api/sentinel/simular', porIp: 5, global: LIMITE_GLOBAL_POR_ROTA },
   '/api/sentinel/eventos': { rota: '/api/sentinel/eventos', porIp: 60, global: LIMITE_GLOBAL_POR_ROTA },
   '/api/demo': { rota: '/api/demo', porIp: 30, global: LIMITE_GLOBAL_POR_ROTA },
+  '/api/denunciar': { rota: '/api/denunciar', porIp: 10, global: LIMITE_GLOBAL_POR_ROTA },
+  '/api/laboratorio/executar': { rota: '/api/laboratorio/executar', porIp: 20, global: LIMITE_GLOBAL_POR_ROTA },
 } as const satisfies Record<string, LimiteRota>;
 
 /** Routes with a rate limit. `guard()` only accepts these, so a typo fails to compile. */

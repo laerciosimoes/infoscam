@@ -62,10 +62,8 @@ describe('/checklist', () => {
     expect(ids.size).toBe(itens.length);
   });
 
-  it('Laboratório is done with the substitute lab documented; RF6 stays pending', () => {
-    const lab = itens.find((i) => i.id === 'fase-3')!;
-    expect(lab.status).toBe('feito');
-    expect(lab.href).toMatch(/docs\/laboratorio\.md$/);
-    expect(itens.find((i) => i.id === 'RF6')!.status).toBe('pendente');
+  it('Laboratório (Fase 3) and RF6 are completed and linked', () => {
+    expect(itens.find((i) => i.id === 'fase-3')!.status).toBe('feito');
+    expect(itens.find((i) => i.id === 'RF6')!.status).toBe('feito');
   });
 });

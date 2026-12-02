@@ -1,0 +1,7 @@
+{
+  "descricao": "Comprovante textual simples de solicitação de resgate",
+  "entrada": "Solicitação de resgate nº 9842 registrada; prazo padrão de dois dias úteis.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

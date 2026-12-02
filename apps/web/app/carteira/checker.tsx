@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { PublicTxAssessment, Risco, TxKind, WalletView } from '@pegafraude/core';
 import { MAX_TX_DATA_CHARS as MAX_CHARS } from '@pegafraude/core/limits';
 import { LinaPose } from '../lina-pose';
+import { ReportButton } from '../report-button';
 
 export interface Example {
   label: string;
@@ -191,7 +192,7 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
           <div className="card lina with-pose idle">
             <LinaPose pose="explicando" />
             <div>
-              <span className="module-tag inline">Lina · PegaFraude Guardian</span>
+              <span className="module-tag inline">Lina · InfoScam Guardian</span>
               <p className="lina-text">Escolha um exemplo ou cole o pedido da carteira: eu explico o que sairia da sua carteira antes de você assinar.</p>
             </div>
           </div>
@@ -205,7 +206,7 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
               <div>
                 <div className="row">
                   <strong>Lina</strong>
-                  <span className="module-tag inline">PegaFraude Guardian</span>
+                  <span className="module-tag inline">InfoScam Guardian</span>
                   <span className={`chip risk ${result.risco}`}>{RISK_LABEL[result.risco]}</span>
                 </div>
                 <p className="lina-text">{result.lina}</p>
@@ -286,6 +287,14 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
               {result.registro.assinatura_valida && !result.registro.dentro_da_validade ? ' · fora da validade' : ''} · carteira e
               saldos fictícios, simulação sem rede
             </p>
+            {result.risco !== 'baixo' && (
+              <ReportButton
+                origem="carteira"
+                item={result.contrato?.endereco ?? result.funcao ?? result.kind}
+                risco={result.risco}
+                resumo={result.motivos.join('; ') || result.lina}
+              />
+            )}
           </>
         )}
       </section>

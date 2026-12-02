@@ -1,0 +1,7 @@
+{
+  "descricao": "Portal oficial de relacionamento com investidores (aurora-ri.example)",
+  "entrada": "Confira os documentos oficiais em https://aurora-ri.example/relatorios",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

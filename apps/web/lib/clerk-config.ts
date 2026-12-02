@@ -1,10 +1,7 @@
 /**
  * Clerk settings shared by proxy.ts, the root layout and next.config.ts (CSP). Reads only the
- * publishable key, which is public by design.
- *
- * Frontend API proxy (`/__clerk`, same origin): Clerk supports it only on production instances
- * (`pk_live_`). pegafraude.vercel.app runs the Marketplace development instance (`pk_test_`), so
- * there the browser talks to the instance's own Frontend API host, which the CSP allows by name.
+ * publishable key, which is public by design. Clerk is optional: when keys are not configured,
+ * InfoScam runs seamlessly with local 1-click Demo Roles (Edital 9.2-A(d)).
  */
 
 export const CLERK_PROXY_PATH = '/__clerk';
@@ -12,6 +9,15 @@ export const SIGN_IN_URL = '/entrar';
 export const SIGN_UP_URL = '/criar-conta';
 
 const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? '';
+
+/** true when Clerk publishable key is configured for client components. */
+export const CLERK_CLIENT_ENABLED = frontendApiHost(publishableKey) !== '';
+
+/** true when full server+client Clerk authentication is configured. */
+export const CLERK_ENABLED = CLERK_CLIENT_ENABLED && Boolean(process.env.CLERK_SECRET_KEY);
+
+/** true when strict login gatekeeper is explicitly requested (requires Clerk configured). */
+export const REQUIRE_LOGIN = CLERK_ENABLED && process.env.INFOSCAM_REQUIRE_LOGIN === '1';
 
 /** true when Clerk calls go through our own origin (production instance only). */
 export const CLERK_PROXIED = publishableKey.startsWith('pk_live_');

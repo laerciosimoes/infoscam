@@ -1,6 +1,6 @@
 {
   "descricao": "Código de sessão ativo do assessor",
-  "entrada": "Seu assessor vai confirmar o código PF-482913 durante a ligação.",
+  "entrada": "Seu assessor vai confirmar o código IS-482913 durante a ligação.",
   "esperado": {
     "risco": "baixo"
   }

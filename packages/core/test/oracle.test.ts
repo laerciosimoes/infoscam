@@ -11,7 +11,7 @@ describe('oracle (I/O matrix)', () => {
     expect(r.itens).toEqual([
       { tipo: 'link', valor: 'aurora-investimentos.example', veredito: 'OFICIAL', motivos: expect.any(Array) },
     ]);
-    expect(r.registro).toEqual({ versao: 2, assinatura_valida: true, dentro_da_validade: true, valido_ate: '2026-12-28T00:00:00Z' });
+    expect(r.registro).toEqual({ versao: 3, assinatura_valida: true, dentro_da_validade: true, valido_ate: '2026-12-28T00:00:00Z' });
   });
 
   it('unknown lookalike link', () => {
@@ -62,17 +62,17 @@ describe('oracle (I/O matrix)', () => {
   });
 
   it('session codes: active, expired, unknown', () => {
-    expect(run('PF-482913').itens).toMatchObject([{ tipo: 'codigo', veredito: 'OFICIAL' }]);
-    expect(run('PF-105377').itens).toMatchObject([
+    expect(run('IS-482913').itens).toMatchObject([{ tipo: 'codigo', veredito: 'OFICIAL' }]);
+    expect(run('IS-105377').itens).toMatchObject([
       { tipo: 'codigo', veredito: 'NAO_RECONHECIDO', motivos: ['código expirado'] },
     ]);
     // Unknown code: with the live-code secret it is simply not recognized; without it, it cannot be
     // told apart from a live code, so it fails closed (static codes above are still checked).
     const sessionSecret = new Uint8Array(32).fill(7);
-    expect(verifyInput('PF-999999', loadSigned(), NOW, { sessionSecret }).itens).toMatchObject([
+    expect(verifyInput('IS-999999', loadSigned(), NOW, { sessionSecret }).itens).toMatchObject([
       { tipo: 'codigo', veredito: 'NAO_RECONHECIDO' },
     ]);
-    expect(run('PF-999999').itens).toMatchObject([{ tipo: 'codigo', veredito: 'NAO_FOI_POSSIVEL_CONFIRMAR' }]);
+    expect(run('IS-999999').itens).toMatchObject([{ tipo: 'codigo', veredito: 'NAO_FOI_POSSIVEL_CONFIRMAR' }]);
   });
 
   it('whole message: one item per entity, in order, deduplicated', () => {
@@ -96,7 +96,7 @@ describe('oracle (I/O matrix)', () => {
   it('tampered registry: every item NAO_FOI_POSSIVEL_CONFIRMAR', () => {
     const s = loadSigned();
     s.payload.domains.push('aurora-investimentos-resgate.example');
-    const r = run('https://aurora-investimentos-resgate.example 12.345.678/0001-00 PF-482913', NOW, s);
+    const r = run('https://aurora-investimentos-resgate.example 12.345.678/0001-00 IS-482913', NOW, s);
     expect(r.itens).toHaveLength(3);
     expect(r.itens.every((i) => i.veredito === 'NAO_FOI_POSSIVEL_CONFIRMAR')).toBe(true);
     expect(r.itens.every((i) => JSON.stringify(i.motivos) === JSON.stringify(['assinatura do registro oficial inválida']))).toBe(true);

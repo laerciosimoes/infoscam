@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ETAPAS, MODELOS, renderRoteiroMarkdown } from '../../../apps/web/app/incidente/roteiro';
 
-const doc = readFileSync(resolve(__dirname, '../../../docs/roteiro-30-min.md'), 'utf8');
+const doc = readFileSync(resolve(__dirname, '../../../docs/roteiro-30-min.md'), 'utf8').replace(/\r\n/g, '\n');
 
 describe('docs/roteiro-30-min.md', () => {
   it('is up to date with apps/web/app/incidente/roteiro.ts (run pnpm gen-roteiro)', () => {
