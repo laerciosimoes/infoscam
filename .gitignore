@@ -22,3 +22,7 @@ _bmad/config.user.toml
 
 # OS
 .DS_Store
+
+# laboratório (cópia local do Juice Shop e chaves descartáveis)
+lab/.juice-shop/
+lab/.segredos/

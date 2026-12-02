@@ -17,7 +17,8 @@
     "gen-keypair": "tsx scripts/gen-keypair.ts",
     "gen-roteiro": "tsx scripts/gen-roteiro.ts",
     "gen-metricas": "tsx scripts/gen-metricas.ts",
-    "carga": "tsx scripts/carga.ts"
+    "carga": "tsx scripts/carga.ts",
+    "lab": "tsx scripts/lab.ts"
   },
   "devDependencies": {
     "@noble/ed25519": "^3.2.0",

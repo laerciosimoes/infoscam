@@ -1,0 +1,25 @@
+diff --git a/routes/basket.ts b/routes/basket.ts
+index c916bb5..da0fceb 100644
+--- a/routes/basket.ts
++++ b/routes/basket.ts
+@@ -16,7 +16,19 @@ export function retrieveBasket () {
+   return async (req: Request, res: Response, next: NextFunction) => {
+     try {
+       const id = req.params.id
+-      const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
++      // PegaFraude lab F1 (IDOR): a cesta so e entregue ao dono. O id do usuario vem da sessao
++      // registrada no login (servidor), nunca de um parametro da requisicao.
++      const sessionUser = security.authenticatedUsers.from(req)
++      const ownerId = sessionUser?.data?.id
++      if (ownerId === undefined || ownerId === null) {
++        res.status(401).json({ status: 'error', message: 'Sessao nao reconhecida' })
++        return
++      }
++      const basket = await BasketModel.findOne({ where: { id, UserId: ownerId }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
++      if (basket === null) {
++        res.status(403).json({ status: 'error', message: 'Acesso negado a esta cesta' })
++        return
++      }
+       /* jshint eqeqeq:false */
+       challengeUtils.solveIf(challenges.basketAccessChallenge, () => {
+         const user = security.authenticatedUsers.from(req)
