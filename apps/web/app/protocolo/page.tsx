@@ -88,6 +88,39 @@ export default function ProtocoloPage() {
         Veja os <Link href="/comunicados">comunicados oficiais</Link>, o <Link href="/oficial">registro oficial</Link>{' '}
         (assinatura conferida no seu navegador) e o <Link href="/assessor">app do assessor</Link>.
       </p>
+
+      <h2>Para saber mais</h2>
+      <p>
+        As orientações desta página seguem a linha da{' '}
+        <a href="https://cartilha.cert.br/fasciculos/" rel="noopener noreferrer">
+          Cartilha de Segurança para Internet do CERT.br
+        </a>{' '}
+        (em português, gratuita). Explicam com mais calma como reconhecer mensagens falsas, por que não clicar em links
+        recebidos e como proteger senhas e códigos:
+      </p>
+      <ul>
+        <li>
+          <a href="https://cartilha.cert.br/fasciculos/golpes/fasciculo-golpes.pdf" rel="noopener noreferrer">
+            Golpes: Não se Deixe Enganar
+          </a>
+        </li>
+        <li>
+          <a href="https://cartilha.cert.br/fasciculos/golpes-evite-fraudes/fasciculo-golpes-evite-fraudes.pdf" rel="noopener noreferrer">
+            Golpes: Evite Fraudes
+          </a>
+        </li>
+        <li>
+          <a href="https://cartilha.cert.br/fasciculos/golpes-o-que-fazer/fasciculo-golpes-o-que-fazer.pdf" rel="noopener noreferrer">
+            Golpes: Caiu? Veja o que Fazer
+          </a>
+        </li>
+        <li>
+          <a href="https://cartilha.cert.br/fasciculos/autenticacao/fasciculo-autenticacao.pdf" rel="noopener noreferrer">
+            Autenticação
+          </a>
+        </li>
+      </ul>
+      <p className="muted">Fascículos do CERT.br consultados em 02/12/2026; o PegaFraude não é afiliado ao CERT.br.</p>
     </>
   );
 }

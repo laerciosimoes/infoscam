@@ -199,7 +199,10 @@ orçamento de 8 s. Provedores reais (RDAP, BrasilAPI) entram depois, atrás da m
 ##### Conjunto de casos e métricas
 
 `fixtures/casos/legitimos/*.json` e `fixtures/casos/maliciosos/*.json` trazem a entrada e a faixa
-esperada; `fixtures/casos/transacoes/{legitimas,maliciosas}/*.json` trazem o corpo de uma chamada a
+esperada; `fixtures/casos/dificeis/` guarda casos que o motor **erra hoje** (4 golpes não detectados, 2 falsos
+positivos), cada um com a consequência do erro para o usuário. Eles aparecem à parte em `/metricas`, junto com o
+número combinado, e ficam fora da meta (um teste obriga a mover para o conjunto principal o caso que passar a
+acertar); `fixtures/casos/transacoes/{legitimas,maliciosas}/*.json` trazem o corpo de uma chamada a
 `/api/transacao/decodificar` e a faixa esperada, e entram nas mesmas métricas (com uma linha separada). O teste `packages/core/test/casos.test.ts` calcula a taxa de detecção (malicioso com faixa
 `atencao` ou `perigo`) e a de falsos positivos (legítimo com faixa diferente de `baixo`) e exige
 detecção ≥ 90% e falsos positivos ≤ 2% (meta do briefing). Os carregadores e o cálculo ficam em
@@ -427,6 +430,22 @@ o PegaFraude ajuda em cada passo". Nada é enviado: nenhum SMS, e-mail ou mensag
 `apps/web/app/incidente/roteiro.ts`; o markdown é gerado com `pnpm gen-roteiro` e um teste falha se os dois
 divergirem.
 
+## Laboratório (fase 3)
+
+Sem pacote de laboratório publicado pela organização, usamos uma aplicação de treino substituta, como prevê o
+material de apoio do desafio: **OWASP Juice Shop v19.2.1** (MIT), só em `127.0.0.1`, com o digest da imagem fixado.
+Quatro falhas da matriz de ameaças: acesso ao perfil de outra pessoa (IDOR), entrada não validada (SQL injection),
+sessão (token sem prazo e token sem assinatura aceito) e segredo exposto no código (chave privada do JWT). Cada uma
+tem reprodução, impacto, causa, correção (`lab/patches/`) e teste de regressão. A matriz liga cada falha a um
+controle da OWASP ASVS 5.0.0 (sem alegar certificação).
+
+```bash
+pnpm lab   # precisa de Docker: sobe antes (3001) e depois (3002), testa os dois e grava o relatório
+```
+
+Documentação: [`docs/laboratorio.md`](docs/laboratorio.md). Último resultado, com a versão examinada:
+[`docs/laboratorio-resultados.md`](docs/laboratorio-resultados.md).
+
 ## Acesso
 
 O PegaFraude pede uma sessão em tudo, menos na página inicial, e já traz o acesso de teste embutido. As contas ficam no **Clerk** (serviço externo de
@@ -512,8 +531,9 @@ packages/core/     funções puras: JSON canônico, verificação do registro, d
 registry/          registro.json (payload) + registro.sig.json (assinatura)
 fixtures/world/    mundo fictício: domínios (idade, TLS, DMARC), CNPJs (dados da Receita), tokens e carteira de teste
 fixtures/casos/    conjunto de casos legítimos e maliciosos (mensagens e transações)
-scripts/           gen-keypair.ts, sign-registry.ts, gen-roteiro.ts, gen-metricas.ts, carga.ts
-docs/              carga.md, roteiro-30-min.md, roteiro-video-3min.md (pitch de 3 min)
+scripts/           gen-keypair.ts, sign-registry.ts, gen-roteiro.ts, gen-metricas.ts, carga.ts, lab.ts
+lab/               laboratório: patches das correções e Dockerfile da versão corrigida do Juice Shop
+docs/              carga.md, laboratorio.md, roteiro-30-min.md, roteiro-video-3min.md (pitch de 3 min)
 ```
 
 Variáveis de ambiente (o Next.js lê de `apps/web/.env.local` ou das variáveis do projeto na

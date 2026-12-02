@@ -51,8 +51,9 @@ export const SECOES: Secao[] = [
       {
         id: 'fase-3',
         titulo: '3. Laboratório: cópia própria do sistema vulnerável, 3 ou mais falhas demonstradas, corrigidas e testadas',
-        status: 'pendente',
-        falta: 'Aguardando o link do repositório do laboratório na Plataforma; nenhum teste é feito antes de termos a cópia própria.',
+        status: 'feito',
+        href: blob('docs/laboratorio.md'),
+        evidencia: 'Sem pacote publicado pela organização, usamos uma aplicação de treino substituta, como prevê o material de apoio: OWASP Juice Shop v19.2.1 (MIT), só em 127.0.0.1. Quatro falhas da matriz de ameaças (outro perfil/IDOR, entrada não validada/SQLi, sessão sem prazo e token sem assinatura, chave privada no código) com reprodução, impacto, causa, correção e teste de regressão. pnpm lab roda o mesmo teste antes e depois e grava docs/laboratorio-resultados.md com a versão examinada.',
       },
       {
         id: 'fase-4',
@@ -150,8 +151,8 @@ export const SECOES: Secao[] = [
         titulo: 'Integridade: chave privada fora do código, em cofre de segredos; rotação e revogação documentadas',
         status: 'parcial',
         href: blob('README.md'),
-        evidencia: 'A chave só entra por variável de ambiente; a troca de chave está documentada em “Assinando o registro”.',
-        falta: 'Falta documentar a revogação de uma chave vazada e usar um cofre de segredos dedicado.',
+        evidencia: 'A chave só entra por variável de ambiente. Troca e revogação de chave vazada documentadas em “Se a chave privada vazar” (REVOKED_KIDS: registro assinado por chave revogada nunca é aceito) e itens revogados no registro (revogados), com testes.',
+        falta: 'Falta um cofre de segredos dedicado (KMS/HSM) para a chave de assinatura.',
       },
       {
         id: 'nfr-entrada',
