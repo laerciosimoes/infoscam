@@ -138,7 +138,7 @@ export const AJUDA: { passo: string; como: string }[] = [
   { passo: '0–5 min · confirmar', como: 'Cole a mensagem em /verificar: o que não consta no registro assinado aparece como NÃO RECONHECIDO ou REVOGADO, com o motivo.' },
   { passo: '5–15 min · avisar', como: 'O alerta vira comunicado no registro assinado (IS-C-…) e o investidor confere o texto oficial em /verificar?c=ID. O código de sessão do app do assessor responde a quem liga se passando pela empresa.' },
   { passo: '5–15 min · derrubar', como: 'Os motivos do InfoScam (idade do domínio, imitação, CNPJ, Pix fora do registro) entram direto no pedido de derrubada e no aviso ao banco.' },
-  { passo: '15–30 min · proteger', como: 'A mensagem aos afetados ensina o protocolo de 3 passos (/protocolo), o botão de denúncia (RF6) e a conferência em /carteira antes de assinar qualquer transação.' },
+  { passo: '15–30 min · proteger', como: 'A mensagem aos afetados ensina o protocolo de 3 passos (/protocolo), o registro de denúncia e a conferência em /carteira antes de assinar qualquer transação.' },
 ];
 
 /** Renders docs/roteiro-30-min.md from this file (pnpm gen-roteiro). A test keeps both in sync. */

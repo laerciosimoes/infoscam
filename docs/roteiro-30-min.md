@@ -110,4 +110,4 @@ Anexos: prints, mensagem original, resultado da verificação no InfoScam, dados
 | 0–5 min · confirmar | Cole a mensagem em /verificar: o que não consta no registro assinado aparece como NÃO RECONHECIDO ou REVOGADO, com o motivo. |
 | 5–15 min · avisar | O alerta vira comunicado no registro assinado (IS-C-…) e o investidor confere o texto oficial em /verificar?c=ID. O código de sessão do app do assessor responde a quem liga se passando pela empresa. |
 | 5–15 min · derrubar | Os motivos do InfoScam (idade do domínio, imitação, CNPJ, Pix fora do registro) entram direto no pedido de derrubada e no aviso ao banco. |
-| 15–30 min · proteger | A mensagem aos afetados ensina o protocolo de 3 passos (/protocolo), o botão de denúncia (RF6) e a conferência em /carteira antes de assinar qualquer transação. |
+| 15–30 min · proteger | A mensagem aos afetados ensina o protocolo de 3 passos (/protocolo), o registro de denúncia e a conferência em /carteira antes de assinar qualquer transação. |

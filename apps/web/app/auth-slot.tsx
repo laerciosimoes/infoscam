@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { PAPEIS_DEMO, ROTULO_PAPEL, type PapelDemo } from '@pegafraude/core/acesso';
+import { PAPEIS_DEMO, ROTULO_PAPEL, type PapelDemo } from '@infoscam/core/acesso';
 
 interface Props {
   papelAtual: PapelDemo;
@@ -9,8 +9,8 @@ interface Props {
 }
 
 /**
- * Header role selector: lets evaluators switch instantly between Investidor, Assessor and
- * Analista SOC in 1 click without creating accounts or external logins (Edital 9.2-A(d)).
+ * Header role selector: lets users switch instantly between Investidor, Assessor and
+ * Analista SOC in 1 click without creating accounts or external logins.
  */
 export function AuthSlot({ papelAtual, clerkEnabled = false }: Props) {
   return (

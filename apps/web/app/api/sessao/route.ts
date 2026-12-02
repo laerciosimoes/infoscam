@@ -1,4 +1,4 @@
-import { ASSESSOR_ID, liveCodeFor, PINNED_MIN_VERSION, verifyRegistry } from '@pegafraude/core';
+import { ASSESSOR_ID, liveCodeFor, PINNED_MIN_VERSION, verifyRegistry } from '@infoscam/core';
 import { checkRoleAccess } from '@/lib/demo-role';
 import { getSignedRegistry } from '@/lib/registry';
 import { getSessionSecret } from '@/lib/session';

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import type { PublicTxAssessment, Risco, TxKind, WalletView } from '@pegafraude/core';
-import { MAX_TX_DATA_CHARS as MAX_CHARS } from '@pegafraude/core/limits';
+import type { PublicTxAssessment, Risco, TxKind, WalletView } from '@infoscam/core';
+import { MAX_TX_DATA_CHARS as MAX_CHARS } from '@infoscam/core/limits';
 import { LinaPose } from '../lina-pose';
 import { ReportButton } from '../report-button';
 

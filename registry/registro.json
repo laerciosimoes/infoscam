@@ -4,7 +4,7 @@
   "valid_until": "2026-12-28T00:00:00Z",
   "company": {
     "name": "Aurora Investimentos S.A. (fictícia)",
-    "note": "Empresa fictícia criada para a demonstração do InfoScam no Hacklab GLINA (D-10). Todos os dados deste registro são inventados."
+    "note": "Empresa fictícia utilizada no ambiente de demonstração do InfoScam. Todos os dados deste registro são sintéticos."
   },
   "domains": [
     "aurora-investimentos.example",

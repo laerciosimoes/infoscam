@@ -7,7 +7,7 @@ import {
   parseInvestigacaoRequest,
   PINNED_MIN_VERSION,
   sentinelObservation,
-} from '@pegafraude/core';
+} from '@infoscam/core';
 import { readBodyCapped } from '@/lib/body';
 import { checkRoleAccess } from '@/lib/demo-role';
 import { getSignedRegistry } from '@/lib/registry';

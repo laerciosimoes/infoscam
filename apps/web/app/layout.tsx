@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ClerkProvider } from '@clerk/nextjs';
 import { ptBR } from '@clerk/localizations';
 import { Radar, ShieldCheck } from 'lucide-react';
-import { DEMO_ROLE_COOKIE, parsePapelDemo } from '@pegafraude/core/acesso';
+import { DEMO_ROLE_COOKIE, parsePapelDemo } from '@infoscam/core/acesso';
 import { CLERK_CLIENT_ENABLED, CLERK_PROXIED, CLERK_PROXY_PATH, SIGN_IN_URL, SIGN_UP_URL } from '../lib/clerk-config';
 import { AuthSlot } from './auth-slot';
 import { ENTREGA, MODULOS, NAV, PROPOSITO } from './modulos';
@@ -75,8 +75,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </header>
       <main>{children}</main>
       <footer className="site no-print">
-        <nav aria-label="Entrega do Desafio 10">
-          <span>InfoScam · Hacklab GLINA, Desafio 10</span>
+        <nav aria-label="Documentação e validação">
+          <span>InfoScam · Verificação de canais e defesa antifraude</span>
           {ENTREGA.map((l) => (
             <Link key={l.href} href={l.href}>
               {l.label}

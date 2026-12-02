@@ -1,4 +1,4 @@
-import type { SignedRegistry } from '@pegafraude/core';
+import type { SignedRegistry } from '@infoscam/core';
 import payload from '../../../registry/registro.json';
 import signature from '../../../registry/registro.sig.json';
 

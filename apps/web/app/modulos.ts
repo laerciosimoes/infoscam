@@ -104,9 +104,9 @@ export const MODULOS: Record<ModuloId, Modulo> = {
 /** Nav order: modules that have pages (Guardian lives inside the Lina boxes). */
 export const NAV: ModuloId[] = ['trust', 'shield', 'safesign', 'sentinel'];
 
-/** Delivery pages (D-10): linked from the home page and the footer, not from the module nav. */
+/** Supporting validation and governance pages linked from the home page and footer. */
 export const ENTREGA: { href: string; label: string; descricao: string }[] = [
-  { href: '/laboratorio', label: 'Laboratório (Fase 3)', descricao: '6 falhas reproduzidas, corrigidas e testadas antes/depois na cópia isolada' },
-  { href: '/metricas', label: 'Métricas', descricao: 'detecção, falsos positivos e análise de casos-limite caso a caso' },
-  { href: '/checklist', label: 'Checklist do D-10', descricao: 'cada requisito do desafio, com o link onde funciona e evidências da auditoria' },
+  { href: '/laboratorio', label: 'Laboratório de segurança', descricao: 'validação prática de 6 vulnerabilidades antes e depois das correções na bridge off-chain' },
+  { href: '/metricas', label: 'Métricas de detecção', descricao: 'taxas de detecção, falsos positivos e análise de casos-limite sobre a base de testes' },
+  { href: '/checklist', label: 'Matriz de controles', descricao: 'rastreabilidade de arquitetura, requisitos funcionais e controles de segurança' },
 ];

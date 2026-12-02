@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PINNED_MIN_VERSION, verifyRegistry } from '@pegafraude/core';
+import { PINNED_MIN_VERSION, verifyRegistry } from '@infoscam/core';
 import { getSignedRegistry } from '@/lib/registry';
 import { LinaPose } from '../lina-pose';
 import { AppDemo } from './app-demo';
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'InfoScam Shield · App do assessor (
 export const dynamic = 'force-dynamic';
 
 const AVISO_DEMO =
-  'Nesta demonstração o app do assessor é público para a banca testar. No produto, o código só aparece no app oficial ' +
+  'Neste ambiente de demonstração, o painel do assessor está aberto para simulação. Em produção, o código só aparece no app oficial ' +
   'autenticado do assessor (login + chave FIDO2) e nunca é exposto em endpoint público.';
 
 export default function AssessorPage() {

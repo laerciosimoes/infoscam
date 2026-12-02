@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { LabReport } from '@pegafraude/security-lab';
+import type { LabReport } from '@infoscam/security-lab';
 
 export function LabPanel({ initial }: { initial: LabReport }) {
   const [report, setReport] = useState<LabReport>(initial);

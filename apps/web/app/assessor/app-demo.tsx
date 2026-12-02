@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SESSION_WINDOW_SECONDS } from '@pegafraude/core';
+import { SESSION_WINDOW_SECONDS } from '@infoscam/core';
 import { CopyButton } from '../copy-button';
 
 interface Assessor {

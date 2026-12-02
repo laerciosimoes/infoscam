@@ -50,7 +50,7 @@ export default function ProtocoloPage() {
             autenticado do assessor. Veja a <Link href="/assessor">demonstração do app do assessor</Link>.
           </p>
           <p className="muted" style={{ fontSize: '0.9rem', marginBottom: 0 }}>
-            Nesta demonstração o app do assessor é público para a banca testar. No produto, o código só aparece no app
+            Neste ambiente de demonstração, o app do assessor está aberto para simulação. Em produção, o código só aparece no app
             oficial autenticado do assessor (login + chave FIDO2) e nunca é exposto em endpoint público.
           </p>
         </li>

@@ -1,16 +1,16 @@
-import type { Risco } from '@pegafraude/core';
+import type { Risco } from '@infoscam/core';
 
-/** Lina poses from the official Hacklab Glina participant kit (apps/web/public/lina, 240×360). */
+/** Lina assistant poses served locally from apps/web/public/lina (240x360). */
 export type Pose = 'alerta' | 'pensando' | 'comemorando' | 'ola' | 'explicando';
 
 const BY_RISK: Record<Risco, Pose> = { perigo: 'alerta', atencao: 'pensando', baixo: 'comemorando' };
 
 const ALT: Record<Pose, string> = {
-  alerta: 'Lina, mascote da Glina, em alerta',
-  pensando: 'Lina, mascote da Glina, pensativa',
-  comemorando: 'Lina, mascote da Glina, comemorando',
-  ola: 'Lina, mascote da Glina, acenando',
-  explicando: 'Lina, mascote da Glina, explicando',
+  alerta: 'Lina, assistente de segurança do InfoScam, em alerta',
+  pensando: 'Lina, assistente de segurança do InfoScam, pensativa',
+  comemorando: 'Lina, assistente de segurança do InfoScam, comemorando',
+  ola: 'Lina, assistente de segurança do InfoScam, acenando',
+  explicando: 'Lina, assistente de segurança do InfoScam, explicando',
 };
 
 export function LinaPose({ risco, pose }: { risco?: Risco; pose?: Pose }) {

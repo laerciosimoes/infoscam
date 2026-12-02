@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Serves the signed registry payload + signature with strict no-store headers so revocations
- * or key rotations never stay stale in browser/CDN caches (10-guia.md). Clients still verify
+ * or key rotations never stay stale in browser/CDN caches. Clients still verify
  * the Ed25519 signature and pinned minimum version locally.
  */
 export function GET() {

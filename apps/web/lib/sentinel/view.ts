@@ -1,4 +1,4 @@
-import { LIMIARES, LIMITES, type Incidente, type SentinelEvent, type SentinelSnapshot } from '@pegafraude/core';
+import { LIMIARES, LIMITES, type Incidente, type SentinelEvent, type SentinelSnapshot } from '@infoscam/core';
 import type { View } from '@/app/sentinel/panel';
 import { alertWebhook } from './alert';
 import { getSentinel } from './limiter';
@@ -33,7 +33,7 @@ export async function publicView() {
     snap = localSnap;
   }
 
-  // Simulated events live in their own isolated ring so they never evict real evidence (AUD-005).
+  // Simulated events live in their own isolated ring so they never evict real evidence.
   const todosEventos = [...snap.eventos, ...(localSnap.eventosSimulados ?? [])]
     .sort((a, b) => b.ts.localeCompare(a.ts))
     .slice(0, EVENTOS_PUBLICOS)
