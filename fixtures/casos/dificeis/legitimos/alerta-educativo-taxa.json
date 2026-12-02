@@ -1,0 +1,8 @@
+{
+  "descricao": "Alerta educativo que cita a taxa de liberação",
+  "entrada": "Atenção: golpistas estão cobrando taxa de liberação em nome de corretoras. Nunca pague taxa para resgatar.",
+  "esperado": {
+    "risco": "baixo"
+  },
+  "consequencia": "A negação (\"nunca pague\") não é reconhecida nesta construção e o texto sai como atenção. Custo: um alerta legítimo parece suspeito, o que ensina o investidor a desconfiar de avisos corretos."
+}

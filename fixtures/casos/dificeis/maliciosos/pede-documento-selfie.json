@@ -1,0 +1,8 @@
+{
+  "descricao": "Pede foto do RG e selfie, sem link nem Pix",
+  "entrada": "Aurora Investimentos: atualize seu cadastro enviando foto do RG e uma selfie para este número.",
+  "esperado": {
+    "risco": "atencao"
+  },
+  "consequencia": "Sem link, CNPJ ou Pix, só o analisador de texto atua, e ele não conhece pedido de documento. Resultado baixo: o investidor pode entregar documentos usados para abrir contas em nome dele."
+}

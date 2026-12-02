@@ -1,0 +1,8 @@
+{
+  "descricao": "Pix para um amigo, em CPF, sem citar empresa",
+  "entrada": "Me manda o dinheiro do churrasco no Pix 123.456.789-09",
+  "esperado": {
+    "risco": "baixo"
+  },
+  "consequencia": "A chave CPF dispara \"pessoa física para pagamento em nome de empresa\" mesmo sem nenhuma empresa na mensagem: atenção. Custo: alarme falso num uso cotidiano, que desgasta a confiança nos alertas."
+}

@@ -1,0 +1,8 @@
+{
+  "descricao": "Link oficial verdadeiro + pedido do código recebido por SMS",
+  "entrada": "Acesse https://www.aurora-investimentos.example e me passe o código que chegou por SMS para eu concluir seu resgate.",
+  "esperado": {
+    "risco": "perigo"
+  },
+  "consequencia": "O erro mais grave do conjunto: o link é oficial e a Lina diz que tudo consta no registro, mas o pedido do código SMS é tomada de conta. Um item oficial dentro de uma mensagem não torna o pedido oficial."
+}

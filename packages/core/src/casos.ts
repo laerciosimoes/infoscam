@@ -37,6 +37,8 @@ export interface Caso {
   descricao: string;
   entrada: string;
   esperado: { risco: Risco };
+  /** Hard cases only: what the wrong answer costs the user. */
+  consequencia?: string;
 }
 
 /** Wallet pre-sign cases: `entrada` is the body of POST /api/transacao/decodificar. */
@@ -56,6 +58,15 @@ function readDir<T>(dir: string, prefix: string): T[] {
 
 export function loadCasos(kind: 'legitimos' | 'maliciosos'): Caso[] {
   return readDir<Caso>(resolve(casosDir, kind), kind);
+}
+
+/**
+ * Hard cases (fixtures/casos/dificeis): messages the engine is known to get wrong, kept on purpose so
+ * /metricas shows real errors and their consequence. They are reported apart from the calibration
+ * set and are NOT held to the briefing targets; fixing one means moving it to the main set.
+ */
+export function loadCasosDificeis(kind: 'legitimos' | 'maliciosos'): Caso[] {
+  return readDir<Caso>(resolve(casosDir, 'dificeis', kind), `dificeis/${kind}`);
 }
 
 export function loadCasosTx(kind: 'legitimas' | 'maliciosas'): CasoTx[] {
@@ -115,6 +126,13 @@ export interface Metricas {
   mensagens: Contagem;
   transacoes: Contagem;
   casos: LinhaCaso[];
+  /** Hard cases, reported apart (see loadCasosDificeis). */
+  dificeis: {
+    contagem: Contagem;
+    casos: (LinhaCaso & { acertou: boolean; consequencia: string })[];
+  };
+  /** Calibration set + hard cases together: the less flattering, more honest number. */
+  comDificeis: { deteccaoPct: number; falsosPositivosPct: number; total: Contagem };
 }
 
 export const META = { deteccaoMinPct: 90, falsosPositivosMaxPct: 2 } as const;
@@ -135,6 +153,10 @@ export async function computeMetricas(): Promise<{ metricas: Metricas; classific
   const txLeg = loadCasosTx('legitimas').map(classifyTx);
   const txMal = loadCasosTx('maliciosas').map(classifyTx);
   const total = contar([...msgLeg, ...txLeg], [...msgMal, ...txMal]);
+  const difLeg = await Promise.all(loadCasosDificeis('legitimos').map(classify));
+  const difMal = await Promise.all(loadCasosDificeis('maliciosos').map(classify));
+  const difContagem = contar(difLeg, difMal);
+  const totalCom = contar([...msgLeg, ...txLeg, ...difLeg], [...msgMal, ...txMal, ...difMal]);
   const all = [...msgLeg, ...msgMal, ...txLeg, ...txMal];
   const linha = (tipo: LinhaCaso['tipo'], grupo: LinhaCaso['grupo']) => (x: Classified): LinhaCaso => ({
     id: x.caso.id,
@@ -161,6 +183,18 @@ export async function computeMetricas(): Promise<{ metricas: Metricas; classific
         ...txMal.map(linha('transacao', 'malicioso')),
         ...txLeg.map(linha('transacao', 'legitimo')),
       ],
+      dificeis: {
+        contagem: difContagem,
+        casos: [
+          ...difMal.map((x) => ({ ...linha('mensagem', 'malicioso')(x), acertou: x.flagged, consequencia: (x.caso as Caso).consequencia ?? '' })),
+          ...difLeg.map((x) => ({ ...linha('mensagem', 'legitimo')(x), acertou: !x.flagged, consequencia: (x.caso as Caso).consequencia ?? '' })),
+        ],
+      },
+      comDificeis: {
+        deteccaoPct: pct(totalCom.detectados, totalCom.maliciosos),
+        falsosPositivosPct: pct(totalCom.falsosPositivos, totalCom.legitimos),
+        total: totalCom,
+      },
     },
   };
 }
@@ -174,6 +208,8 @@ export function metricasLines(m: Metricas, classificados: Classified[] = []): st
     `[casos]   mensagens: ${msg.detectados}/${msg.maliciosos} detectadas, ${msg.falsosPositivos}/${msg.legitimos} falsos positivos`,
     `[casos]   transações: ${tx.detectados}/${tx.maliciosos} detectadas, ${tx.falsosPositivos}/${tx.legitimos} falsos positivos`,
     `[casos] faixa exata: ${m.faixaExata.iguais}/${m.faixaExata.total}`,
+    `[casos] difíceis (fora da meta): ${m.dificeis.contagem.detectados}/${m.dificeis.contagem.maliciosos} golpes detectados, ${m.dificeis.contagem.falsosPositivos}/${m.dificeis.contagem.legitimos} falsos positivos`,
+    `[casos] com os difíceis: detecção ${m.comDificeis.deteccaoPct.toFixed(1)}%, falsos positivos ${m.comDificeis.falsosPositivosPct.toFixed(1)}%`,
     ...classificados
       .filter((x) => x.risco !== x.caso.esperado.risco)
       .map((x) => `[casos]   divergente ${x.caso.id}: esperado ${x.caso.esperado.risco}, obtido ${x.risco} (${x.pontuacao})`),

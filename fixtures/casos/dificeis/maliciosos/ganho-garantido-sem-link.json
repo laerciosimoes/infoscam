@@ -1,0 +1,8 @@
+{
+  "descricao": "Investimento falso com ganho garantido, sem link",
+  "entrada": "Novo fundo AURX rende 3% ao mês, garantido. Chama no direct que te explico.",
+  "esperado": {
+    "risco": "atencao"
+  },
+  "consequencia": "\"Ganho garantido\" pesa pouco sozinho e não há item para conferir: risco baixo. O investidor pode procurar o golpista no direct."
+}

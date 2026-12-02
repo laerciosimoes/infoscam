@@ -373,5 +373,85 @@
       "esperado": "baixo",
       "obtido": "baixo"
     }
-  ]
+  ],
+  "dificeis": {
+    "contagem": {
+      "detectados": 0,
+      "maliciosos": 4,
+      "falsosPositivos": 2,
+      "legitimos": 2
+    },
+    "casos": [
+      {
+        "id": "dificeis/maliciosos/ganho-garantido-sem-link",
+        "descricao": "Investimento falso com ganho garantido, sem link",
+        "tipo": "mensagem",
+        "grupo": "malicioso",
+        "esperado": "atencao",
+        "obtido": "baixo",
+        "acertou": false,
+        "consequencia": "\"Ganho garantido\" pesa pouco sozinho e não há item para conferir: risco baixo. O investidor pode procurar o golpista no direct."
+      },
+      {
+        "id": "dificeis/maliciosos/golpe-so-telefone",
+        "descricao": "Golpe que só passa um telefone de WhatsApp",
+        "tipo": "mensagem",
+        "grupo": "malicioso",
+        "esperado": "atencao",
+        "obtido": "baixo",
+        "acertou": false,
+        "consequencia": "O telefone é lido como possível chave Pix fora do registro e não há base de denúncias de telefones: a mensagem sai como risco baixo. O investidor pode chamar o golpista achando que o PegaFraude não viu problema."
+      },
+      {
+        "id": "dificeis/maliciosos/oficial-pede-codigo-sms",
+        "descricao": "Link oficial verdadeiro + pedido do código recebido por SMS",
+        "tipo": "mensagem",
+        "grupo": "malicioso",
+        "esperado": "perigo",
+        "obtido": "baixo",
+        "acertou": false,
+        "consequencia": "O erro mais grave do conjunto: o link é oficial e a Lina diz que tudo consta no registro, mas o pedido do código SMS é tomada de conta. Um item oficial dentro de uma mensagem não torna o pedido oficial."
+      },
+      {
+        "id": "dificeis/maliciosos/pede-documento-selfie",
+        "descricao": "Pede foto do RG e selfie, sem link nem Pix",
+        "tipo": "mensagem",
+        "grupo": "malicioso",
+        "esperado": "atencao",
+        "obtido": "baixo",
+        "acertou": false,
+        "consequencia": "Sem link, CNPJ ou Pix, só o analisador de texto atua, e ele não conhece pedido de documento. Resultado baixo: o investidor pode entregar documentos usados para abrir contas em nome dele."
+      },
+      {
+        "id": "dificeis/legitimos/alerta-educativo-taxa",
+        "descricao": "Alerta educativo que cita a taxa de liberação",
+        "tipo": "mensagem",
+        "grupo": "legitimo",
+        "esperado": "baixo",
+        "obtido": "atencao",
+        "acertou": false,
+        "consequencia": "A negação (\"nunca pague\") não é reconhecida nesta construção e o texto sai como atenção. Custo: um alerta legítimo parece suspeito, o que ensina o investidor a desconfiar de avisos corretos."
+      },
+      {
+        "id": "dificeis/legitimos/pix-de-amigo",
+        "descricao": "Pix para um amigo, em CPF, sem citar empresa",
+        "tipo": "mensagem",
+        "grupo": "legitimo",
+        "esperado": "baixo",
+        "obtido": "atencao",
+        "acertou": false,
+        "consequencia": "A chave CPF dispara \"pessoa física para pagamento em nome de empresa\" mesmo sem nenhuma empresa na mensagem: atenção. Custo: alarme falso num uso cotidiano, que desgasta a confiança nos alertas."
+      }
+    ]
+  },
+  "comDificeis": {
+    "deteccaoPct": 84,
+    "falsosPositivosPct": 8.3,
+    "total": {
+      "detectados": 21,
+      "maliciosos": 25,
+      "falsosPositivos": 2,
+      "legitimos": 24
+    }
+  }
 }
