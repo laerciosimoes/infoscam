@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import type { EstadoVeredito, Risco } from '@pegafraude/core';
+import type { EstadoVeredito, Risco } from '@infoscam/core';
 import golpe from '../../../../fixtures/casos/investigacoes/1-golpe.json';
 import legitimo from '../../../../fixtures/casos/investigacoes/2-legitimo.json';
 import suspeito from '../../../../fixtures/casos/investigacoes/3-suspeito.json';

@@ -44,7 +44,7 @@ export function checkLoadTarget(raw: string, extraHosts: ReadonlySet<string> = n
     ok: false,
     motivo:
       `"${host}" não é localhost nem um deploy deste projeto (infoscam.vercel.app / pegafraude.vercel.app). ` +
-      'Teste de carga só é permitido na nossa própria cópia: testar sistemas de terceiros é proibido pelo desafio e pode ser crime. ' +
+      'Testes de carga só são permitidos em ambientes controlados da própria aplicação: executar carga contra serviços de terceiros sem autorização não é permitido. ' +
       'Outro host próprio: adicione-o exatamente em INFOSCAM_CARGA_HOSTS.',
   };
 }

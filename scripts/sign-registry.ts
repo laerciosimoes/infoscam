@@ -1,5 +1,5 @@
 /**
- * Signs registry/registro.json with the Ed25519 key in PEGAFRAUDE_SIGNING_KEY (hex)
+ * Signs registry/registro.json with the Ed25519 key in INFOSCAM_SIGNING_KEY (hex)
  * and writes registry/registro.sig.json = { alg, kid, signature }.
  * Refuses (exit 1, nothing written) when the key is missing/invalid, the payload is
  * malformed, or the key does not match the public key pinned in packages/core.

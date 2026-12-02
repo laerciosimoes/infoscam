@@ -4,7 +4,7 @@ import {
   destinoSeguro,
   parsePapelDemo,
   type PapelDemo,
-} from '@pegafraude/core/acesso';
+} from '@infoscam/core/acesso';
 import { CLERK_ENABLED, REQUIRE_LOGIN, SIGN_IN_URL } from '@/lib/clerk-config';
 import { guard } from '@/lib/sentinel/limiter';
 

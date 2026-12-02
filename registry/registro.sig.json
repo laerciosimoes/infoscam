@@ -1,5 +1,5 @@
 {
   "alg": "Ed25519",
   "kid": "is-demo-2026-12",
-  "signature": "b27dfd32fc6558a75c1dc716f0e6be7708073b241b2f645d2ab7eef2cb15deef711ac833864e93bbc6eae9d148f4101ae7b3b5816b6dca32de106a0ad40cf309"
+  "signature": "a95f59cdd1a2e32f4b8fcb9bba7568c7973639b945b7c93b2bbe6dcfbf04de3312295b11212817d0c0bf3e6efcbfa2b9db78fe8fe5faa5f1c5129d429133480f"
 }

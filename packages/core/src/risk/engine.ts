@@ -3,14 +3,14 @@ import type { Veredito } from '../oracle';
 
 /**
  * Risk engine: the single place for weights, group caps, bands and decisive rules.
- * Weights are starting points (briefing §05) and are meant to be calibrated weekly
+ * Weights are initial baselines calibrated periodically
  * against the case set in fixtures/casos.
  */
 
 export type Risco = 'baixo' | 'atencao' | 'perigo';
 export type Grupo = 'cnpj' | 'dominio' | 'conteudo' | 'pix' | 'carteira';
 
-/** Max points per group (briefing §05). Score = sum of capped groups, clamped to 0–100. */
+/** Max points per group. Score = sum of capped groups, clamped to 0–100. */
 export const GROUP_CAPS: Record<Grupo, number> = {
   cnpj: 20,
   dominio: 25,

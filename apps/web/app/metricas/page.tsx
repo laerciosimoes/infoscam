@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import type { Metricas } from '@pegafraude/core/casos';
+import type { Metricas } from '@infoscam/core/casos';
 import dados from './metricas.json';
 
 export const metadata: Metadata = { title: 'InfoScam · Métricas do conjunto de casos' };
@@ -103,7 +103,7 @@ export default function MetricasPage() {
             segurança.
           </li>
           <li>
-            <strong>Princípio do guia (“Não reconhecido” ≠ “golpe comprovado”):</strong> qualquer item ausente do registro
+            <strong>Princípio operacional (“Não reconhecido” ≠ “golpe comprovado”):</strong> qualquer item ausente do registro
             assinado nunca recebe o selo <span className="chip OFICIAL">OFICIAL</span>, mesmo que todos os sinais
             heurísticos sejam favoráveis.
           </li>
@@ -143,10 +143,10 @@ export default function MetricasPage() {
       <p>
         Tempo de resposta (p50/p95) sob carga, medido na cópia própria com <span className="mono">pnpm carga</span>:{' '}
         <a href={`${REPO}/docs/carga.md`}>docs/carga.md</a>. Cada consulta externa tem timeout de 3 s e a requisição
-        inteira, orçamento de 8 s (meta do briefing: p95 abaixo de 10 s).
+        inteira, orçamento de 8 s (meta operacional: p95 abaixo de 10 s).
       </p>
       <p className="muted">
-        Veja também o <Link href="/checklist">checklist do D-10</Link> e o <Link href="/laboratorio">laboratório (Fase 3)</Link>.
+        Veja também a <Link href="/checklist">matriz de controles</Link> e o <Link href="/laboratorio">laboratório de segurança</Link>.
       </p>
     </>
   );

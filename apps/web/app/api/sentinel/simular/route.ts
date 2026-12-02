@@ -1,4 +1,4 @@
-import { CENARIOS, isCenario } from '@pegafraude/core';
+import { CENARIOS, isCenario } from '@infoscam/core';
 import { readBodyCapped } from '@/lib/body';
 import { checkRoleAccess } from '@/lib/demo-role';
 import { dispatchNow, getSentinel, guard } from '@/lib/sentinel/limiter';

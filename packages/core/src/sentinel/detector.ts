@@ -6,7 +6,7 @@ import { safeDetalhe } from './mask';
  * InfoScam Sentinel detector: pure, in-memory, clock injected on every call.
  * Real events and incidents live in their own hash-chained ring buffer (500 events / 50 incidents),
  * completely isolated from synthetic simulation runs (`simulado: true`) so simulations can never
- * evict real security evidence (AUD-005).
+ * evict real security evidence.
  */
 
 export interface EventoEntrada {
@@ -209,7 +209,7 @@ export class Sentinel {
     return this.emit({ tipo: 'registro_nao_confiavel', rota, ipHash, detalhe: `registro oficial não confiável: ${motivo}`, simulado }, now);
   }
 
-  /** An access attempt was denied by RBAC or session enforcement (AUD-009). */
+  /** An access attempt was denied by RBAC or session enforcement. */
   accessDenied(ipHash: string, rota: string, papel: string, recurso: string, now: Date): Ocorrencia {
     return this.emit(
       {
@@ -222,7 +222,7 @@ export class Sentinel {
     );
   }
 
-  /** Investor reported a suspicious item / scam (RF6): logs event and opens a traceable incident case. */
+  /** Investor reported a suspicious item or scam: logs event and opens a traceable incident case. */
   reportFraud(ipHash: string, rota: string, protocolo: string, resumo: string, now: Date): Ocorrencia {
     const ev = this.emit(
       {

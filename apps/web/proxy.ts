@@ -1,13 +1,13 @@
 /**
  * Gatekeeper:
- * - By default (open evaluation mode, Edital 9.2-A(d)), all demo pages and demo APIs run
+ * - By default (open demo mode), all demo pages and demo APIs run
  *   without login or external Clerk dependency.
  * - Unknown /api/* paths still fail closed with 401 JSON.
  * - When Clerk is configured AND INFOSCAM_REQUIRE_LOGIN=1, strict session enforcement applies.
  */
 import { clerkMiddleware } from '@clerk/nextjs/server';
 import { NextResponse, type NextRequest } from 'next/server';
-import { decisaoSemSessao, MSG_NAO_AUTENTICADO } from '@pegafraude/core/acesso';
+import { decisaoSemSessao, MSG_NAO_AUTENTICADO } from '@infoscam/core/acesso';
 import { CLERK_PROXIED, CLERK_PROXY_PATH, REQUIRE_LOGIN, SIGN_IN_URL, SIGN_UP_URL } from './lib/clerk-config';
 
 function openDemoMiddleware(req: NextRequest) {

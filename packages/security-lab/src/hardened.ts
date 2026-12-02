@@ -9,7 +9,7 @@ import {
   verifyChainState,
   verifyLiveCode,
   type SentinelEvent,
-} from '@pegafraude/core';
+} from '@infoscam/core';
 import type { BridgeLogEntry, BridgeOrder, LabSessionToken, LedgerBridgeApp } from './types';
 
 export interface HardenedBridgeOptions {

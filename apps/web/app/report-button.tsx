@@ -18,7 +18,7 @@ interface ReportResponse {
 }
 
 /**
- * RF6: Investor / analyst button to report a suspicious finding, open an incident case in
+ * Investor / analyst button to report a suspicious finding, open an incident case in
  * InfoScam Sentinel and receive a traceable protocol number without leaking PII.
  */
 export function ReportButton({ origem, item, risco, resumo }: Props) {
@@ -52,7 +52,7 @@ export function ReportButton({ origem, item, risco, resumo }: Props) {
     <div className="card" style={{ marginTop: 12 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div>
-          <strong>Encontrou indício de golpe? (RF6)</strong>
+          <strong>Encontrou indício de golpe?</strong>
           <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.9rem' }}>
             Abra um caso de incidente para a equipe de resposta com dados pessoais mascarados.
           </p>

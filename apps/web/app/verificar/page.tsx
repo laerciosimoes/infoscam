@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { normalizeComunicadoId } from '@pegafraude/core';
+import { normalizeComunicadoId } from '@infoscam/core';
 import { Verifier } from './verifier';
 
 export const metadata: Metadata = { title: 'InfoScam Shield · Verificar' };

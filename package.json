@@ -9,8 +9,8 @@
     "node": ">=20.12"
   },
   "scripts": {
-    "dev": "pnpm --filter @pegafraude/web dev",
-    "build": "pnpm --filter @pegafraude/web build",
+    "dev": "pnpm --filter @infoscam/web dev",
+    "build": "pnpm --filter @infoscam/web build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.scripts.json",
     "sign-registry": "tsx scripts/sign-registry.ts",

@@ -1,7 +1,7 @@
 /**
- * Case set (briefing quality target): loaders, classification and metrics, shared by
+ * Case set quality benchmarks: loaders, classification and metrics, shared by
  * test/casos.test.ts, test/metricas.test.ts and scripts/gen-metricas.ts (which writes
- * apps/web/app/metricas/metricas.json). Node-only (fs + path): exported as @pegafraude/core/casos,
+ * apps/web/app/metricas/metricas.json). Node-only (fs + path): exported as @infoscam/core/casos,
  * never from the package index.
  *
  * Detection: a malicious case counts as detected when its band is atenção or perigo. False

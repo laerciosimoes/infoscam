@@ -1,4 +1,4 @@
-import { runSecurityLabSuite } from '@pegafraude/security-lab';
+import { runSecurityLabSuite } from '@infoscam/security-lab';
 import { guard } from '@/lib/sentinel/limiter';
 
 export const dynamic = 'force-dynamic';

@@ -29,7 +29,7 @@ import type {
   Risco,
   SeveridadeEvidencia,
   StatusEtapa,
-} from '@pegafraude/core';
+} from '@infoscam/core';
 import {
   cnpjDigitosInvalidos,
   laudoCanonico,
@@ -38,7 +38,7 @@ import {
   MAX_CAMPO_CHARS,
   MSG_CAMPO_VAZIO,
   NOTA_TELEFONE,
-} from '@pegafraude/core/investigacao';
+} from '@infoscam/core/investigacao';
 import { CopyButton } from '../copy-button';
 import { LinaPose } from '../lina-pose';
 import { ReportButton } from '../report-button';
@@ -340,7 +340,7 @@ function Progresso({ etapas, revelados, running }: { etapas: Etapa[] | null; rev
       </div>
       {!etapas ? (
         <p className="muted inv-step-status" style={{ fontSize: '0.9rem' }}>
-          <LoaderCircle size={16} className="spin" aria-hidden="true" /> Consultando o motor do PegaFraude…
+          <LoaderCircle size={16} className="spin" aria-hidden="true" /> Consultando o motor do InfoScam…
         </p>
       ) : (
         <ol className="inv-steps">

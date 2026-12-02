@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { maskPii } from '@pegafraude/core';
+import { maskPii } from '@infoscam/core';
 import { readBodyCapped } from '@/lib/body';
 import { dispatchNow, getSentinel, guard } from '@/lib/sentinel/limiter';
 
@@ -24,7 +24,7 @@ function newProtocolId(now: Date): string {
 }
 
 /**
- * RF6: Investor report endpoint. Accepts a suspicious finding from /verificar, /investigacao
+ * Investor report endpoint. Accepts a suspicious finding from /verificar, /investigacao
  * or /carteira, masks PII before logging, opens a traceable incident case in Sentinel and
  * returns a protocol number linked to the 30-minute runbook.
  */

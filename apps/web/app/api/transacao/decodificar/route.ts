@@ -6,7 +6,7 @@ import {
   PINNED_MIN_VERSION,
   publicTxAssessment,
   TxInputError,
-} from '@pegafraude/core';
+} from '@infoscam/core';
 import { readBodyCapped } from '@/lib/body';
 import { getSignedRegistry } from '@/lib/registry';
 import { guard, observe } from '@/lib/sentinel/limiter';

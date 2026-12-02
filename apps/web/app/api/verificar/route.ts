@@ -7,7 +7,7 @@ import {
   PINNED_MIN_VERSION,
   publicAnalysis,
   sentinelObservation,
-} from '@pegafraude/core';
+} from '@infoscam/core';
 import { readBodyCapped } from '@/lib/body';
 import { getSignedRegistry } from '@/lib/registry';
 import { getSessionSecret } from '@/lib/session';

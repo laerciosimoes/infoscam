@@ -1,8 +1,8 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
-import { clientIpFrom } from '@pegafraude/core';
+import { clientIpFrom } from '@infoscam/core';
 import { getSessionSecret } from '@/lib/session';
 
-export { IP_DESCONHECIDO } from '@pegafraude/core';
+export { IP_DESCONHECIDO } from '@infoscam/core';
 
 /** Client IP from platform-set headers (see clientIpFrom). Never logged as is. */
 export function clientIp(headers: Headers): string {

@@ -41,10 +41,10 @@ importers:
       '@clerk/nextjs':
         specifier: ^7.10.10
         version: 7.10.10(next@16.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@pegafraude/core':
+      '@infoscam/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@pegafraude/security-lab':
+      '@infoscam/security-lab':
         specifier: workspace:*
         version: link:../../packages/security-lab
       '@upstash/ratelimit':
@@ -109,7 +109,7 @@ importers:
 
   packages/security-lab:
     dependencies:
-      '@pegafraude/core':
+      '@infoscam/core':
         specifier: workspace:*
         version: link:../core
       zod:

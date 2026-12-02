@@ -1,4 +1,4 @@
-import { validWebhookUrl, type Incidente } from '@pegafraude/core';
+import { validWebhookUrl, type Incidente } from '@infoscam/core';
 
 export const ALERT_TIMEOUT_MS = 2000;
 

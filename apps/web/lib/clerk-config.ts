@@ -1,7 +1,7 @@
 /**
  * Clerk settings shared by proxy.ts, the root layout and next.config.ts (CSP). Reads only the
  * publishable key, which is public by design. Clerk is optional: when keys are not configured,
- * InfoScam runs seamlessly with local 1-click Demo Roles (Edital 9.2-A(d)).
+ * InfoScam runs seamlessly with local 1-click Demo Roles.
  */
 
 export const CLERK_PROXY_PATH = '/__clerk';

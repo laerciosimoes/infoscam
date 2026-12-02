@@ -52,17 +52,17 @@ describe('/checklist', () => {
     for (const i of itens) if (i.href) expect(resolvable(i.href), `${i.id}: ${i.href}`).toBe(true);
   });
 
-  it('covers the 5 phases, RF1 to RF8, the non-functional bullets and the submission checklist', () => {
+  it('covers the 5 core flows, RF1 to RF8, the non-functional controls and governance items', () => {
     const ids = new Set(itens.map((i) => i.id));
     for (const id of ['fase-1', 'fase-2', 'fase-3', 'fase-4', 'fase-5']) expect(ids.has(id), id).toBe(true);
     for (let n = 1; n <= 8; n++) expect(ids.has(`RF${n}`), `RF${n}`).toBe(true);
     for (const id of ['nfr-desempenho', 'nfr-disponibilidade', 'nfr-integridade', 'nfr-entrada', 'nfr-acesso', 'nfr-privacidade', 'nfr-auditoria'])
       expect(ids.has(id), id).toBe(true);
-    for (const id of ['entrega-repo', 'entrega-demo', 'entrega-video', 'entrega-licencas', 'entrega-ia']) expect(ids.has(id), id).toBe(true);
+    for (const id of ['entrega-repo', 'entrega-demo', 'entrega-licencas', 'entrega-ia']) expect(ids.has(id), id).toBe(true);
     expect(ids.size).toBe(itens.length);
   });
 
-  it('Laboratório (Fase 3) and RF6 are completed and linked', () => {
+  it('Security Lab and investor fraud reporting (RF6) are completed and linked', () => {
     expect(itens.find((i) => i.id === 'fase-3')!.status).toBe('feito');
     expect(itens.find((i) => i.id === 'RF6')!.status).toBe('feito');
   });

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { walletView } from '@pegafraude/core';
+import { walletView } from '@infoscam/core';
 import compraOficial from '../../../../fixtures/casos/transacoes/legitimas/compra-oficial.json';
 import revogar from '../../../../fixtures/casos/transacoes/legitimas/revogar-permissao.json';
 import aprovacaoIlimitada from '../../../../fixtures/casos/transacoes/maliciosas/aprovacao-ilimitada.json';

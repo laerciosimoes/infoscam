@@ -1,11 +1,11 @@
-# Relatório do Laboratório de Segurança — InfoScam Security Lab (Fase 3 · D-10)
+# Relatório de Segurança — InfoScam Security Lab
 
 <!-- Gerado por `pnpm gen-lab` a partir de packages/security-lab. Não edite à mão. -->
 
 > **Alvo isolado:** Aurora Ledger Bridge (cópia local isolada em memória · dados 100% sintéticos)
 > **Referência:** `2026-12-02T12:00:00.000Z` · **Falhas reproduzidas antes:** 6/6 · **Corrigidas e validadas depois:** 6/6
 
-Em conformidade com o **item 4.5 do Edital** e com o comunicado oficial da Organização (*"a organização não fornece sistema para os testes de segurança do D-10 e o laboratório deve ser montado pela própria equipe"*), este laboratório executa em memória uma cópia isolada do sistema convencional off-chain (**Aurora Ledger Bridge**) em duas variantes: **v0-vulnerável** e **v1-corrigida (`hardened`)**.
+Este laboratório executa em memória uma cópia isolada do serviço convencional off-chain (**Aurora Ledger Bridge**) em duas variantes — **v0-vulnerável** e **v1-corrigida (`hardened`)** — demonstrando reprodução, impacto, causa raiz, correção aplicada e validação automatizada de regressão segundo CWE e OWASP ASVS 5.0.
 
 ## Matriz de Ameaças e Sumário Antes / Depois
 

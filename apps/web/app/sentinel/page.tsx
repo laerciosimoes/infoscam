@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { DESCRICAO, LIMIARES, LIMITES, SEVERIDADE, type TipoEvento } from '@pegafraude/core';
+import { DESCRICAO, LIMIARES, LIMITES, SEVERIDADE, type TipoEvento } from '@infoscam/core';
 import { LinaPose } from '../lina-pose';
 import { SentinelPanel } from './panel';
 
@@ -21,7 +21,7 @@ export default function SentinelPage() {
         limiar, registro adulterado, acessos RBAC negados e denúncias de investidores) viram eventos num log encadeado
         por hash, sem IP nem texto digitado. Padrões graves abrem um incidente com alerta para o time e o{' '}
         <Link href="/incidente">roteiro de 30 minutos</Link>. Simulações rodam em buffer isolado para não apagar
-        evidências reais. Veja também o <Link href="/laboratorio">Laboratório de Segurança (Fase 3)</Link>.
+        evidências reais. Veja também o <Link href="/laboratorio">Laboratório de Segurança</Link>.
       </p>
 
       <h2>Limites ativos</h2>
@@ -80,7 +80,7 @@ export default function SentinelPage() {
       </div>
       <p className="muted" style={{ fontSize: '0.9rem' }}>
         Incidente: todo evento de gravidade alta, ou {LIMIARES.acumulo.min} eventos médios da mesma origem em 5 minutos,
-        ou denúncia enviada pelo investidor (RF6). O mesmo padrão dentro de 15 minutos soma no incidente aberto e não
+        ou denúncia enviada pelo investidor. O mesmo padrão dentro de 15 minutos soma no incidente aberto e não
         dispara um novo alerta. Cada evento guarda{' '}
         <span className="mono">hash = SHA-256(prevHash + evento canônico)</span>: apagar ou editar uma linha do log
         quebra a cadeia. A origem é um HMAC do IP; CPF, CNPJ e e-mail são mascarados.
@@ -97,5 +97,5 @@ const QUANDO: Partial<Record<TipoEvento, string>> = {
   sondagem_limiar: `≥ ${LIMIARES.sondagem.min} entradas quase idênticas (até ${LIMIARES.sondagem.distanciaMax} caracteres de diferença) do mesmo IP em 2 min`,
   limiter_indisponivel: 'o Redis dos limites falhou e os contadores locais decidiram (3 em 5 min abrem incidente médio)',
   acesso_nao_autorizado: 'tentativa de acesso a rota protegida com perfil demo sem permissão (RBAC)',
-  denuncia_investidor: 'investidor reportou suspeita ou fraude em /verificar, /investigacao ou /carteira (RF6)',
+  denuncia_investidor: 'investidor reportou suspeita ou fraude em /verificar, /investigacao ou /carteira',
 };

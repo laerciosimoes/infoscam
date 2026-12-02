@@ -14,7 +14,7 @@ import {
   type SentinelSnapshot,
   type SharedLogBackend,
   type SharedState,
-} from '@pegafraude/core';
+} from '@infoscam/core';
 import type { Redis } from '@upstash/redis';
 import { getRedis } from './store';
 
@@ -25,7 +25,7 @@ import { getRedis } from './store';
  *
  * Redis only runs the atomic parts (Lua): compare-and-append of a pre-chained batch, and a
  * compare-and-set of the incident list. Chaining, retries and the incident merge are in
- * @pegafraude/core (sentinel/shared.ts), tested with a fake store.
+ * @infoscam/core (sentinel/shared.ts), tested with a fake store.
  */
 
 export const SHARED_TIMEOUT_MS = 1000;
@@ -133,7 +133,7 @@ class UpstashSharedLog implements SharedLogBackend {
 }
 
 const g = globalThis as typeof globalThis & {
-  __pegafraudeShared?: {
+  __infoscamShared?: {
     backend: SharedLogBackend;
     knownHead: string;
     tracker: DeltaTracker;
@@ -143,10 +143,10 @@ const g = globalThis as typeof globalThis & {
 };
 
 function state() {
-  if (g.__pegafraudeShared !== undefined) return g.__pegafraudeShared;
+  if (g.__infoscamShared !== undefined) return g.__infoscamShared;
   const r = getRedis();
-  g.__pegafraudeShared = r ? { backend: new UpstashSharedLog(r), knownHead: GENESIS_HASH, tracker: new DeltaTracker(), queue: Promise.resolve() } : null;
-  return g.__pegafraudeShared;
+  g.__infoscamShared = r ? { backend: new UpstashSharedLog(r), knownHead: GENESIS_HASH, tracker: new DeltaTracker(), queue: Promise.resolve() } : null;
+  return g.__infoscamShared;
 }
 
 /** true when events and incidents are mirrored to Upstash. */
