@@ -54,7 +54,7 @@ const isStringArray = (x: unknown): x is string[] => Array.isArray(x) && x.every
 
 const VERDICT_LABEL: Record<Veredito, string> = {
   OFICIAL: 'OFICIAL',
-  NAO_RECONHECIDO: 'NÃO RECONHECIDO',
+  NAO_RECONHECIDO: 'NÃO RECONHECIDO NESTE REGISTRO',
   NAO_FOI_POSSIVEL_CONFIRMAR: 'NÃO FOI POSSÍVEL CONFIRMAR',
 };
 
@@ -192,6 +192,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               <div className="card item" key={`${item.tipo}-${item.valor}-${i}`}>
                 <div className="row">
                   <span className={`chip ${item.veredito}`}>{VERDICT_LABEL[item.veredito]}</span>
+                  {item.revogado && <span className="chip risk atencao">REVOGADO</span>}
                   {item.veredito !== 'OFICIAL' && isRisco(item.risco) && (
                     <span className={`chip risk ${item.risco}`}>{RISK_LABEL[item.risco]}</span>
                   )}
@@ -210,12 +211,19 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                     <li key={m}>{m}</li>
                   ))}
                 </ul>
+                {item.veredito === 'NAO_RECONHECIDO' && !item.revogado && (
+                  <p className="muted" style={{ fontSize: '0.85rem', margin: '6px 0 0' }}>
+                    Não reconhecido neste registro; confirme pelo canal oficial. Isso não prova que é golpe.
+                  </p>
+                )}
               </div>
             ))}
             <p className="muted" style={{ fontSize: '0.85rem' }}>
               Registro oficial v{result.registro.versao ?? '?'} ·{' '}
               {result.registro.assinatura_valida ? 'assinatura válida' : 'assinatura NÃO confere'}
               {result.registro.assinatura_valida && !result.registro.dentro_da_validade ? ' · fora da validade' : ''}
+              {result.registro.valido_ate ? ` · válido até ${validadeFmt.format(new Date(result.registro.valido_ate))}` : ''}
+              . Estar no registro prova correspondência com a lista oficial, não que um investimento seja seguro.
             </p>
           </>
         )}
@@ -223,6 +231,8 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
     </>
   );
 }
+
+const validadeFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' });
 
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);

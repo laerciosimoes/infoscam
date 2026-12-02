@@ -14,6 +14,8 @@ const REASON_LABEL: Record<VerifyReason, string> = {
   ok: 'assinatura confere e o registro está dentro da validade',
   malformed: 'registro ilegível ou incompleto',
   unknown_key: 'assinado por uma chave desconhecida',
+  revoked_key: 'assinado por uma chave revogada: não confie neste registro',
+  rollback: 'este registro é mais antigo do que uma versão que este navegador já conferiu (possível cache desatualizado ou reenvio de versão antiga)',
   bad_signature: 'a assinatura não confere: o registro pode ter sido alterado',
   not_yet_valid: 'o registro ainda não está em vigor',
   expired: 'o registro está fora da validade',
@@ -24,6 +26,29 @@ const fmt = (iso: string) => dateFmt.format(new Date(iso));
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'done'; result: VerifyResult };
 
+/**
+ * Highest registry version this browser has already verified. A lower version afterwards (stale
+ * cache or a replayed old registry, e.g. from before a revocation) is reported as `rollback`.
+ * Per-browser convenience only: the server never relies on it, and it degrades to "no memory" when
+ * storage is unavailable.
+ */
+const VERSAO_VISTA = 'pegafraude:registro:maiorVersao';
+function lerVersaoVista(): number | undefined {
+  try {
+    const n = Number(window.localStorage.getItem(VERSAO_VISTA));
+    return Number.isInteger(n) && n > 0 ? n : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function gravarVersaoVista(v: number) {
+  try {
+    window.localStorage.setItem(VERSAO_VISTA, String(v));
+  } catch {
+    /* sem armazenamento: só não lembra */
+  }
+}
+
 export function RegistryView() {
   const [state, setState] = useState<State>({ status: 'loading' });
 
@@ -32,7 +57,10 @@ export function RegistryView() {
     fetch('/api/registro', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((signed) => {
-        if (!cancelled) setState({ status: 'done', result: verifyRegistry(signed, new Date()) });
+        if (cancelled) return;
+        const result = verifyRegistry(signed, new Date(), { minVersion: lerVersaoVista() });
+        if (result.ok && result.payload) gravarVersaoVista(result.payload.version);
+        setState({ status: 'done', result });
       })
       .catch(() => {
         if (!cancelled) setState({ status: 'error' });
@@ -108,6 +136,18 @@ export function RegistryView() {
                 <strong>Assessores (código de sessão no app oficial)</strong>
                 <ul className="plain">
                   {p.assessores.map((a, i) => <li key={`${i}-${a.id}`}>{a.nome} <span className="muted">· {a.cargo}</span></li>)}
+                </ul>
+              </>
+            )}
+            {p.revogados.length > 0 && (
+              <>
+                <strong>Revogados (não são mais oficiais)</strong>
+                <ul className="plain">
+                  {p.revogados.map((r, i) => (
+                    <li key={`${i}-${r.tipo}-${r.valor}`}>
+                      <span className="mono">{r.valor}</span> <span className="muted">· {r.motivo} · desde {fmt(r.revogado_em)}</span>
+                    </li>
+                  ))}
                 </ul>
               </>
             )}

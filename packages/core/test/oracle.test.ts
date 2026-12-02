@@ -11,7 +11,7 @@ describe('oracle (I/O matrix)', () => {
     expect(r.itens).toEqual([
       { tipo: 'link', valor: 'aurora-investimentos.example', veredito: 'OFICIAL', motivos: expect.any(Array) },
     ]);
-    expect(r.registro).toEqual({ versao: 2, assinatura_valida: true, dentro_da_validade: true });
+    expect(r.registro).toEqual({ versao: 2, assinatura_valida: true, dentro_da_validade: true, valido_ate: '2026-12-28T00:00:00Z' });
   });
 
   it('unknown lookalike link', () => {

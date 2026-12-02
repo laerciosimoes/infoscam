@@ -55,6 +55,12 @@ export const ETAPAS: Etapa[] = [
         texto:
           'Pedir ao dono do registro o comunicado assinado (novo PF-C-…). Quem guarda a chave de assinatura é o dono do registro; a mudança exige 2 aprovadores: editar registry/registro.json, abrir PR com 2 aprovações, rodar pnpm sign-registry (chave só no ambiente do dono) e fazer o deploy. Enquanto isso não sai, não espere: o alerta já fica no ar no site e nos canais oficiais (passo anterior) e o PF-C- assinado entra assim que aprovado (meta: menos de 60 min).',
       },
+      {
+        id: 'p6b',
+        quem: 'Técnico',
+        texto:
+          'Se o golpe usa um canal que era oficial (chave Pix, domínio ou carteira da empresa comprometidos), revogar o registro afetado no mesmo PR: tirar o item das listas ativas e colocá-lo em revogados, com data e motivo. A partir do deploy o PegaFraude mostra REVOGADO e nunca OFICIAL. Se quem vazou foi a própria chave de assinatura, trocar a chave e mover o kid antigo para REVOKED_KIDS (README, “Se a chave privada vazar”).',
+      },
       { id: 'p7', quem: 'Técnico', texto: 'Enviar o pedido de derrubada ao registrador do domínio e à plataforma ou hospedagem (modelo 2).' },
       { id: 'p8', quem: 'Jurídico', texto: 'Comunicar a fraude ao banco que recebeu o Pix e pedir a preservação dos dados do titular e das transações (modelo 3).' },
     ],
@@ -66,7 +72,7 @@ export const ETAPAS: Etapa[] = [
     passos: [
       { id: 'p9', quem: 'Comunicação', texto: 'Mandar a mensagem aos investidores afetados ou expostos (modelo 4), só por canais oficiais.' },
       { id: 'p10', quem: 'Jurídico', texto: 'Registrar o boletim de ocorrência eletrônico com as evidências (modelo 5) e orientar vítimas a fazer o mesmo e a pedir o MED do Pix ao banco delas.' },
-      { id: 'p11', quem: 'Técnico', texto: 'Conferir de novo no PegaFraude: o link do golpe continua fora do registro e o alerta aparece como comunicado OFICIAL.' },
+      { id: 'p11', quem: 'Técnico', texto: 'Conferir de novo no PegaFraude: o link do golpe continua fora do registro, o canal revogado (se houver) aparece como REVOGADO e o alerta aparece como comunicado OFICIAL.' },
       { id: 'p12', quem: 'Comandante', texto: 'Fazer o ponto de situação dos 30 minutos: o que foi derrubado, quem foi avisado, próximos passos e próximo horário de atualização.' },
     ],
   },

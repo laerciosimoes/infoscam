@@ -42,6 +42,34 @@ a conferência da assinatura que não depende do servidor fica em `/oficial`, ex
 - **Chave pública fixada** em `packages/core/src/registry/public-key.ts`. O navegador não confia em chave
   servida junto com o registro.
 - **Assinatura sobre JSON canônico** (chaves ordenadas, sem espaços) do payload `registry/registro.json`.
+- **"Não reconhecido" não significa "golpe comprovado".** O selo diz `NÃO RECONHECIDO NESTE REGISTRO` e a tela
+  completa: "confirme pelo canal oficial. Isso não prova que é golpe." O rodapé mostra a versão e a validade do
+  registro conferido. Estar no registro prova correspondência com a lista oficial, não que um investimento seja
+  seguro.
+
+#### Revogação, chave vazada e cache
+
+- **Item revogado** (`revogados`: `tipo`, `valor`, `revogado_em`, `motivo`; opcional desde a v3). Um domínio
+  desativado, uma chave Pix vazada ou uma carteira comprometida saem das listas ativas e entram em `revogados`. O
+  oráculo confere a revogação **antes** das listas ativas: um valor revogado nunca é `OFICIAL`, mesmo que tenha
+  ficado esquecido em `domains` ou `pix_keys`. A resposta é `NAO_RECONHECIDO` com o selo `REVOGADO`, "revogado do
+  registro oficial em <data>: <motivo>" e "não use; confirme pelo canal oficial", e o risco fica no mínimo
+  `atencao` (golpistas reaproveitam justamente o que parece familiar). A comparação passa pelo mesmo detector da
+  entrada, então formatos diferentes do mesmo CNPJ, link ou chave casam.
+- **Chave de assinatura revogada.** `REVOKED_KIDS` em `packages/core/src/registry/public-key.ts` lista as chaves
+  que nunca mais valem. Registro assinado por uma delas = `revoked_key` (antes mesmo de conferir a assinatura) e
+  `NAO_FOI_POSSIVEL_CONFIRMAR`. O `kid` `pf-demo-2026-10-vazada` é fictício e existe só para a demonstração e os
+  testes. Procedimento no caso de vazamento: veja [Assinando o registro](#assinando-o-registro).
+- **Registro antigo (rollback).** `/oficial` lembra, no navegador, a maior versão que já conferiu. Uma versão menor
+  depois disso (cache velho ou reenvio de um registro anterior à revogação, mesmo com assinatura válida) aparece
+  como "mais antigo do que uma versão que este navegador já conferiu" e não é confiável. É uma conveniência por
+  navegador (`localStorage`); sem armazenamento, só não há memória.
+- **Quanto tempo um cache pode mentir.** O servidor embute o registro no build (`apps/web/lib/registry.ts`):
+  revogar exige reassinar e publicar, e passa a valer no deploy seguinte. `/api/registro` é servida com
+  `Cache-Control: public, max-age=60` e `/oficial` baixa com `no-store`. O limite absoluto é `valid_until`:
+  qualquer cópia, por mais que um cache a guarde, deixa de ser aceita na validade e vira
+  `NAO_FOI_POSSIVEL_CONFIRMAR`. Por isso a validade é curta (30 dias). Testes em
+  `packages/core/test/revogacao.test.ts`.
 
 Como assinar uma nova versão do registro: veja [Assinando o registro](#assinando-o-registro).
 
@@ -436,7 +464,7 @@ autenticação, provisionado pelo Vercel Marketplace), com telas em português n
 | `/verificar` | Caixa única, botões de exemplo, resumo da Lina, vereditos, faixa de risco e motivos por item |
 | `/investigacao` | PegaFraude Shield, visão do analista: cenários de 1 clique, 4 campos, etapas do motor, medidor de veredito, CNPJ declarado x destinatário real do Pix, evidências, Lina e trilha de auditoria (SHA-256); "Exportar laudo (PDF)" imprime em preto no branco |
 | `/carteira` | Antes de assinar: carteira de teste, exemplos, decodificação, antes/depois, risco e Lina |
-| `/oficial` | Baixa o registro e verifica a assinatura **no navegador** com a chave fixada |
+| `/oficial` | Baixa o registro e verifica a assinatura **no navegador** com a chave fixada; lista os revogados e avisa se a versão for mais antiga do que uma já conferida |
 | `/protocolo` | "Isto é oficial?": 3 passos, "a Aurora nunca pede", como funciona o selo |
 | `/assessor` | Demonstração do app oficial do assessor: código de sessão ao vivo (5 min) |
 | `/comunicados` | Comunicados do registro assinado, com selo; `/verificar?c=ID` confere |
@@ -517,6 +545,15 @@ ou se a chave não corresponder à chave pública fixada. O registro atual (vers
 `comunicados`; os dois campos são opcionais no esquema, então payloads antigos continuam válidos) vale de 28/11/2026 a 28/12/2026
 (30 dias, cobrindo a cerimônia de 07/12). Depois disso o sistema responde `NAO_FOI_POSSIVEL_CONFIRMAR` até
 ser reassinado com novas datas.
+
+**Se a chave privada vazar** (roteiro também em `/incidente`):
+
+1. `pnpm gen-keypair` gera um par novo; troque `PINNED_KID` e `PINNED_PUBLIC_KEY_HEX` em
+   `packages/core/src/registry/public-key.ts` e mova o `kid` antigo para `REVOKED_KIDS`.
+2. Aumente `version`, ajuste `issued_at`/`valid_until`, reassine com a chave nova e publique.
+3. Daí em diante, qualquer registro assinado com a chave vazada (inclusive um forjado pelo atacante) dá
+   `revoked_key` → `NAO_FOI_POSSIVEL_CONFIRMAR`, nunca `OFICIAL`. Guarde a chave nova num cofre de segredos
+   (na Vercel, variável de ambiente sensível; fora da demo, um KMS/HSM) e nunca no repositório.
 
 ## Créditos
 

@@ -1,6 +1,6 @@
 import { extractEntities, type Entity, type EntityType } from './detect/extract';
 import { normalizeEvmAddress, normalizeLinkHost, normalizePixKey, normalizeSessionCode } from './detect/normalize';
-import type { Comunicado, RegistryPayload, SignedRegistry } from './registry/types';
+import type { Comunicado, RegistryPayload, Revogado, SignedRegistry } from './registry/types';
 import { verifyLiveCode } from './session/totp';
 import { verifyRegistry, type VerifyReason, type VerifyResult } from './registry/verify';
 import { deriveBrand, namesMatch } from './analyzers/brand';
@@ -14,6 +14,8 @@ export interface ResultItem {
   motivos: string[];
   /** Comunicado only, when OFICIAL: the official text from the signed registry. */
   comunicado?: Comunicado;
+  /** Present when the value was official and was revoked in the signed registry. */
+  revogado?: { em: string; motivo: string };
 }
 
 export interface OracleOptions {
@@ -30,6 +32,8 @@ export interface OracleResult {
     versao: number | null;
     assinatura_valida: boolean;
     dentro_da_validade: boolean;
+    /** valid_until of the registry that was checked (ISO), when its shape was readable. */
+    valido_ate: string | null;
   };
   mensagem?: string;
 }
@@ -73,14 +77,45 @@ export function formatDataComunicado(iso: string): string {
 const UNTRUSTED_REASON: Record<Exclude<VerifyReason, 'ok'>, string> = {
   malformed: 'registro oficial ilegível',
   unknown_key: 'registro assinado por chave desconhecida',
+  revoked_key: 'registro assinado por uma chave revogada',
+  rollback: 'registro oficial mais antigo do que a versão já conferida',
   bad_signature: 'assinatura do registro oficial inválida',
   not_yet_valid: 'registro oficial ainda não está em vigor',
   expired: 'registro oficial fora da validade',
 };
 
+export const MSG_REVOGADO_ACAO = 'não use; confirme pelo canal oficial';
+
+/** "2026-12-01T12:00:00Z" → "1 de dezembro de 2026" (Brasília). */
+const revogadoFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'America/Sao_Paulo' });
+
+/**
+ * The revoked entry matching this entity, if any. Revoked values are normalized with the same
+ * detector the investor's input goes through, so formatting differences ("12.345.678/0001-95" vs
+ * "12345678000195", "https://x.example/a" vs "x.example") still match.
+ */
+export function findRevogado(entity: Entity, revogados: readonly Revogado[]): Revogado | undefined {
+  return revogados.find((r) => {
+    if (r.tipo !== entity.tipo) return false;
+    const e = extractEntities(r.valor).find((x) => x.tipo === r.tipo);
+    return !!e && e.value === entity.value;
+  });
+}
+
 /** Looks one entity up in an already verified registry payload. Exported for tests only. */
 export function lookupEntity(entity: Entity, reg: RegistryPayload, now: Date, opts: OracleOptions): ResultItem {
   const base = { tipo: entity.tipo, valor: entity.display };
+  // Revocation wins over every active list (fail-safe if a value was left there by mistake).
+  const rev = findRevogado(entity, reg.revogados);
+  if (rev) {
+    const em = revogadoFmt.format(new Date(rev.revogado_em));
+    return {
+      ...base,
+      veredito: 'NAO_RECONHECIDO',
+      motivos: [`revogado do registro oficial em ${em}: ${rev.motivo}`, MSG_REVOGADO_ACAO],
+      revogado: { em: rev.revogado_em, motivo: rev.motivo },
+    };
+  }
   const ok = (extra?: string): ResultItem => ({
     ...base,
     veredito: 'OFICIAL',
@@ -181,6 +216,7 @@ export function runOracle(text: string, signedRegistry: SignedRegistry, now: Dat
     versao: check.payload?.version ?? null,
     assinatura_valida: check.signatureValid,
     dentro_da_validade: check.ok,
+    valido_ate: check.payload?.valid_until ?? null,
   };
 
   let itens: ResultItem[];

@@ -24,6 +24,7 @@ Roteiro da empresa quando um golpe usa a sua marca. Versão interativa (checklis
 
 - [ ] **Comunicação:** Publicar o alerta no site oficial e nas redes (modelo 1), com o lembrete do código de sessão.
 - [ ] **Comunicação:** Pedir ao dono do registro o comunicado assinado (novo PF-C-…). Quem guarda a chave de assinatura é o dono do registro; a mudança exige 2 aprovadores: editar registry/registro.json, abrir PR com 2 aprovações, rodar pnpm sign-registry (chave só no ambiente do dono) e fazer o deploy. Enquanto isso não sai, não espere: o alerta já fica no ar no site e nos canais oficiais (passo anterior) e o PF-C- assinado entra assim que aprovado (meta: menos de 60 min).
+- [ ] **Técnico:** Se o golpe usa um canal que era oficial (chave Pix, domínio ou carteira da empresa comprometidos), revogar o registro afetado no mesmo PR: tirar o item das listas ativas e colocá-lo em revogados, com data e motivo. A partir do deploy o PegaFraude mostra REVOGADO e nunca OFICIAL. Se quem vazou foi a própria chave de assinatura, trocar a chave e mover o kid antigo para REVOKED_KIDS (README, “Se a chave privada vazar”).
 - [ ] **Técnico:** Enviar o pedido de derrubada ao registrador do domínio e à plataforma ou hospedagem (modelo 2).
 - [ ] **Jurídico:** Comunicar a fraude ao banco que recebeu o Pix e pedir a preservação dos dados do titular e das transações (modelo 3).
 
@@ -31,7 +32,7 @@ Roteiro da empresa quando um golpe usa a sua marca. Versão interativa (checklis
 
 - [ ] **Comunicação:** Mandar a mensagem aos investidores afetados ou expostos (modelo 4), só por canais oficiais.
 - [ ] **Jurídico:** Registrar o boletim de ocorrência eletrônico com as evidências (modelo 5) e orientar vítimas a fazer o mesmo e a pedir o MED do Pix ao banco delas.
-- [ ] **Técnico:** Conferir de novo no PegaFraude: o link do golpe continua fora do registro e o alerta aparece como comunicado OFICIAL.
+- [ ] **Técnico:** Conferir de novo no PegaFraude: o link do golpe continua fora do registro, o canal revogado (se houver) aparece como REVOGADO e o alerta aparece como comunicado OFICIAL.
 - [ ] **Comandante:** Fazer o ponto de situação dos 30 minutos: o que foi derrubado, quem foi avisado, próximos passos e próximo horário de atualização.
 
 ## Modelos prontos

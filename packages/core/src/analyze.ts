@@ -159,7 +159,8 @@ export async function analyzeInput(
     }
     let signals: Signal[] = [];
     let extra: string[] = [];
-    let floor: Risco = 'baixo';
+    // A revoked value was official once: scammers reuse it precisely because it looks familiar.
+    let floor: Risco = item.revogado ? 'atencao' : 'baixo';
     try {
       if (!e) throw new Error('entity/item mismatch');
       signals = itemSignals(e, facts[i] ?? {}, brand, now, brandClaimed);
