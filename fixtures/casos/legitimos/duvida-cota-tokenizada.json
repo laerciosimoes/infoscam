@@ -1,0 +1,7 @@
+{
+  "descricao": "Dúvida educativa sobre funcionamento de cota tokenizada",
+  "entrada": "Como funciona a custódia da cota registrada na rede Sepolia de testes?",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

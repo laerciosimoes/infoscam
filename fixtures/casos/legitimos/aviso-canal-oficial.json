@@ -1,0 +1,7 @@
+{
+  "descricao": "Orientação apontando apenas domínios oficiais",
+  "entrada": "Nossos únicos portais são aurora-investimentos.example e aurora-ri.example.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

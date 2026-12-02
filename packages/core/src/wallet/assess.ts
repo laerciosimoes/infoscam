@@ -3,6 +3,7 @@ import { makeSignal, type Signal } from '../analyzers/signal';
 import { linaTransacao, type AcaoTransacao } from '../lina/templates';
 import type { SignedRegistry } from '../registry/types';
 import { verifyRegistry } from '../registry/verify';
+import { findRevoked } from '../oracle';
 import { maxRisco, RANK, scoreSignals, UNCONFIRMED, type Risco } from '../risk/engine';
 import { decodeTransaction, type Decoded, type Effect, type Param, type TxInput, type TxKind } from './decode';
 import { checksum, formatAmount, formatDate, isForever, isUnlimited, lc, shortAddress } from './format';
@@ -49,19 +50,33 @@ function worst(signals: Signal[]): number {
   return signals.reduce((m, s) => Math.max(m, s.decisivo ? RANK[s.decisivo] : 0), -1);
 }
 
-export function assessTransaction(input: TxInput, signedRegistry: SignedRegistry, now: Date, world: World = loadWorld()): TxAssessment {
-  const check = verifyRegistry(signedRegistry, now);
+export interface AssessTxOptions {
+  minRegistryVersion?: number;
+}
+
+export function assessTransaction(
+  input: TxInput,
+  signedRegistry: SignedRegistry,
+  now: Date,
+  world: World = loadWorld(),
+  opts: AssessTxOptions = {},
+): TxAssessment {
+  const check = verifyRegistry(signedRegistry, now, { minVersion: opts.minRegistryVersion });
   const trusted = check.ok && !!check.payload;
   const official = new Map<string, string>();
   if (trusted && check.payload) {
     for (const e of [...check.payload.wallets, ...check.payload.contracts]) {
-      if (e.network === world.rede) official.set(lc(e.address), e.label);
+      if (e.network === world.rede && !findRevoked(check.payload, ['wallet', 'contract'], lc(e.address))) {
+        official.set(lc(e.address), e.label);
+      }
     }
   }
   const brand = deriveBrand(trusted ? (check.payload ?? null) : null);
   const W = world.carteira.endereco;
 
   const isOfficial = (a: string) => official.has(a);
+  const revokedEntry = (a: string) =>
+    trusted && check.payload ? findRevoked(check.payload, ['wallet', 'contract'], lc(a)) : undefined;
   const quem = (a: string): string => {
     const label = official.get(a);
     if (label) return label;
@@ -207,7 +222,16 @@ export function assessTransaction(input: TxInput, signedRegistry: SignedRegistry
   // Contract-level facts.
   const c = decoded.contrato;
   let contratoDesconhecido = false;
-  if (c && isOfficial(c)) {
+  const cRevoked = c ? revokedEntry(c) : undefined;
+  if (cRevoked) {
+    contratoDesconhecido = true;
+    signals.push(
+      makeSignal(
+        'registro_item_revogado',
+        `contrato ${shortAddress(c!)} foi REVOGADO no registro oficial em ${cRevoked.revoked_at.slice(0, 10)}: ${cRevoked.reason}`,
+      ),
+    );
+  } else if (c && isOfficial(c)) {
     signals.push(makeSignal('carteira_contrato_oficial', `${MOTIVO_CONTRATO_OFICIAL} (${quem(c)})`));
   } else if (c && decoded.entendida && !world.tokens.has(c)) {
     contratoDesconhecido = true;

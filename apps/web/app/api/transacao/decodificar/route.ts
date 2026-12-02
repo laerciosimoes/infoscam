@@ -3,6 +3,7 @@ import {
   MAX_TX_BODY_BYTES,
   MSG_BODY_TOO_LARGE,
   parseTxRequest,
+  PINNED_MIN_VERSION,
   publicTxAssessment,
   TxInputError,
 } from '@pegafraude/core';
@@ -42,7 +43,9 @@ export async function POST(request: Request) {
   if (!req.ok) return Response.json({ erro: req.erro }, { status: 400, headers: NO_STORE });
 
   try {
-    const result = assessTransaction(req.input, getSignedRegistry(), new Date());
+    const result = assessTransaction(req.input, getSignedRegistry(), new Date(), undefined, {
+      minRegistryVersion: PINNED_MIN_VERSION,
+    });
     if (!result.registro.dentro_da_validade) {
       console.error('[transacao] registry not trusted', result.registro);
       const motivo = result.registro.assinatura_valida ? 'fora da validade' : 'assinatura inválida';

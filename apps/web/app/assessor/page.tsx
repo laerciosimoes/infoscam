@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { verifyRegistry } from '@pegafraude/core';
+import { PINNED_MIN_VERSION, verifyRegistry } from '@pegafraude/core';
 import { getSignedRegistry } from '@/lib/registry';
 import { LinaPose } from '../lina-pose';
 import { AppDemo } from './app-demo';
 
-export const metadata: Metadata = { title: 'PegaFraude Shield · App do assessor (demonstração)' };
+export const metadata: Metadata = { title: 'InfoScam Shield · App do assessor (demonstração)' };
 export const dynamic = 'force-dynamic';
 
 const AVISO_DEMO =
@@ -13,20 +13,20 @@ const AVISO_DEMO =
   'autenticado do assessor (login + chave FIDO2) e nunca é exposto em endpoint público.';
 
 export default function AssessorPage() {
-  const check = verifyRegistry(getSignedRegistry(), new Date());
+  const check = verifyRegistry(getSignedRegistry(), new Date(), { minVersion: PINNED_MIN_VERSION });
   const trusted = check.ok && !!check.payload;
   const assessores = trusted ? (check.payload?.assessores ?? []) : [];
   return (
     <>
-      <p className="module-tag">PegaFraude Shield · Antes de confiar</p>
-      <p className="banner-demo">Demonstração do app oficial do assessor · sem o login do assessor · dados fictícios</p>
+      <p className="module-tag">InfoScam Shield · Antes de confiar</p>
+      <p className="banner-demo">Demonstração do app oficial do assessor · dados fictícios</p>
       <p className="card lina atencao">{AVISO_DEMO}</p>
       <div className="hero">
         <LinaPose pose="ola" />
         <h1>Código de sessão do assessor</h1>
       </div>
       <p className="muted">
-        No app oficial, o assessor da Aurora vê um código <span className="mono">PF-</span> de 6 dígitos que muda a cada
+        No app oficial, o assessor da Aurora vê um código <span className="mono">IS-</span> de 6 dígitos que muda a cada
         5 minutos. Durante a ligação, ele lê o código e você confere em <Link href="/verificar">/verificar</Link>. Se o
         nome do assessor aparecer como OFICIAL, é ele mesmo. Isso funciona contra voz clonada quando o código vem do app
         oficial autenticado do assessor.
@@ -49,7 +49,7 @@ export default function AssessorPage() {
       </ol>
       <p className="muted" style={{ fontSize: '0.9rem' }}>
         Limites desta demonstração: o código vale na janela atual de 5 minutos e na anterior (até 10 minutos no total).
-        Ele não é de uso único: o PegaFraude não guarda estado, então o mesmo código pode ser conferido mais de uma vez
+        Ele não é de uso único: o InfoScam não guarda estado, então o mesmo código pode ser conferido mais de uma vez
         enquanto vale. No produto, o código só aparece no app oficial autenticado do assessor (login + chave FIDO2).
       </p>
     </>

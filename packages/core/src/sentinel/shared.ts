@@ -168,11 +168,11 @@ export class DeltaTracker {
   }
 }
 
-/** What one batch of local occurrences sends to the shared store: new events in order, and the latest state of each touched incident. */
+/** What one batch of local occurrences sends to the shared store: real (non-simulated) events in order, and the latest state of each touched incident (AUD-005). */
 export function mirrorPayload(ocorrencias: readonly Ocorrencia[]): { eventos: SentinelEvent[]; incidentes: Incidente[] } {
-  const eventos = ocorrencias.flatMap((o) => (o.evento ? [o.evento] : []));
+  const eventos = ocorrencias.flatMap((o) => (o.evento && !o.evento.simulado ? [o.evento] : []));
   const byId = new Map<string, Incidente>();
-  for (const o of ocorrencias) if (o.incidente) byId.set(o.incidente.id, o.incidente);
+  for (const o of ocorrencias) if (o.incidente && !o.incidente.simulado) byId.set(o.incidente.id, o.incidente);
   return { eventos, incidentes: [...byId.values()] };
 }
 

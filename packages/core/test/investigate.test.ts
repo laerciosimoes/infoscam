@@ -201,18 +201,18 @@ describe('investigation I/O matrix', () => {
 
 describe('audit card', () => {
   it('SHA-256 over the canonical result without the hash field; tampering changes it', async () => {
-    const { resultado: r } = await investigate(cenario('golpe').entrada, loadSigned(), NOW, world, { jobId: () => 'PF-INV-abcd1234' });
+    const { resultado: r } = await investigate(cenario('golpe').entrada, loadSigned(), NOW, world, { jobId: () => 'IS-INV-abcd1234' });
     expect(auditHash(r)).toBe(r.auditoria.sha256);
     expect(auditHash({ ...r, veredito: { ...r.veredito, estado: 'baixo' } })).not.toBe(r.auditoria.sha256);
-    expect(r.auditoria).toMatchObject({ emitidoEm: '2026-12-01T12:00:00.000Z', jobId: 'PF-INV-abcd1234' });
-    expect(r.auditoria.registro).toMatchObject({ versao: 2, kid: 'pf-demo-2026-11', assinaturaValida: true });
+    expect(r.auditoria).toMatchObject({ emitidoEm: '2026-12-01T12:00:00.000Z', jobId: 'IS-INV-abcd1234' });
+    expect(r.auditoria.registro).toMatchObject({ versao: 3, kid: 'is-demo-2026-12', assinaturaValida: true });
     // Same input, same moment, same job id → same hash (deterministic).
-    const again = await investigate(cenario('golpe').entrada, loadSigned(), NOW, world, { jobId: () => 'PF-INV-abcd1234' });
+    const again = await investigate(cenario('golpe').entrada, loadSigned(), NOW, world, { jobId: () => 'IS-INV-abcd1234' });
     expect(again.resultado.auditoria.sha256).toBe(r.auditoria.sha256);
   });
 
-  it('job id is PF-INV- plus 8 base36 chars', () => {
-    for (let i = 0; i < 20; i++) expect(newJobId()).toMatch(/^PF-INV-[0-9a-z]{8}$/);
+  it('job id is IS-INV- plus 8 base36 chars', () => {
+    for (let i = 0; i < 20; i++) expect(newJobId()).toMatch(/^IS-INV-[0-9a-z]{8}$/);
   });
 });
 

@@ -6,10 +6,8 @@ import type { Assessor } from '../registry/types';
 
 /**
  * Live session codes for the assessor's official app (TOTP-style, stateless).
- * code = "PF-" + 6 digits from HMAC-SHA256(secret, "pf-sessao:v1:<assessorId>:<window>"),
- * with 300 s windows. A code is accepted when it belongs to the current, the previous or the
- * next window: previous so the investor has 5–10 min to check it, next to tolerate clock skew
- * between the app and the verifier at a window boundary. Single use is out of scope: nothing is stored.
+ * code = "IS-" + 6 digits from HMAC-SHA256(secret, "is-sessao:v1:<assessorId>:<window>"),
+ * with 300 s windows. Also verifies legacy "PF-" codes using "pf-sessao:v1:...".
  */
 
 export const SESSION_WINDOW_SECONDS = 300;
@@ -29,8 +27,8 @@ export function windowStart(window: number): Date {
 }
 
 /**
- * Parses PEGAFRAUDE_SESSION_SECRET (hex, ≥ 32 bytes). Returns null when missing or invalid,
- * which makes every live code NAO_FOI_POSSIVEL_CONFIRMAR (fail-closed).
+ * Parses INFOSCAM_SESSION_SECRET / PEGAFRAUDE_SESSION_SECRET (hex, >= 32 bytes).
+ * Missing or invalid -> null (fail-closed).
  */
 export function parseSessionSecret(hex: string | undefined | null): Uint8Array | null {
   const h = (hex ?? '').trim().toLowerCase();
@@ -48,16 +46,19 @@ function assertSecret(secret: Uint8Array): void {
   }
 }
 
-/** The code an assessor's app shows during `window`, e.g. "PF-048213". */
-export function sessionCode(secret: Uint8Array, assessorId: string, window: number): string {
+function formatTruncated(secret: Uint8Array, prefix: 'IS' | 'PF', domain: string, assessorId: string, window: number): string {
   assertSecret(secret);
   if (!Number.isSafeInteger(window) || window < 0) throw new Error('invalid window');
-  const mac = hmac(sha256, secret, utf8ToBytes(`pf-sessao:v1:${assessorId}:${window}`));
-  // RFC 4226 dynamic truncation.
+  const mac = hmac(sha256, secret, utf8ToBytes(`${domain}:${assessorId}:${window}`));
   const offset = mac[mac.length - 1]! & 0x0f;
   const bin =
     ((mac[offset]! & 0x7f) << 24) | (mac[offset + 1]! << 16) | (mac[offset + 2]! << 8) | mac[offset + 3]!;
-  return `PF-${String(bin % 1_000_000).padStart(6, '0')}`;
+  return `${prefix}-${String(bin % 1_000_000).padStart(6, '0')}`;
+}
+
+/** The code an assessor's app shows during `window`, e.g. "IS-048213". */
+export function sessionCode(secret: Uint8Array, assessorId: string, window: number): string {
+  return formatTruncated(secret, 'IS', 'is-sessao:v1', assessorId, window);
 }
 
 /** Constant-time comparison of two strings of the same expected length. */
@@ -78,7 +79,7 @@ export interface LiveCodeMatch {
 
 /**
  * Checks a live code against every assessor of the (already verified) registry, for the current,
- * the previous and the next window (clock skew). Every candidate is compared, in constant time, before deciding.
+ * the previous and the next window (clock skew). Every candidate is compared in constant time.
  */
 export function verifyLiveCode(
   code: string,
@@ -93,8 +94,9 @@ export function verifyLiveCode(
   let match: LiveCodeMatch | null = null;
   for (const assessor of assessores) {
     for (const win of [w, w - 1, w + 1]) {
-      const hit = constantTimeEqual(sessionCode(secret, assessor.id, win), c);
-      if (hit && !match) match = { assessor, validoAte: windowStart(win + 2) };
+      const hitIs = constantTimeEqual(formatTruncated(secret, 'IS', 'is-sessao:v1', assessor.id, win), c);
+      const hitPf = constantTimeEqual(formatTruncated(secret, 'PF', 'pf-sessao:v1', assessor.id, win), c);
+      if ((hitIs || hitPf) && !match) match = { assessor, validoAte: windowStart(win + 2) };
     }
   }
   return match;

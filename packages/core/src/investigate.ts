@@ -173,9 +173,9 @@ export const TITULO_NAO_COMPARAVEL = 'não foi possível comparar';
 
 export const FONTE_REGISTRO = 'registro oficial assinado (Ed25519)';
 export const FONTE_MUNDO = 'mundo fictício da demo';
-export const FONTE_ANALISE = 'análise do PegaFraude';
+export const FONTE_ANALISE = 'análise do InfoScam';
 export const FONTE_BRCODE = 'BR Code (lido do próprio código)';
-export const FONTE_MOTOR = 'motor de risco do PegaFraude';
+export const FONTE_MOTOR = 'motor de risco do InfoScam';
 
 export const ROTULO_VEREDITO: Record<EstadoVeredito, string> = {
   OFICIAL: 'OFICIAL',
@@ -287,7 +287,7 @@ export function newJobId(random: (n: number) => Uint8Array = (n) => crypto.getRa
       if (b < 252 && out.length < 8) out += alphabet[b % 36];
     }
   }
-  return `PF-INV-${out}`;
+  return `IS-INV-${out}`;
 }
 
 /** SHA-256 (hex) of the canonical JSON of the result without auditoria.sha256. */
@@ -311,6 +311,7 @@ const REGISTRO_MOTIVO: Record<Exclude<VerifyReason, 'ok'>, string> = {
   bad_signature: 'assinatura do registro oficial inválida',
   not_yet_valid: 'registro oficial ainda não está em vigor',
   expired: 'registro oficial fora da validade',
+  rollback: 'versão antiga do registro rejeitada (proteção anti-rollback)',
 };
 
 // ---------------------------------------------------------------------------
@@ -481,7 +482,7 @@ export async function investigate(
 ): Promise<{ resultado: Investigacao; analise: AnalysisResult }> {
   const texto = composeInvestigationText(entrada);
   const analise = await analyzeInput(texto, signedRegistry, now, provider, opts);
-  const check = verifyRegistry(signedRegistry, now);
+  const check = verifyRegistry(signedRegistry, now, { minVersion: opts.minRegistryVersion });
   const trusted = check.ok && !!check.payload;
   const reg = trusted ? (check.payload ?? null) : null;
   const ms = opts.lookupTimeoutMs ?? LOOKUP_TIMEOUT_MS;

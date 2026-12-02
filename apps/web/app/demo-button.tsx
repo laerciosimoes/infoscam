@@ -1,14 +1,25 @@
 import { Zap } from 'lucide-react';
+import type { PapelDemo } from '@pegafraude/core/acesso';
 
 /**
- * "Entrar como analista demo (1 clique)": built-in test access for the evaluators. A plain link
- * (no prefetch) to GET /api/demo, which signs the shared demo user in with a short-lived Clerk
- * sign-in token. `destino` is passed through and re-checked server-side (same-origin paths only).
+ * One-click demo role launcher (Edital 9.2-A(d)): sets the demo role cookie and lands directly
+ * in the chosen flow with zero setup or registration.
  */
-export function DemoButton({ destino, className = '', rotulo = 'Entrar como analista demo (1 clique)' }: { destino?: string; className?: string; rotulo?: string }) {
-  const href = destino ? `/api/demo?${new URLSearchParams({ redirect_url: destino }).toString()}` : '/api/demo';
+export function DemoButton({
+  destino,
+  papel = 'analista',
+  className = '',
+  rotulo = 'Entrar como analista demo (1 clique)',
+}: {
+  destino?: string;
+  papel?: PapelDemo;
+  className?: string;
+  rotulo?: string;
+}) {
+  const qs = new URLSearchParams({ papel });
+  if (destino) qs.set('redirect_url', destino);
   return (
-    <a href={href} className={`button-link primary landing-cta ${className}`.trim()} rel="nofollow">
+    <a href={`/api/demo?${qs.toString()}`} className={`button-link primary landing-cta ${className}`.trim()} rel="nofollow">
       <Zap size={16} aria-hidden="true" />
       {rotulo}
     </a>

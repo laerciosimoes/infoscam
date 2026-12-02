@@ -1,0 +1,7 @@
+{
+  "descricao": "Texto informativo sobre diversificação de carteira",
+  "entrada": "Diversificar investimentos ajuda a reduzir riscos ao longo do tempo.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

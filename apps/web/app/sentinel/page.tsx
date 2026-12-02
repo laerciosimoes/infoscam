@@ -4,23 +4,24 @@ import { DESCRICAO, LIMIARES, LIMITES, SEVERIDADE, type TipoEvento } from '@pega
 import { LinaPose } from '../lina-pose';
 import { SentinelPanel } from './panel';
 
-export const metadata: Metadata = { title: 'PegaFraude Sentinel · Monitoramento' };
+export const metadata: Metadata = { title: 'InfoScam Sentinel · Monitoramento' };
 
 const TIPOS = Object.keys(SEVERIDADE) as TipoEvento[];
 
 export default function SentinelPage() {
   return (
     <>
-      <p className="module-tag">PegaFraude Sentinel · Antes de registrar</p>
+      <p className="module-tag">InfoScam Sentinel · Antes de registrar</p>
       <div className="hero">
         <LinaPose pose="pensando" />
-        <h1>Sentinel: o PegaFraude se defende</h1>
+        <h1>Sentinel: o InfoScam se defende</h1>
       </div>
       <p className="muted">
         Toda API pública tem limite de requisições. Tentativas suspeitas (força bruta em códigos, rajadas, sondagem do
-        limiar, registro adulterado) viram eventos num log encadeado por hash, sem IP nem texto digitado. Padrões graves
-        abrem um incidente com alerta para o time e o <Link href="/incidente">roteiro de 30 minutos</Link>. Esta página é
-        pública e só mostra dados mascarados.
+        limiar, registro adulterado, acessos RBAC negados e denúncias de investidores) viram eventos num log encadeado
+        por hash, sem IP nem texto digitado. Padrões graves abrem um incidente com alerta para o time e o{' '}
+        <Link href="/incidente">roteiro de 30 minutos</Link>. Simulações rodam em buffer isolado para não apagar
+        evidências reais. Veja também o <Link href="/laboratorio">Laboratório de Segurança (Fase 3)</Link>.
       </p>
 
       <h2>Limites ativos</h2>
@@ -78,11 +79,11 @@ export default function SentinelPage() {
         </table>
       </div>
       <p className="muted" style={{ fontSize: '0.9rem' }}>
-        Incidente: todo evento de gravidade alta, ou {LIMIARES.acumulo.min} eventos médios da mesma origem em 5 minutos.
-        O mesmo padrão dentro de 15 minutos soma no incidente aberto e não dispara um novo alerta; repetições em menos de 1 minuto viram uma linha só. Se o armazenamento dos limites falhar 3 vezes em 5 minutos, abre um incidente médio. Cada evento guarda{' '}
+        Incidente: todo evento de gravidade alta, ou {LIMIARES.acumulo.min} eventos médios da mesma origem em 5 minutos,
+        ou denúncia enviada pelo investidor (RF6). O mesmo padrão dentro de 15 minutos soma no incidente aberto e não
+        dispara um novo alerta. Cada evento guarda{' '}
         <span className="mono">hash = SHA-256(prevHash + evento canônico)</span>: apagar ou editar uma linha do log
-        quebra a cadeia (ela não é ancorada fora do servidor). Com o Upstash Redis, todas as instâncias gravam e leem o
-        mesmo log compartilhado; a detecção continua em cada instância. A origem é um HMAC do IP; CPF, CNPJ e e-mail são mascarados.
+        quebra a cadeia. A origem é um HMAC do IP; CPF, CNPJ e e-mail são mascarados.
       </p>
     </>
   );
@@ -92,7 +93,9 @@ const QUANDO: Partial<Record<TipoEvento, string>> = {
   limite_excedido: 'uma requisição passou do limite por IP ou do limite global da rota',
   rajada_nao_reconhecido: `≥ ${LIMIARES.rajada.min} respostas NÃO RECONHECIDO do mesmo IP em 1 min`,
   forca_bruta_codigo: `≥ ${LIMIARES.forcaBruta.min} códigos de sessão inválidos do mesmo IP em 5 min`,
-  registro_nao_confiavel: 'a assinatura ou a validade do registro oficial falhou',
+  registro_nao_confiavel: 'a assinatura, versão mínima (anti-rollback) ou validade do registro oficial falhou',
   sondagem_limiar: `≥ ${LIMIARES.sondagem.min} entradas quase idênticas (até ${LIMIARES.sondagem.distanciaMax} caracteres de diferença) do mesmo IP em 2 min`,
   limiter_indisponivel: 'o Redis dos limites falhou e os contadores locais decidiram (3 em 5 min abrem incidente médio)',
+  acesso_nao_autorizado: 'tentativa de acesso a rota protegida com perfil demo sem permissão (RBAC)',
+  denuncia_investidor: 'investidor reportou suspeita ou fraude em /verificar, /investigacao ou /carteira (RF6)',
 };

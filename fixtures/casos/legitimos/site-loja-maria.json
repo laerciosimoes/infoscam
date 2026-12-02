@@ -1,0 +1,7 @@
+{
+  "descricao": "Site comercial antigo de terceiro sem relação com a marca",
+  "entrada": "Comprei flores em https://loja-da-maria.example/buques hoje cedo.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

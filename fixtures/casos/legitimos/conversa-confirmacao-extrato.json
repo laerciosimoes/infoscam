@@ -1,0 +1,7 @@
+{
+  "descricao": "Confirmação de leitura de extrato no domínio oficial",
+  "entrada": "Conferi meu extrato mensal em https://aurora-investimentos.example/extrato.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

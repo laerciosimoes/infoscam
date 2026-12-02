@@ -5,22 +5,22 @@
     "falsosPositivosMaxPct": 2
   },
   "deteccaoPct": 100,
-  "falsosPositivosPct": 0,
+  "falsosPositivosPct": 2,
   "faixaExata": {
-    "iguais": 43,
-    "total": 43
+    "iguais": 72,
+    "total": 72
   },
   "total": {
-    "detectados": 21,
-    "maliciosos": 21,
-    "falsosPositivos": 0,
-    "legitimos": 22
+    "detectados": 22,
+    "maliciosos": 22,
+    "falsosPositivos": 1,
+    "legitimos": 50
   },
   "mensagens": {
-    "detectados": 12,
-    "maliciosos": 12,
-    "falsosPositivos": 0,
-    "legitimos": 15
+    "detectados": 13,
+    "maliciosos": 13,
+    "falsosPositivos": 1,
+    "legitimos": 43
   },
   "transacoes": {
     "detectados": 9,
@@ -60,6 +60,14 @@
       "grupo": "malicioso",
       "esperado": "atencao",
       "obtido": "atencao"
+    },
+    {
+      "id": "maliciosos/dominio-revogado",
+      "descricao": "Domínio legado revogado no registro oficial (portal-antigo-aurora.example)",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
     },
     {
       "id": "maliciosos/homoglifo",
@@ -126,6 +134,46 @@
       "obtido": "perigo"
     },
     {
+      "id": "legitimos/assessor-codigo-e-site",
+      "descricao": "Código de sessão oficial combinado com site oficial",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/aurora-ri-oficial",
+      "descricao": "Portal oficial de relacionamento com investidores (aurora-ri.example)",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/aviso-canal-oficial",
+      "descricao": "Orientação apontando apenas domínios oficiais",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/aviso-educativo-seed",
+      "descricao": "Lembrete educativo negando pedido de seed phrase",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/aviso-educativo-taxa",
+      "descricao": "Comunicado educativo explicando que não há cobrança de taxa",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
       "id": "legitimos/aviso-seguranca",
       "descricao": "Dica de segurança que menciona as 12 palavras",
       "tipo": "mensagem",
@@ -136,6 +184,14 @@
     {
       "id": "legitimos/brcode-dinamico-oficial",
       "descricao": "Pix dinâmico servido por domínio oficial",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/brcode-oficial-com-espacos",
+      "descricao": "BR Code oficial copiado após texto introdutório",
       "tipo": "mensagem",
       "grupo": "legitimo",
       "esperado": "baixo",
@@ -158,6 +214,22 @@
       "obtido": "baixo"
     },
     {
+      "id": "legitimos/carteira-resgates-oficial",
+      "descricao": "Carteira oficial de resgates da Aurora no registro assinado",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/cnpj-oficial-sem-mascara",
+      "descricao": "CNPJ oficial informado sem pontuação",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
       "id": "legitimos/codigo-sessao",
       "descricao": "Código de sessão ativo do assessor",
       "tipo": "mensagem",
@@ -166,8 +238,56 @@
       "obtido": "baixo"
     },
     {
+      "id": "legitimos/comunicado-002-oficial",
+      "descricao": "Selo do comunicado oficial IS-C-2026-002",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/comunicado-003-oficial",
+      "descricao": "Selo do comunicado oficial IS-C-2026-003",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
       "id": "legitimos/comunicado-oficial",
       "descricao": "Comunicado oficial com aviso de segurança",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/confirmacao-cadastro-simples",
+      "descricao": "Mensagem de confirmação sem pedido de dados sensíveis",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/contrato-aurx-oficial",
+      "descricao": "Contrato oficial do token AURX na rede de teste",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/conversa-confirmacao-extrato",
+      "descricao": "Confirmação de leitura de extrato no domínio oficial",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/conversa-duvida-simples",
+      "descricao": "Pergunta simples de investidor sem links ou dados suspeitos",
       "tipo": "mensagem",
       "grupo": "legitimo",
       "esperado": "baixo",
@@ -190,8 +310,32 @@
       "obtido": "baixo"
     },
     {
+      "id": "legitimos/duvida-cota-tokenizada",
+      "descricao": "Dúvida educativa sobre funcionamento de cota tokenizada",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/falso-positivo-startup-xyz",
+      "descricao": "Caso-limite: loja parceira legítima recém-aberta em domínio .xyz com urgência promocional (falso positivo controlado)",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "atencao",
+      "obtido": "atencao"
+    },
+    {
       "id": "legitimos/link-oficial",
       "descricao": "Link oficial sozinho",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/mensagem-mista-oficial-completo",
+      "descricao": "Mensagem combinando link oficial, CNPJ oficial e comunicado oficial",
       "tipo": "mensagem",
       "grupo": "legitimo",
       "esperado": "baixo",
@@ -214,8 +358,32 @@
       "obtido": "baixo"
     },
     {
+      "id": "legitimos/pix-cnpj-oficial",
+      "descricao": "Chave Pix igual ao CNPJ oficial da Aurora",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/pix-evp-oficial",
+      "descricao": "Chave Pix oficial aleatória (EVP)",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
       "id": "legitimos/pix-oficial",
       "descricao": "Instrução de aporte com Pix e CNPJ oficiais",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/pix-telefone-oficial",
+      "descricao": "Chave Pix oficial em formato telefone",
       "tipo": "mensagem",
       "grupo": "legitimo",
       "esperado": "baixo",
@@ -230,6 +398,14 @@
       "obtido": "baixo"
     },
     {
+      "id": "legitimos/relatorio-trimestral-oficial",
+      "descricao": "Divulgação de relatório trimestral no domínio oficial de RI",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
       "id": "legitimos/sem-taxa",
       "descricao": "Comunicado oficial dizendo que não há taxa",
       "tipo": "mensagem",
@@ -238,8 +414,64 @@
       "obtido": "baixo"
     },
     {
+      "id": "legitimos/site-loja-maria",
+      "descricao": "Site comercial antigo de terceiro sem relação com a marca",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/site-moda-rapida",
+      "descricao": "Site terceiro sem imitação de marca (pontuação abaixo de atenção)",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/site-noticias-mercado",
+      "descricao": "Portal jornalístico antigo citado em conversa",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
       "id": "legitimos/site-terceiro-antigo",
       "descricao": "Site antigo sem relação com a marca",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/tesouraria-e-pix-oficial",
+      "descricao": "Carteira da tesouraria e chave Pix oficial juntas",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/texto-sem-entidades-1",
+      "descricao": "Texto informativo sobre diversificação de carteira",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/texto-sem-entidades-2",
+      "descricao": "Nota de agenda de reunião sem links ou chaves",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/texto-sem-entidades-3",
+      "descricao": "Comprovante textual simples de solicitação de resgate",
       "tipo": "mensagem",
       "grupo": "legitimo",
       "esperado": "baixo",

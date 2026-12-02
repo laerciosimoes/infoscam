@@ -1,0 +1,7 @@
+{
+  "descricao": "Nota de agenda de reunião sem links ou chaves",
+  "entrada": "Reunião de acompanhamento marcada para quinta-feira às 14h.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

@@ -44,7 +44,7 @@ const csp = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@pegafraude/core'],
+  transpilePackages: ['@pegafraude/core', '@pegafraude/security-lab'],
   // sharp (LGPL binaries) is intentionally not installed; no image optimization needed.
   images: { unoptimized: true },
   poweredByHeader: false,

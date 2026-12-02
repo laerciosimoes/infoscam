@@ -1,4 +1,4 @@
-/** The product narrative: five PegaFraude modules across three moments. Single source for home and nav. */
+/** The product narrative: five InfoScam modules across three moments. Single source for home and nav. */
 
 export const PROPOSITO = 'Transformar a confiança digital em algo verificável';
 
@@ -44,11 +44,11 @@ export const MOMENTOS: Momento[] = [
 export const MODULOS: Record<ModuloId, Modulo> = {
   trust: {
     id: 'trust',
-    nome: 'PegaFraude Trust',
+    nome: 'InfoScam Trust',
     curto: 'Trust',
     papel: 'Infraestrutura de confiança digital',
     descricao:
-      'Registro oficial da empresa com assinatura Ed25519, validade e versão: domínios, CNPJ, Pix, carteiras, assessores e comunicados com selo. Seu navegador confere a assinatura sozinho.',
+      'Registro oficial da empresa com assinatura Ed25519, validade, proteção anti-rollback e revogação efetiva: domínios, CNPJ, Pix, carteiras, assessores e comunicados com selo. Seu navegador confere a assinatura sozinho.',
     links: [
       { href: '/oficial', label: 'Registro oficial' },
       { href: '/comunicados', label: 'Comunicados' },
@@ -56,11 +56,11 @@ export const MODULOS: Record<ModuloId, Modulo> = {
   },
   shield: {
     id: 'shield',
-    nome: 'PegaFraude Shield',
+    nome: 'InfoScam Shield',
     curto: 'Shield',
     papel: 'Central de proteção ao investidor',
     descricao:
-      'Cole a mensagem inteira: links, CNPJ, Pix, carteiras e códigos são conferidos contra o registro assinado, com sinais de golpe e o que fazer agora. Na visão do analista, cruza o CNPJ que o site declara com o destinatário real do Pix. Inclui o protocolo “Isto é oficial?” e o código de sessão do assessor.',
+      'Cole a mensagem inteira: links, CNPJ, Pix, carteiras e códigos são conferidos contra o registro assinado, com sinais de golpe, denúncia em 1 clique e o que fazer agora. Na visão do analista, cruza o CNPJ que o site declara com o destinatário real do Pix.',
     links: [
       { href: '/verificar', label: 'Verificar' },
       { href: '/investigacao', label: 'Investigação' },
@@ -70,7 +70,7 @@ export const MODULOS: Record<ModuloId, Modulo> = {
   },
   guardian: {
     id: 'guardian',
-    nome: 'PegaFraude Guardian',
+    nome: 'InfoScam Guardian',
     curto: 'Guardian',
     papel: 'Assistente de segurança (a Lina)',
     descricao:
@@ -79,7 +79,7 @@ export const MODULOS: Record<ModuloId, Modulo> = {
   },
   safesign: {
     id: 'safesign',
-    nome: 'PegaFraude SafeSign',
+    nome: 'InfoScam SafeSign',
     curto: 'SafeSign',
     papel: 'Proteção antes da assinatura',
     descricao:
@@ -88,13 +88,14 @@ export const MODULOS: Record<ModuloId, Modulo> = {
   },
   sentinel: {
     id: 'sentinel',
-    nome: 'PegaFraude Sentinel',
+    nome: 'InfoScam Sentinel',
     curto: 'Sentinel',
     papel: 'Monitoramento e defesa da aplicação',
     descricao:
-      'Limite de requisições em toda API, log de tentativas suspeitas encadeado por hash e sem dados pessoais, incidentes com alerta, teste de carga e o roteiro de resposta dos primeiros 30 minutos.',
+      'Limite de requisições em toda API, log de tentativas suspeitas encadeado por hash e sem dados pessoais, abertura de incidentes por denúncia, laboratório de vulnerabilidades (Antes/Depois) e roteiro dos primeiros 30 minutos.',
     links: [
       { href: '/sentinel', label: 'Sentinel' },
+      { href: '/laboratorio', label: 'Laboratório' },
       { href: '/incidente', label: 'Incidente' },
     ],
   },
@@ -105,6 +106,7 @@ export const NAV: ModuloId[] = ['trust', 'shield', 'safesign', 'sentinel'];
 
 /** Delivery pages (D-10): linked from the home page and the footer, not from the module nav. */
 export const ENTREGA: { href: string; label: string; descricao: string }[] = [
-  { href: '/checklist', label: 'Checklist do D-10', descricao: 'cada requisito do desafio, com o link onde funciona e o que ainda falta' },
-  { href: '/metricas', label: 'Métricas', descricao: 'detecção e falsos positivos do conjunto de casos, caso a caso' },
+  { href: '/laboratorio', label: 'Laboratório (Fase 3)', descricao: '6 falhas reproduzidas, corrigidas e testadas antes/depois na cópia isolada' },
+  { href: '/metricas', label: 'Métricas', descricao: 'detecção, falsos positivos e análise de casos-limite caso a caso' },
+  { href: '/checklist', label: 'Checklist do D-10', descricao: 'cada requisito do desafio, com o link onde funciona e evidências da auditoria' },
 ];

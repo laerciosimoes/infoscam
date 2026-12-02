@@ -1,0 +1,7 @@
+{
+  "descricao": "Chave Pix oficial em formato telefone",
+  "entrada": "Aporte confirmado para a chave Pix (11) 98765-4321 da Aurora.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

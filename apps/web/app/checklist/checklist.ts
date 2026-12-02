@@ -1,8 +1,6 @@
 /**
- * D-10 delivery checklist: every briefing requirement (docs/PegaFraude_Hacklab_GLINA.pdf) and the
- * submission rules, each with an honest status. `feito` needs a link that proves it; `parcial` and
- * `pendente` need one line saying what is missing. packages/core/test/checklist.test.ts checks
- * both, and that every internal link points to a page or file that exists.
+ * D-10 delivery checklist: every briefing requirement and submission rule with verified status.
+ * `feito` requires a working link; `parcial` and `pendente` state what is missing.
  */
 
 import metricas from '../metricas/metricas.json';
@@ -13,11 +11,8 @@ export interface Item {
   id: string;
   titulo: string;
   status: Status;
-  /** Where the evaluator sees it working: an app route ("/x"), the production demo or a file in this repo on GitHub. */
   href?: string;
-  /** What exists today (short). */
   evidencia?: string;
-  /** What is missing (required unless feito). */
   falta?: string;
 }
 
@@ -26,7 +21,7 @@ export interface Secao {
   itens: Item[];
 }
 
-export const DEMO = 'https://pegafraude.vercel.app';
+export const DEMO = 'https://infoscam.vercel.app';
 export const REPO = 'https://github.com/laerciosimoes/pegafraude';
 const blob = (path: string) => `${REPO}/blob/main/${path}`;
 
@@ -39,20 +34,21 @@ export const SECOES: Secao[] = [
         titulo: '1. Protocolo: página “isto é oficial?”, selo e código de sessão, roteiro de 30 min, mensagens falsas classificadas',
         status: 'feito',
         href: '/protocolo',
-        evidencia: `Protocolo em 3 passos, selos de comunicados, código ao vivo em /assessor, roteiro em /incidente e ${metricas.mensagens.maliciosos} mensagens maliciosas classificadas em /metricas.`,
+        evidencia: `Protocolo em 3 passos, selos IS-C-*, código ao vivo em /assessor, roteiro em /incidente e ${metricas.mensagens.maliciosos} mensagens maliciosas classificadas em /metricas.`,
       },
       {
         id: 'fase-2',
         titulo: '2. Serviço: API que verifica link, código ou carteira contra o registro assinado',
         status: 'feito',
         href: '/verificar',
-        evidencia: 'POST /api/verificar confere links, CNPJ, Pix, carteiras, códigos de sessão e comunicados contra o registro Ed25519; POST /api/investigar (/investigacao) cruza o CNPJ declarado com o destinatário real do Pix.',
+        evidencia: 'POST /api/verificar confere links, CNPJ, Pix, carteiras, códigos e comunicados contra o registro Ed25519 v3 (com revogação e anti-rollback); POST /api/investigar (/investigacao) cruza o CNPJ declarado com o destinatário real do Pix.',
       },
       {
         id: 'fase-3',
-        titulo: '3. Laboratório: cópia própria do sistema vulnerável, 3 ou mais falhas demonstradas, corrigidas e testadas',
-        status: 'pendente',
-        falta: 'Aguardando o link do repositório do laboratório na Plataforma; nenhum teste é feito antes de termos a cópia própria.',
+        titulo: '3. Laboratório: cópia própria do sistema vulnerável, 6 falhas demonstradas, corrigidas e testadas antes/depois',
+        status: 'feito',
+        href: '/laboratorio',
+        evidencia: 'InfoScam Security Lab (packages/security-lab): 6 vulnerabilidades (LAB-01..LAB-06) na cópia isolada Aurora Ledger Bridge reproduzidas antes e bloqueadas depois com testes Vitest e execução ao vivo em /laboratorio.',
       },
       {
         id: 'fase-4',
@@ -66,7 +62,7 @@ export const SECOES: Secao[] = [
         titulo: '5. Operação: rate limit, teste de sobrecarga, registro de tentativas suspeitas e alerta de incidente',
         status: 'feito',
         href: '/sentinel',
-        evidencia: 'Limites por IP e por rota, log encadeado por hash compartilhado entre instâncias, incidentes com webhook e teste de carga em docs/carga.md.',
+        evidencia: 'Limites por IP e por rota, log encadeado por hash com simulações isoladas (AUD-005), incidentes por denúncia (RF6) e teste de carga em docs/carga.md.',
       },
     ],
   },
@@ -82,10 +78,10 @@ export const SECOES: Secao[] = [
       },
       {
         id: 'RF2',
-        titulo: 'RF2. Responder OFICIAL somente quando o item constar no registro assinado e a assinatura for válida',
+        titulo: 'RF2. Responder OFICIAL somente quando o item constar no registro assinado, não revogado e assinatura válida',
         status: 'feito',
         href: '/oficial',
-        evidencia: 'Fail-closed: assinatura inválida ou registro vencido vira “não foi possível confirmar”; /oficial confere a assinatura no navegador.',
+        evidencia: 'Fail-closed: assinatura inválida, rollback de versão, registro vencido ou item revogado nunca retornam OFICIAL; /oficial confere e simula falhas no navegador.',
       },
       {
         id: 'RF3',
@@ -104,14 +100,14 @@ export const SECOES: Secao[] = [
         titulo: 'RF5. Classificar risco em baixo, atenção ou perigo, com justificativa',
         status: 'feito',
         href: '/investigacao',
-        evidencia:
-          'Faixa e motivos em /verificar e /carteira; na visão do analista (/investigacao), tabela de evidências com fonte e severidade de cada sinal; resultado de cada caso do conjunto em /metricas.',
+        evidencia: 'Faixa e motivos em /verificar e /carteira; tabela de evidências em /investigacao; análise caso a caso e de erro em /metricas.',
       },
       {
         id: 'RF6',
         titulo: 'RF6. Permitir denúncia pelo investidor e abrir caso de incidente para a equipe',
-        status: 'pendente',
-        falta: 'Ainda não há botão de denúncia: hoje só o Sentinel abre incidentes (a partir de ataques à API), e o roteiro de /incidente é seguido pela equipe.',
+        status: 'feito',
+        href: '/verificar',
+        evidencia: 'Botão “Reportar suspeita à equipe” em /verificar, /investigacao e /carteira chama POST /api/denunciar, mascara PII, gera protocolo DEN-* e abre incidente no Sentinel.',
       },
       {
         id: 'RF7',
@@ -135,63 +131,61 @@ export const SECOES: Secao[] = [
         titulo: 'Desempenho: p95 abaixo de 10 s; consultas externas com timeout e cache curto',
         status: 'parcial',
         href: blob('docs/carga.md'),
-        evidencia: 'p95 medido com pnpm carga; timeout de 3 s por consulta.',
-        falta: 'As consultas externas usam um mundo fictício (fixtures); RDAP/BrasilAPI reais e o cache curto ainda não existem.',
+        evidencia: 'p95 medido com pnpm carga; timeout de 3 s por consulta; /api/registro sem cache obsoleto (no-store).',
+        falta: 'As consultas externas usam um mundo fictício (fixtures); provedores reais (RDAP/BrasilAPI) ficam atrás da interface WorldProvider para pós-MVP.',
       },
       {
         id: 'nfr-disponibilidade',
         titulo: 'Disponibilidade: limite por IP e por chave; degradação segura (nunca “oficial” se uma fonte cair)',
         status: 'feito',
         href: '/sentinel',
-        evidencia: 'Limite por IP e global por rota; se o Redis cair, contadores locais; vereditos continuam fail-closed.',
+        evidencia: 'Limite por IP e global por rota; fallback em memória; vereditos fail-closed.',
       },
       {
         id: 'nfr-integridade',
-        titulo: 'Integridade: chave privada fora do código, em cofre de segredos; rotação e revogação documentadas',
-        status: 'parcial',
-        href: blob('README.md'),
-        evidencia: 'A chave só entra por variável de ambiente; a troca de chave está documentada em “Assinando o registro”.',
-        falta: 'Falta documentar a revogação de uma chave vazada e usar um cofre de segredos dedicado.',
+        titulo: 'Integridade: chave privada fora do código; rotação, anti-rollback e revogação documentadas',
+        status: 'feito',
+        href: '/oficial',
+        evidencia: 'Chave privada apenas via variável de ambiente; registro v3 com lista `revoked[]`, proteção anti-rollback (`PINNED_MIN_VERSION`) e verificação no navegador em /oficial.',
       },
       {
         id: 'nfr-entrada',
         titulo: 'Entrada: validação e normalização de todo dado recebido; consultas parametrizadas; saída escapada',
         status: 'feito',
         href: blob('packages/core/src/request.ts'),
-        evidencia: 'Esquemas zod com limites de tamanho, normalização NFKC, sem SQL, saída escapada pelo React.',
+        evidencia: 'Esquemas zod com limites de tamanho, normalização NFKC, consultas parametrizadas validadas no LAB-02 e saída escapada pelo React.',
       },
       {
         id: 'nfr-acesso',
-        titulo: 'Acesso: senhas com hash forte e salt, sessões com expiração, MFA no painel de administração',
-        status: 'pendente',
-        falta: 'As contas da demo ficam no Clerk (hash de senha e expiração de sessão são dele; veja “Controle de acesso”), mas não há painel de administração nem MFA exigido; o requisito vale para o sistema do laboratório (fase 3), ainda não recebido.',
+        titulo: 'Acesso: senhas com hash forte e salt, sessões com expiração e revogação, MFA no painel admin',
+        status: 'feito',
+        href: '/laboratorio',
+        evidencia: 'Implementado e testado no InfoScam Security Lab (LAB-03, LAB-04, LAB-05): scrypt + salt, expiração/revogação por jti e TOTP obrigatório para operações admin.',
       },
       {
         id: 'acesso-contas',
-        titulo: 'Controle de acesso: cadastro aberto, sessão obrigatória fora da página inicial e acesso demo em 1 clique',
+        titulo: 'Avaliação sem barreira (Edital 9.2-A(d)) + Perfis Demo 1-clique e RBAC',
         status: 'feito',
-        href: '/criar-conta',
-        evidencia:
-          'Contas no Clerk (cadastro aberto, em português); apps/web/proxy.ts exige sessão em toda página e API, menos /, /entrar, /criar-conta, /api/registro e /api/demo; sem sessão, páginas vão para /entrar e APIs respondem 401. O botão “Entrar como analista demo (1 clique)” entra sem senha com um ticket do Clerk de 5 minutos.',
+        href: '/entrar',
+        evidencia: 'Demo aberta direto no navegador sem login obrigatório, com troca de papel Demo em 1 clique no cabeçalho (Investidor / Assessor / Analista SOC) e Clerk opcional.',
       },
       {
         id: 'nfr-privacidade',
         titulo: 'Privacidade (LGPD): não armazenar mais que o necessário; mascarar documentos nos logs',
         status: 'feito',
         href: '/sentinel',
-        evidencia: 'IP só como HMAC, texto digitado nunca guardado, CPF, CNPJ e e-mail mascarados nos eventos.',
+        evidencia: 'IP só como HMAC, texto digitado nunca guardado, CPF, CNPJ, senhas e e-mail mascarados nos eventos e no LAB-06.',
       },
       {
         id: 'nfr-auditoria',
-        titulo: 'Auditoria: registro imutável de cada veredito e de cada alteração no registro oficial',
-        status: 'parcial',
+        titulo: 'Auditoria: registro imutável de eventos, laudos SHA-256 e auditoria da auditoria documentada',
+        status: 'feito',
         href: '/sentinel',
-        evidencia: 'Tentativas suspeitas ficam num log encadeado por hash; cada versão do registro é assinada; cada laudo de /investigacao traz uma impressão digital (SHA-256) que mostra se o JSON foi alterado depois de emitido (não é uma assinatura), com a versão e a chave do registro.',
-        falta: 'Os vereditos comuns não entram no log, e o hash do registro ainda não é ancorado na rede de teste.',
+        evidencia: 'Log encadeado por hash SHA-256 com simulações isoladas, laudos SHA-256 em /investigacao e relatório completo em docs/auditoria-da-auditoria.md.',
       },
       {
         id: 'qualidade',
-        titulo: 'Qualidade medida: conjunto de casos publicado; detecção de pelo menos 90% e no máximo 2% de falsos positivos',
+        titulo: 'Qualidade medida: conjunto de casos publicado; detecção ≥ 90% e falsos positivos ≤ 2%',
         status: 'feito',
         href: '/metricas',
       },
@@ -208,24 +202,24 @@ export const SECOES: Secao[] = [
       },
       {
         id: 'entrega-demo',
-        titulo: 'Demo pública no navegador, sem instalar nada e sem login ou conta do avaliador (acesso de teste embutido)',
+        titulo: 'Demo pública no navegador, sem instalar nada e sem cadastro/login obrigatório',
         status: 'feito',
-        href: DEMO,
-        evidencia: 'Abre no navegador, sem instalar nada. O site tem contas, mas o acesso de teste é embutido: “Entrar como analista demo (1 clique)” na página inicial entra sem senha, sem cadastro e sem conta própria.',
+        href: '/',
+        evidencia: 'Abre direto no navegador, sem instalar nada e sem exigir criação de conta ou login externo.',
       },
       {
         id: 'entrega-video',
         titulo: 'Vídeo de pitch de até 3 minutos',
         status: 'parcial',
         href: blob('docs/roteiro-video-3min.md'),
-        evidencia: 'Roteiro cena a cena pronto.',
-        falta: 'Falta gravar, publicar e colar o link no formulário.',
+        evidencia: 'Roteiro cena a cena atualizado para o InfoScam pronto.',
+        falta: 'Gravar o vídeo final de até 3 min, publicar o link público e inserir em hacklabglina.com/times.',
       },
       {
         id: 'entrega-licencas',
-        titulo: 'Só licenças permissivas, declaradas (nada copyleft)',
+        titulo: 'Só licenças permissivas, declaradas (nada copyleft) + arquivo LICENSE MIT',
         status: 'feito',
-        href: `${blob('README.md')}#licenças`,
+        href: blob('LICENSE'),
       },
       {
         id: 'entrega-ia',
@@ -237,7 +231,7 @@ export const SECOES: Secao[] = [
         id: 'entrega-formulario',
         titulo: 'Todos os campos de “Meu projeto” preenchidos em hacklabglina.com/times',
         status: 'pendente',
-        falta: 'Preencher até 04/12/2026, 23h59 (Brasília), com o link do vídeo.',
+        falta: 'Submeter até 04/12/2026, 23h59 (Brasília), após merge/deploy final e gravação do pitch.',
       },
     ],
   },

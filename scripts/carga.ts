@@ -47,7 +47,10 @@ if (!target) {
   console.error('uso: pnpm carga http://localhost:3000 [--duracao 20] [--conexoes 20]');
   process.exit(1);
 }
-const check = checkLoadTarget(target, parseExtraHosts(process.env.PEGAFRAUDE_CARGA_HOSTS));
+const check = checkLoadTarget(
+  target,
+  parseExtraHosts(process.env.INFOSCAM_CARGA_HOSTS ?? process.env.PEGAFRAUDE_CARGA_HOSTS),
+);
 if (!check.ok) {
   console.error(`carga: recusado. ${check.motivo}`);
   process.exit(1);

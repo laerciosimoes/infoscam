@@ -1,5 +1,6 @@
 import { CENARIOS, isCenario } from '@pegafraude/core';
 import { readBodyCapped } from '@/lib/body';
+import { checkRoleAccess } from '@/lib/demo-role';
 import { dispatchNow, getSentinel, guard } from '@/lib/sentinel/limiter';
 import { publicView, shortHash } from '@/lib/sentinel/view';
 
@@ -9,8 +10,11 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 const MAX_BODY = 256;
 
 export async function POST(request: Request) {
-  const { blocked } = await guard(request, '/api/sentinel/simular');
+  const { ipHash, blocked } = await guard(request, '/api/sentinel/simular');
   if (blocked) return blocked;
+
+  const { denied } = checkRoleAccess(request, 'sentinel', ipHash, '/api/sentinel/simular');
+  if (denied) return denied;
 
   let raw: string | null;
   try {

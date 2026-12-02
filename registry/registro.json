@@ -1,10 +1,10 @@
 {
-  "version": 2,
+  "version": 3,
   "issued_at": "2026-11-28T00:00:00Z",
   "valid_until": "2026-12-28T00:00:00Z",
   "company": {
     "name": "Aurora Investimentos S.A. (fictícia)",
-    "note": "Empresa fictícia criada para a demonstração do PegaFraude no Hacklab GLINA (D-10). Todos os dados deste registro são inventados."
+    "note": "Empresa fictícia criada para a demonstração do InfoScam no Hacklab GLINA (D-10). Todos os dados deste registro são inventados."
   },
   "domains": [
     "aurora-investimentos.example",
@@ -26,8 +26,8 @@
     { "network": "sepolia", "address": "0xc7d81f45db45ff1d48152320809bf3cedf2f58cb", "label": "Token AURX (teste)" }
   ],
   "session_codes": [
-    { "code": "PF-482913", "expires_at": "2026-12-28T00:00:00Z" },
-    { "code": "PF-105377", "expires_at": "2026-11-20T00:00:00Z" }
+    { "code": "IS-482913", "expires_at": "2026-12-28T00:00:00Z" },
+    { "code": "IS-105377", "expires_at": "2026-11-20T00:00:00Z" }
   ],
   "assessores": [
     { "id": "marina-duarte", "nome": "Marina Duarte", "cargo": "Assessora de investimentos" },
@@ -35,25 +35,45 @@
   ],
   "comunicados": [
     {
-      "id": "PF-C-2026-001",
+      "id": "IS-C-2026-001",
       "titulo": "A Aurora nunca cobra taxa para liberar resgates",
       "data": "2026-11-28",
       "resumo": "Resgates são creditados sem nenhuma taxa de liberação, desbloqueio ou saque. Se alguém cobrar para liberar o seu dinheiro, é golpe: não pague e fale com a Aurora pelos canais oficiais.",
       "canal": "site oficial aurora-investimentos.example/comunicados"
     },
     {
-      "id": "PF-C-2026-002",
+      "id": "IS-C-2026-002",
       "titulo": "Novo canal oficial de atendimento",
       "data": "2026-11-28",
-      "resumo": "O atendimento a investidores passa a funcionar também em aurora-ri.example. Durante uma ligação, o seu assessor confirma quem é lendo o código de sessão do app oficial, que você confere no PegaFraude.",
+      "resumo": "O atendimento a investidores passa a funcionar também em aurora-ri.example. Durante uma ligação, o seu assessor confirma quem é lendo o código de sessão do app oficial, que você confere no InfoScam.",
       "canal": "site oficial aurora-investimentos.example/comunicados e e-mail cadastrado"
     },
     {
-      "id": "PF-C-2026-003",
+      "id": "IS-C-2026-003",
       "titulo": "Calendário de resgates de dezembro",
       "data": "2026-11-28",
       "resumo": "Pedidos de resgate feitos até 18/12 são creditados em até 2 dias úteis. Entre 24/12 e 01/01 os créditos acontecem no dia útil seguinte. Nenhuma etapa exige pagamento.",
       "canal": "site oficial aurora-investimentos.example/comunicados"
+    }
+  ],
+  "revoked": [
+    {
+      "kind": "domain",
+      "value": "portal-antigo-aurora.example",
+      "revoked_at": "2026-11-29T12:00:00Z",
+      "reason": "Domínio legado descontinuado e alvo de sequestro de subdomínio"
+    },
+    {
+      "kind": "pix",
+      "value": "antigo-pix@aurora-investimentos.example",
+      "revoked_at": "2026-11-29T12:00:00Z",
+      "reason": "Chave substituída após tentativa de fraude cadastral"
+    },
+    {
+      "kind": "wallet",
+      "value": "0xdead000000000000000000000000000000000001",
+      "revoked_at": "2026-11-30T09:00:00Z",
+      "reason": "Carteira operacional antiga descomissionada"
     }
   ]
 }

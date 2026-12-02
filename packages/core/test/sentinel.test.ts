@@ -303,14 +303,33 @@ describe('detector', () => {
     expect(o.incidente).toBeNull();
   });
 
-  it('simulated events are tagged and never merge with real incidents', () => {
+  it('simulated events are isolated from the real chain buffer (AUD-005)', () => {
     const s = new Sentinel();
     const real = novos(fail5(s, T0))[0]!;
+    expect(real.evento!.simulado).toBeUndefined();
     const sim = novos(fail5(s, at(1000), true))[0]!;
     expect(sim.incidente!.id).not.toBe(real.incidente!.id);
     expect(sim.incidente!.simulado).toBe(true);
     expect(sim.evento!.simulado).toBe(true);
-    expect(real.evento!.simulado).toBeUndefined();
+    // Hundreds of simulated events never evict real events from the 500-event ring buffer.
+    for (let i = 0; i < 600; i++) {
+      s.limitExceeded(`sim-${i}`, '/api/verificar', 'ip', 20, at(2000 + i), true);
+    }
+    const snap = s.snapshot();
+    expect(snap.cadeiaValida).toBe(true);
+    expect(snap.eventos.some((e) => e.hash === real.evento!.hash)).toBe(true);
+    expect(snap.eventos.every((e) => !e.simulado)).toBe(true);
+    expect((snap.eventosSimulados ?? []).length).toBeLessThanOrEqual(LIMIARES.maxEventosSimulados);
+  });
+
+  it('accessDenied and reportFraud log RBAC and RF6 events cleanly', () => {
+    const s = new Sentinel();
+    const denied = s.accessDenied(IP_A, '/api/sessao', 'investidor', 'assessor', T0);
+    expect(denied.evento?.tipo).toBe('acesso_nao_autorizado');
+    expect(denied.incidente?.severidade).toBe('alta');
+    const rep = s.reportFraud(IP_B, '/api/denunciar', 'DEN-20261202-abc123', 'link suspeito', at(5000));
+    expect(rep.evento?.tipo).toBe('denuncia_investidor');
+    expect(rep.incidente?.id).toBe('DEN-20261202-abc123');
     expect(s.snapshot().cadeiaValida).toBe(true);
   });
 });

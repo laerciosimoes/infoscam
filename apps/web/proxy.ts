@@ -1,26 +1,33 @@
 /**
- * Gatekeeper: every route needs a Clerk session except the small public allowlist in
- * @pegafraude/core/acesso (home, sign-in/sign-up pages, the signed registry, static assets).
- *
- * - /api/* without a session: 401 JSON `{ erro }`, before the route runs (no body parsing, no
- *   Sentinel event). Never a redirect, never a 404.
- * - Pages without a session: redirect to /entrar, keeping the original URL as the return target.
+ * Gatekeeper:
+ * - By default (open evaluation mode, Edital 9.2-A(d)), all demo pages and demo APIs run
+ *   without login or external Clerk dependency.
+ * - Unknown /api/* paths still fail closed with 401 JSON.
+ * - When Clerk is configured AND INFOSCAM_REQUIRE_LOGIN=1, strict session enforcement applies.
  */
 import { clerkMiddleware } from '@clerk/nextjs/server';
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { decisaoSemSessao, MSG_NAO_AUTENTICADO } from '@pegafraude/core/acesso';
-import { CLERK_PROXIED, CLERK_PROXY_PATH, SIGN_IN_URL, SIGN_UP_URL } from './lib/clerk-config';
+import { CLERK_PROXIED, CLERK_PROXY_PATH, REQUIRE_LOGIN, SIGN_IN_URL, SIGN_UP_URL } from './lib/clerk-config';
 
-export default clerkMiddleware(
+function openDemoMiddleware(req: NextRequest) {
+  const decisao = decisaoSemSessao(req.nextUrl.pathname, false);
+  if (decisao === 'publica') return NextResponse.next();
+  if (decisao === 'api401') {
+    return NextResponse.json({ erro: MSG_NAO_AUTENTICADO }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  }
+  return NextResponse.redirect(new URL('/entrar', req.url));
+}
+
+const strictClerkMiddleware = clerkMiddleware(
   async (auth, req) => {
-    const decisao = decisaoSemSessao(req.nextUrl.pathname);
+    const decisao = decisaoSemSessao(req.nextUrl.pathname, true);
     if (decisao === 'publica') return;
     const { userId, redirectToSignIn } = await auth();
     if (userId) return;
     if (decisao === 'api401') {
       return NextResponse.json({ erro: MSG_NAO_AUTENTICADO }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
     }
-    // Default return target is the request's own URL (Clerk derives it from the forwarded headers).
     return redirectToSignIn();
   },
   {
@@ -30,9 +37,9 @@ export default clerkMiddleware(
   },
 );
 
+export default REQUIRE_LOGIN ? strictClerkMiddleware : openDemoMiddleware;
+
 export const config = {
-  // From the Clerk docs: skip Next internals and static files unless found in search params; always
-  // run for API routes and for the Frontend API proxy path.
   matcher: [
     '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
     '/(api|trpc)(.*)',

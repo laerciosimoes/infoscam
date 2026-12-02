@@ -1,0 +1,7 @@
+{
+  "descricao": "Portal jornalístico antigo citado em conversa",
+  "entrada": "Leia a matéria econômica em https://noticias-do-mercado.example/juros.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

@@ -1,10 +1,12 @@
 /**
- * Access control: which paths are open without a session. Everything else requires a Clerk session
- * (apps/web/proxy.ts). Dependency-free so the proxy can import it as @pegafraude/core/acesso.
+ * Access control & Demo RBAC:
+ * - Demo mode (default, Edital 9.2-A(d)): all evaluation pages and demo APIs work immediately in
+ *   the browser without requiring login, external accounts or installation.
+ * - Optional strict mode (INFOSCAM_REQUIRE_LOGIN=1 when Clerk is configured) or RBAC enforcement
+ *   (x-infoscam-enforce-rbac / INFOSCAM_ENFORCE_RBAC=1) restricts operational/SOC routes by role.
  *
  * Matching is literal and case-sensitive on the raw pathname: no decoding, no normalization, no
- * case folding. Anything unusual (`//entrar`, `/%65ntrar`, `/API/registro`) is therefore *not*
- * public, so the proxy fails closed.
+ * case folding. Unusual paths (`//entrar`, `/%65ntrar`, `/API/registro`) never match allowlists.
  */
 
 export interface RotaPublica {
@@ -13,42 +15,159 @@ export interface RotaPublica {
   modo: 'exato' | 'prefixo';
 }
 
+/** Always public, even under strict login mode. */
 export const ROTAS_PUBLICAS: readonly RotaPublica[] = [
   { path: '/', modo: 'exato' },
   { path: '/entrar', modo: 'prefixo' },
   { path: '/criar-conta', modo: 'prefixo' },
   { path: '/api/registro', modo: 'exato' },
-  // One-click demo sign-in: mints a short-lived Clerk sign-in token (apps/web/app/api/demo/route.ts).
   { path: '/api/demo', modo: 'exato' },
-  // Next internals and static assets (most are already outside the proxy matcher).
   { path: '/_next', modo: 'prefixo' },
   { path: '/lina', modo: 'prefixo' },
   { path: '/favicon.ico', modo: 'exato' },
   { path: '/robots.txt', modo: 'exato' },
 ];
 
-/** Fixed Clerk external ID of the shared demo user (created by GET /api/demo). */
-export const DEMO_EXTERNAL_ID = 'pegafraude-analista-demo';
+/** Open evaluation routes (Edital 9.2-A(a)/(d): testable with zero login/setup). */
+export const ROTAS_DEMO_ABERTAS: readonly RotaPublica[] = [
+  ...ROTAS_PUBLICAS,
+  { path: '/verificar', modo: 'exato' },
+  { path: '/investigacao', modo: 'exato' },
+  { path: '/carteira', modo: 'exato' },
+  { path: '/oficial', modo: 'exato' },
+  { path: '/comunicados', modo: 'exato' },
+  { path: '/protocolo', modo: 'exato' },
+  { path: '/assessor', modo: 'exato' },
+  { path: '/sentinel', modo: 'exato' },
+  { path: '/incidente', modo: 'exato' },
+  { path: '/laboratorio', modo: 'exato' },
+  { path: '/metricas', modo: 'exato' },
+  { path: '/checklist', modo: 'exato' },
+  { path: '/api/verificar', modo: 'exato' },
+  { path: '/api/investigar', modo: 'exato' },
+  { path: '/api/transacao/decodificar', modo: 'exato' },
+  { path: '/api/sessao', modo: 'exato' },
+  { path: '/api/sentinel/eventos', modo: 'exato' },
+  { path: '/api/sentinel/simular', modo: 'exato' },
+  { path: '/api/denunciar', modo: 'exato' },
+  { path: '/api/laboratorio/executar', modo: 'exato' },
+];
 
-export const MSG_NAO_AUTENTICADO = 'entre na sua conta para usar o PegaFraude';
+/** Fixed Clerk external ID of the shared demo user (when Clerk is enabled). */
+export const DEMO_EXTERNAL_ID = 'infoscam-analista-demo';
 
-/** true when `pathname` can be served without a session. */
-export function isRotaPublica(pathname: string): boolean {
-  for (const r of ROTAS_PUBLICAS) {
+export const DEMO_ROLE_COOKIE = 'infoscam_papel';
+export const PAPEIS_DEMO = ['investidor', 'assessor', 'analista'] as const;
+export type PapelDemo = (typeof PAPEIS_DEMO)[number];
+export const PAPEL_PADRAO: PapelDemo = 'investidor';
+
+export const ROTULO_PAPEL: Record<PapelDemo, string> = {
+  investidor: 'Investidor',
+  assessor: 'Assessor',
+  analista: 'Analista SOC',
+};
+
+export function parsePapelDemo(bruto: string | null | undefined): PapelDemo {
+  const v = (bruto ?? '').trim().toLowerCase();
+  if (v === 'assessor' || v === 'analista' || v === 'investidor') return v;
+  return PAPEL_PADRAO;
+}
+
+export type RecursoProtegido =
+  | 'verificar'
+  | 'carteira'
+  | 'oficial'
+  | 'comunicados'
+  | 'protocolo'
+  | 'denunciar'
+  | 'laboratorio'
+  | 'metricas'
+  | 'checklist'
+  | 'assessor'
+  | 'investigacao'
+  | 'sentinel'
+  | 'incidente';
+
+const PERMISSOES_POR_PAPEL: Record<PapelDemo, ReadonlySet<RecursoProtegido>> = {
+  investidor: new Set([
+    'verificar',
+    'carteira',
+    'oficial',
+    'comunicados',
+    'protocolo',
+    'denunciar',
+    'laboratorio',
+    'metricas',
+    'checklist',
+  ]),
+  assessor: new Set([
+    'verificar',
+    'carteira',
+    'oficial',
+    'comunicados',
+    'protocolo',
+    'denunciar',
+    'laboratorio',
+    'metricas',
+    'checklist',
+    'assessor',
+  ]),
+  analista: new Set([
+    'verificar',
+    'carteira',
+    'oficial',
+    'comunicados',
+    'protocolo',
+    'denunciar',
+    'laboratorio',
+    'metricas',
+    'checklist',
+    'assessor',
+    'investigacao',
+    'sentinel',
+    'incidente',
+  ]),
+};
+
+/** Checks whether `papel` is allowed to access `recurso` under RBAC enforcement. */
+export function podeAcessar(papel: PapelDemo, recurso: RecursoProtegido): boolean {
+  return PERMISSOES_POR_PAPEL[papel].has(recurso);
+}
+
+export const MSG_NAO_AUTENTICADO = 'entre na sua conta para usar o InfoScam';
+export const MSG_ACESSO_NEGADO = 'perfil sem permissão para esta operação';
+
+function matchLista(pathname: string, lista: readonly RotaPublica[]): boolean {
+  if (!pathname.startsWith('/')) return false;
+  if (pathname.split('/').some((seg) => seg === '.' || seg === '..')) return false;
+  for (const r of lista) {
     if (pathname === r.path) return true;
     if (r.modo === 'prefixo' && pathname.startsWith(`${r.path}/`)) return true;
   }
   return false;
 }
 
+/** true when `pathname` is public even under strict login mode. */
+export function isRotaPublica(pathname: string): boolean {
+  return matchLista(pathname, ROTAS_PUBLICAS);
+}
+
+/** true when `pathname` is accessible in open demo mode (zero-login evaluation). */
+export function isRotaDemoAberta(pathname: string): boolean {
+  return matchLista(pathname, ROTAS_DEMO_ABERTAS);
+}
+
 export type DecisaoSemSessao = 'publica' | 'api401' | 'redirect';
 
 /**
- * What the proxy does for a request without a session: serve it (public route), answer 401 JSON
- * (anything that looks like an API call, case-insensitive) or redirect to sign-in (pages).
+ * What the proxy does for a request without a Clerk session:
+ * - In open demo mode (`modoEstrito = false`, default): all demo pages and demo APIs pass.
+ * - In strict login mode (`modoEstrito = true`): only `ROTAS_PUBLICAS` pass; APIs return 401 JSON
+ *   and pages redirect to sign-in.
  */
-export function decisaoSemSessao(pathname: string): DecisaoSemSessao {
-  if (isRotaPublica(pathname)) return 'publica';
+export function decisaoSemSessao(pathname: string, modoEstrito = false): DecisaoSemSessao {
+  const aberta = modoEstrito ? isRotaPublica(pathname) : isRotaDemoAberta(pathname);
+  if (aberta) return 'publica';
   const p = pathname.toLowerCase();
   return p === '/api' || p.startsWith('/api/') ? 'api401' : 'redirect';
 }
@@ -59,12 +178,6 @@ const MAX_DESTINO_CHARS = 512;
 
 /**
  * Safe return target for the demo sign-in: a same-origin path or `padrao`.
- *
- * Accepted: a path starting with a single `/` (`/verificar?c=X`), or an absolute http(s) URL whose
- * origin equals `origem` (reduced to its path, query and hash). Rejected, so `padrao` is returned:
- * other origins, protocol-relative `//host`, backslashes (`/\host`), control characters or
- * whitespace, any scheme other than http(s), API routes (a redirect loop) and anything over 512
- * characters.
  */
 export function destinoSeguro(bruto: string | null | undefined, origem?: string, padrao: string = DESTINO_DEMO_PADRAO): string {
   if (typeof bruto !== 'string' || bruto.length === 0 || bruto.length > MAX_DESTINO_CHARS) return padrao;
@@ -86,7 +199,6 @@ export function destinoSeguro(bruto: string | null | undefined, origem?: string,
     if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.origin !== base.origin) return padrao;
     caminho = `${url.pathname}${url.search}${url.hash}`;
   }
-  // Re-parse against a dummy origin: the result must stay on that origin and keep a single leading slash.
   let final: URL;
   try {
     final = new URL(caminho, 'https://destino.invalid');

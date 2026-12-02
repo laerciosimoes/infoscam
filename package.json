@@ -1,5 +1,5 @@
 {
-  "name": "pegafraude",
+  "name": "infoscam",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -11,12 +11,13 @@
   "scripts": {
     "dev": "pnpm --filter @pegafraude/web dev",
     "build": "pnpm --filter @pegafraude/web build",
-    "test": "pnpm --filter @pegafraude/core test",
+    "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.scripts.json",
     "sign-registry": "tsx scripts/sign-registry.ts",
     "gen-keypair": "tsx scripts/gen-keypair.ts",
     "gen-roteiro": "tsx scripts/gen-roteiro.ts",
     "gen-metricas": "tsx scripts/gen-metricas.ts",
+    "gen-lab": "tsx scripts/gen-lab.ts",
     "carga": "tsx scripts/carga.ts"
   },
   "devDependencies": {
