@@ -1,0 +1,7 @@
+{
+  "descricao": "Comunicado educativo explicando que não há cobrança de taxa",
+  "entrada": "Lembrete: a Aurora Investimentos jamais solicita pagamento antecipado para liberar saldo.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

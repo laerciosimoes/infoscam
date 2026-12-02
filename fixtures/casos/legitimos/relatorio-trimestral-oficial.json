@@ -1,0 +1,7 @@
+{
+  "descricao": "Divulgação de relatório trimestral no domínio oficial de RI",
+  "entrada": "Relatório do 3T disponível em https://aurora-ri.example/3t26 para cotistas.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

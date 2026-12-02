@@ -16,7 +16,7 @@ export const PAPEIS: Papel[] = [
   },
   {
     nome: 'Técnico',
-    faz: 'Coleta e preserva evidências, identifica domínio, hospedagem, registrador, chave Pix e carteira usados no golpe, envia os pedidos de derrubada e confere tudo no PegaFraude.',
+    faz: 'Coleta e preserva evidências, identifica domínio, hospedagem, registrador, chave Pix e carteira usados no golpe, envia os pedidos de derrubada e confere tudo no InfoScam.',
   },
   {
     nome: 'Jurídico',
@@ -38,7 +38,7 @@ export const ETAPAS: Etapa[] = [
     titulo: 'Confirmar e conter',
     passos: [
       { id: 'p1', quem: 'Comandante', texto: 'Declarar o incidente, anotar a hora de início e abrir a sala do incidente.' },
-      { id: 'p2', quem: 'Técnico', texto: 'Colar a mensagem do golpe no PegaFraude (/verificar) e guardar o resultado: itens NÃO RECONHECIDOS são os alvos.' },
+      { id: 'p2', quem: 'Técnico', texto: 'Colar a mensagem do golpe no InfoScam (/verificar) e guardar o resultado: itens NÃO RECONHECIDOS ou REVOGADOS são os alvos.' },
       { id: 'p3', quem: 'Técnico', texto: 'Tirar prints e salvar a mensagem original com cabeçalhos, links, chave Pix e carteira (lista de evidências abaixo).' },
       { id: 'p4', quem: 'Comandante', texto: 'Atribuir os papéis: comunicação, técnico e jurídico. Ninguém fala com a imprensa sem o comandante.' },
     ],
@@ -53,7 +53,7 @@ export const ETAPAS: Etapa[] = [
         id: 'p6',
         quem: 'Comunicação',
         texto:
-          'Pedir ao dono do registro o comunicado assinado (novo PF-C-…). Quem guarda a chave de assinatura é o dono do registro; a mudança exige 2 aprovadores: editar registry/registro.json, abrir PR com 2 aprovações, rodar pnpm sign-registry (chave só no ambiente do dono) e fazer o deploy. Enquanto isso não sai, não espere: o alerta já fica no ar no site e nos canais oficiais (passo anterior) e o PF-C- assinado entra assim que aprovado (meta: menos de 60 min).',
+          'Pedir ao dono do registro a revogação de eventuais canais afetados e o comunicado assinado (novo IS-C-…). Quem guarda a chave de assinatura é o dono do registro; a mudança exige 2 aprovadores: editar registry/registro.json (incrementando `version` e preenchendo `revoked` se aplicável), abrir PR com 2 aprovações, rodar pnpm sign-registry e fazer o deploy sem cache. Enquanto isso não sai, o alerta já fica no ar (passo anterior).',
       },
       { id: 'p7', quem: 'Técnico', texto: 'Enviar o pedido de derrubada ao registrador do domínio e à plataforma ou hospedagem (modelo 2).' },
       { id: 'p8', quem: 'Jurídico', texto: 'Comunicar a fraude ao banco que recebeu o Pix e pedir a preservação dos dados do titular e das transações (modelo 3).' },
@@ -66,7 +66,7 @@ export const ETAPAS: Etapa[] = [
     passos: [
       { id: 'p9', quem: 'Comunicação', texto: 'Mandar a mensagem aos investidores afetados ou expostos (modelo 4), só por canais oficiais.' },
       { id: 'p10', quem: 'Jurídico', texto: 'Registrar o boletim de ocorrência eletrônico com as evidências (modelo 5) e orientar vítimas a fazer o mesmo e a pedir o MED do Pix ao banco delas.' },
-      { id: 'p11', quem: 'Técnico', texto: 'Conferir de novo no PegaFraude: o link do golpe continua fora do registro e o alerta aparece como comunicado OFICIAL.' },
+      { id: 'p11', quem: 'Técnico', texto: 'Conferir de novo no InfoScam: o link do golpe continua fora do registro (ou marcado REVOGADO) e o alerta aparece como comunicado OFICIAL.' },
       { id: 'p12', quem: 'Comandante', texto: 'Fazer o ponto de situação dos 30 minutos: o que foi derrubado, quem foi avisado, próximos passos e próximo horário de atualização.' },
     ],
   },
@@ -85,7 +85,7 @@ export const MODELOS: Modelo[] = [
     texto:
       'ALERTA DE GOLPE: circula uma mensagem falsa em nome da Aurora Investimentos pedindo [taxa de liberação / Pix / palavras de recuperação] pelo link [domínio do golpe]. Esse link NÃO é da Aurora.\n\n' +
       'A Aurora nunca pede senha, palavras de recuperação, taxa para liberar resgates nem Pix para pessoa física.\n\n' +
-      'Recebeu uma ligação? Peça ao assessor o código de sessão PF- de 6 dígitos e confira digitando o endereço do PegaFraude, em /verificar. Este alerta é o comunicado oficial [PF-C-AAAA-NNN]: confira em /verificar?c=[PF-C-AAAA-NNN].',
+      'Recebeu uma ligação? Peça ao assessor o código de sessão IS- de 6 dígitos e confira digitando o endereço do InfoScam, em /verificar. Este alerta é o comunicado oficial [IS-C-AAAA-NNN]: confira em /verificar?c=[IS-C-AAAA-NNN].',
   },
   {
     id: 'm2',
@@ -111,7 +111,7 @@ export const MODELOS: Modelo[] = [
     texto:
       'Olá, [nome]. Identificamos uma mensagem falsa em nome da Aurora pedindo [o que foi pedido]. Se você recebeu, não pague nem responda.\n\n' +
       'Se já pagou: 1) avise o seu banco agora e peça a devolução pelo MED do Pix; 2) registre um boletim de ocorrência; 3) fale com a gente pelos canais do registro oficial.\n\n' +
-      'Nós nunca pedimos senha, palavras de recuperação, taxa de liberação nem Pix para pessoa física. Esta mensagem é o comunicado oficial [PF-C-AAAA-NNN]: confira digitando o endereço do PegaFraude, em /verificar?c=[PF-C-AAAA-NNN].',
+      'Nós nunca pedimos senha, palavras de recuperação, taxa de liberação nem Pix para pessoa física. Esta mensagem é o comunicado oficial [IS-C-AAAA-NNN]: confira digitando o endereço do InfoScam, em /verificar?c=[IS-C-AAAA-NNN].',
   },
   {
     id: 'm5',
@@ -119,7 +119,7 @@ export const MODELOS: Modelo[] = [
     texto:
       'Natureza: estelionato por meio eletrônico (art. 171, § 2º-A, do Código Penal) com uso indevido da marca Aurora Investimentos S.A.\n\n' +
       'Fatos: desde [data e hora], terceiros enviam mensagens por [canal] se passando pela empresa e direcionando vítimas para [domínio] e para a chave Pix [chave] / carteira [endereço].\n\n' +
-      'Anexos: prints, mensagem original, resultado da verificação no PegaFraude, dados do domínio (RDAP), comprovantes das vítimas que autorizarem. Responsável: [nome, cargo, contato].',
+      'Anexos: prints, mensagem original, resultado da verificação no InfoScam, dados do domínio (RDAP), comprovantes das vítimas que autorizarem. Responsável: [nome, cargo, contato].',
   },
 ];
 
@@ -129,16 +129,16 @@ export const EVIDENCIAS: string[] = [
   'URLs completas, domínio, dados de registro (RDAP/WHOIS) e endereço IP, se houver.',
   'Chave Pix, nome do favorecido e comprovantes de pagamento das vítimas que autorizarem.',
   'Endereço de carteira e hash de transação, se houver cripto.',
-  'Resultado da verificação no PegaFraude (cada item e o motivo).',
+  'Resultado da verificação no InfoScam (cada item e o motivo).',
   'Linha do tempo: quem percebeu, quando, o que foi feito e por quem.',
   'Guardar tudo em pasta com acesso restrito; mascarar CPF e dados de vítimas ao compartilhar (LGPD).',
 ];
 
 export const AJUDA: { passo: string; como: string }[] = [
-  { passo: '0–5 min · confirmar', como: 'Cole a mensagem em /verificar: o que não consta no registro assinado aparece como NÃO RECONHECIDO, com o motivo (domínio novo, imita o oficial, Pix de pessoa física...).' },
-  { passo: '5–15 min · avisar', como: 'O alerta vira comunicado no registro assinado (PF-C-…) e o investidor confere o texto oficial em /verificar?c=ID. O código de sessão do app do assessor responde a quem liga se passando pela empresa.' },
-  { passo: '5–15 min · derrubar', como: 'Os motivos do PegaFraude (idade do domínio, imitação, CNPJ, Pix fora do registro) entram direto no pedido de derrubada e no aviso ao banco.' },
-  { passo: '15–30 min · proteger', como: 'A mensagem aos afetados ensina o protocolo de 3 passos (/protocolo) e a conferência em /carteira antes de assinar qualquer transação.' },
+  { passo: '0–5 min · confirmar', como: 'Cole a mensagem em /verificar: o que não consta no registro assinado aparece como NÃO RECONHECIDO ou REVOGADO, com o motivo.' },
+  { passo: '5–15 min · avisar', como: 'O alerta vira comunicado no registro assinado (IS-C-…) e o investidor confere o texto oficial em /verificar?c=ID. O código de sessão do app do assessor responde a quem liga se passando pela empresa.' },
+  { passo: '5–15 min · derrubar', como: 'Os motivos do InfoScam (idade do domínio, imitação, CNPJ, Pix fora do registro) entram direto no pedido de derrubada e no aviso ao banco.' },
+  { passo: '15–30 min · proteger', como: 'A mensagem aos afetados ensina o protocolo de 3 passos (/protocolo), o botão de denúncia (RF6) e a conferência em /carteira antes de assinar qualquer transação.' },
 ];
 
 /** Renders docs/roteiro-30-min.md from this file (pnpm gen-roteiro). A test keeps both in sync. */
@@ -165,7 +165,7 @@ export function renderRoteiroMarkdown(): string {
   for (const m of MODELOS) o.push(`### ${m.titulo}`, '', '```text', m.texto, '```', '');
   o.push('## Preservar evidências', '');
   for (const e of EVIDENCIAS) o.push(`- ${e}`);
-  o.push('', '## Como o PegaFraude ajuda em cada passo', '', '| Passo | Como |', '|-------|------|');
+  o.push('', '## Como o InfoScam ajuda em cada passo', '', '| Passo | Como |', '|-------|------|');
   for (const a of AJUDA) o.push(`| ${a.passo} | ${a.como} |`);
   o.push('');
   return o.join('\n');

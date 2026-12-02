@@ -6,7 +6,7 @@ import legitimo from '../../../../fixtures/casos/investigacoes/2-legitimo.json';
 import suspeito from '../../../../fixtures/casos/investigacoes/3-suspeito.json';
 import { InvestigationPanel, type Cenario } from './panel';
 
-export const metadata: Metadata = { title: 'PegaFraude Shield · Investigação' };
+export const metadata: Metadata = { title: 'InfoScam Shield · Investigação' };
 
 /** Button tint from the expected verdict (OFICIAL reads as baixo). */
 const TOM: Record<EstadoVeredito, Risco> = { OFICIAL: 'baixo', NAO_FOI_POSSIVEL_CONFIRMAR: 'atencao', baixo: 'baixo', atencao: 'atencao', perigo: 'perigo' };
@@ -20,11 +20,11 @@ const CENARIOS: Cenario[] = [golpe, legitimo, suspeito].map((c) => {
 export default function InvestigacaoPage() {
   return (
     <div className="wide">
-      <p className="module-tag">PegaFraude Shield · visão do analista</p>
+      <p className="module-tag">InfoScam Shield · visão do analista</p>
       <h1>Para onde o dinheiro vai não se falsifica</h1>
       <p className="muted">
         Cruze o CNPJ que um site declara com o destinatário real do Pix. Cada etapa mostra só o que o motor do
-        PegaFraude encontrou, com a fonte de cada achado: o registro oficial assinado, o próprio BR Code ou o mundo
+        InfoScam encontrou, com a fonte de cada achado: o registro oficial assinado, o próprio BR Code ou o mundo
         fictício da demo (Receita, idade de domínio, TLS e DMARC simulados). Conta própria ou acesso demo em 1 clique, sem instalar nada. Para o investidor, a visão
         simples continua em <Link href="/verificar">Verificar</Link>.
       </p>

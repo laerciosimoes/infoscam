@@ -1,0 +1,7 @@
+{
+  "descricao": "Chave Pix oficial aleatória (EVP)",
+  "entrada": "Chave Pix oficial da tesouraria: 688c4b81-1d8b-45c2-96cb-97ab33a94490",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

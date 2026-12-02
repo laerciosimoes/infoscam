@@ -4,12 +4,12 @@ import { LinaPose } from '../lina-pose';
 import { Checklist, ModeloCard } from './checklist';
 import { AJUDA, ETAPAS, EVIDENCIAS, MODELOS, PAPEIS } from './roteiro';
 
-export const metadata: Metadata = { title: 'PegaFraude Sentinel · Roteiro de incidente' };
+export const metadata: Metadata = { title: 'InfoScam Sentinel · Roteiro de incidente' };
 
 export default function IncidentePage() {
   return (
     <>
-      <p className="module-tag">PegaFraude Sentinel · Antes de registrar</p>
+      <p className="module-tag">InfoScam Sentinel · Antes de registrar</p>
       <div className="hero">
         <LinaPose pose="alerta" />
         <h1>Golpe em andamento: os primeiros 30 minutos</h1>
@@ -46,7 +46,7 @@ export default function IncidentePage() {
         ))}
       </ul>
 
-      <h2>Como o PegaFraude ajuda em cada passo</h2>
+      <h2>Como o InfoScam ajuda em cada passo</h2>
       <div className="table-wrap card">
         <table className="sim">
           <thead>

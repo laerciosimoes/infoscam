@@ -1,45 +1,45 @@
 'use client';
 
 import Link from 'next/link';
-import { Show, SignOutButton, UserButton, useUser } from '@clerk/nextjs';
-import { DEMO_EXTERNAL_ID } from '@pegafraude/core/acesso';
-import { SIGN_IN_URL, SIGN_UP_URL } from '../lib/clerk-config';
+import { PAPEIS_DEMO, ROTULO_PAPEL, type PapelDemo } from '@pegafraude/core/acesso';
 
-/**
- * Header slot: "Entrar" and "Criar conta" when signed out, Clerk's user menu when signed in.
- * Client-side <Show> so the pages stay static (the server <Show> would read the session on every render).
- */
-export function AuthSlot() {
-  return (
-    <div className="auth-slot">
-      <Show when="signed-out">
-        <Link href={SIGN_IN_URL}>Entrar</Link>
-        <Link href={SIGN_UP_URL} className="auth-cta">
-          Criar conta
-        </Link>
-      </Show>
-      <Show when="signed-in">
-        <ContaAtual />
-      </Show>
-    </div>
-  );
+interface Props {
+  papelAtual: PapelDemo;
+  clerkEnabled?: boolean;
 }
 
 /**
- * The shared demo user gets no account management ("Manage account" would let one evaluator delete
- * the account, add a password or MFA, or revoke the others' sessions): only a label and sign-out.
+ * Header role selector: lets evaluators switch instantly between Investidor, Assessor and
+ * Analista SOC in 1 click without creating accounts or external logins (Edital 9.2-A(d)).
  */
-function ContaAtual() {
-  const { user } = useUser();
-  if (user?.externalId === DEMO_EXTERNAL_ID) {
-    return (
-      <>
-        <span className="muted">Analista demo</span>
-        <SignOutButton redirectUrl="/">
-          <button type="button">Sair do acesso demo</button>
-        </SignOutButton>
-      </>
-    );
-  }
-  return <UserButton />;
+export function AuthSlot({ papelAtual, clerkEnabled = false }: Props) {
+  return (
+    <div className="auth-slot" aria-label="Perfil de demonstração">
+      <span className="muted" style={{ fontSize: '0.8rem' }}>
+        Perfil demo:
+      </span>
+      <span className="row" style={{ gap: 6 }}>
+        {PAPEIS_DEMO.map((p) => {
+          const ativo = p === papelAtual;
+          return (
+            <a
+              key={p}
+              href={`/api/demo?papel=${p}`}
+              rel="nofollow"
+              className={ativo ? 'auth-cta' : undefined}
+              aria-current={ativo ? 'true' : undefined}
+              style={!ativo ? { fontSize: '0.82rem', padding: '3px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius)' } : { fontSize: '0.82rem' }}
+            >
+              {ROTULO_PAPEL[p]}
+            </a>
+          );
+        })}
+      </span>
+      {clerkEnabled && (
+        <Link href="/entrar" style={{ fontSize: '0.82rem' }}>
+          Conta Clerk
+        </Link>
+      )}
+    </div>
+  );
 }

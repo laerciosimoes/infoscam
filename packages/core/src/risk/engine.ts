@@ -36,6 +36,7 @@ export const SIGNALS = {
   dominio_tld_incomum: { grupo: 'dominio', peso: 5 },
   dominio_ip: { grupo: 'dominio', peso: 15, decisivo: 'atencao' },
   dominio_sem_consulta: { grupo: 'dominio', peso: 0 },
+  registro_item_revogado: { grupo: 'dominio', peso: 30, decisivo: 'perigo' },
   // Company identity (CNPJ)
   cnpj_invalido: { grupo: 'cnpj', peso: 20, decisivo: 'atencao' },
   cnpj_baixado: { grupo: 'cnpj', peso: 20, decisivo: 'atencao' },

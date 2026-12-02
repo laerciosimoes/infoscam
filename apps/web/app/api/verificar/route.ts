@@ -4,6 +4,7 @@ import {
   MAX_BODY_BYTES,
   MAX_INPUT_CHARS,
   parseVerifyRequest,
+  PINNED_MIN_VERSION,
   publicAnalysis,
   sentinelObservation,
 } from '@pegafraude/core';
@@ -42,7 +43,10 @@ export async function POST(request: Request) {
 
   try {
     const sessionSecret = getSessionSecret();
-    const result = await analyzeInput(req.entrada, getSignedRegistry(), new Date(), provider, { sessionSecret });
+    const result = await analyzeInput(req.entrada, getSignedRegistry(), new Date(), provider, {
+      sessionSecret,
+      minRegistryVersion: PINNED_MIN_VERSION,
+    });
     const obs = sentinelObservation(result);
     if (obs.tipo === 'registro_nao_confiavel') {
       console.error('[verificar] registry not trusted', result.registro);

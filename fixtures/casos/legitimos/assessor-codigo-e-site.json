@@ -1,0 +1,7 @@
+{
+  "descricao": "Código de sessão oficial combinado com site oficial",
+  "entrada": "Meu assessor confirmou o código IS-482913 após acessar https://aurora-ri.example.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

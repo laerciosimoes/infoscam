@@ -253,13 +253,21 @@ describe('shared log: incident merge (pure)', () => {
     expect(t.pending(i1)).toBe(0);
   });
 
-  it('mirror payload: events in order, latest state of each incident; the simulation reaches the shared store', async () => {
+  it('mirror payload: excludes simulated events/incidents so simulations cannot evict real shared evidence (AUD-005)', async () => {
     const s = new Sentinel();
-    const oc = CENARIOS.forca_bruta(s, T0);
-    const p = mirrorPayload(oc);
+    const simOc = CENARIOS.forca_bruta(s, T0);
+    const simPayload = mirrorPayload(simOc);
+    expect(simPayload.eventos).toHaveLength(0);
+    expect(simPayload.incidentes).toHaveLength(0);
+
+    const realOc = [
+      ...s.observeCodeChecks(IP, '/api/verificar', 3, T0, false),
+      ...s.observeCodeChecks(IP, '/api/verificar', 2, T0, false),
+    ];
+    const p = mirrorPayload(realOc);
     expect(p.eventos.length).toBeGreaterThan(0);
     expect(p.incidentes).toHaveLength(1);
-    expect(p.incidentes[0]!.simulado).toBe(true);
+    expect(p.incidentes[0]!.simulado).toBeUndefined();
     const b = new FakeBackend();
     await appendShared(b, GENESIS_HASH, p.eventos);
     await upsertShared(b, p.incidentes[0]!, p.incidentes[0]!.contagem);

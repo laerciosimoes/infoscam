@@ -1,0 +1,7 @@
+{
+  "descricao": "Site terceiro sem imitação de marca (pontuação abaixo de atenção)",
+  "entrada": "Veja as ofertas de roupas em https://moda-rapida-ofertas.example/verao.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

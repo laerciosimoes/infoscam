@@ -7,7 +7,7 @@ const path = resolve(__dirname, '../../../apps/web/app/metricas/metricas.json');
 
 describe('apps/web/app/metricas/metricas.json', () => {
   it('is up to date with the engine and fixtures/casos (run pnpm gen-metricas)', async () => {
-    const committed = readFileSync(path, 'utf8');
+    const committed = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
     const { metricas } = await computeMetricas();
     expect(committed, 'metricas.json is stale: run pnpm gen-metricas').toBe(renderMetricasJson(metricas));
   });

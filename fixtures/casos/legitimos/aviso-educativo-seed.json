@@ -1,0 +1,7 @@
+{
+  "descricao": "Lembrete educativo negando pedido de seed phrase",
+  "entrada": "Dica InfoScam: nunca compartilhe suas 12 palavras de recuperação com ninguém.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

@@ -1,23 +1,13 @@
-# Teste de carga (PegaFraude Sentinel)
+# Teste de carga (InfoScam Sentinel)
 
 Gerado por `pnpm carga <alvo>` (`scripts/carga.ts`, autocannon, MIT). O script recusa qualquer alvo que não seja
-`localhost`/`127.0.0.1`, `pegafraude.vercel.app`, um preview `pegafraude-*-laerciosimoes-projects.vercel.app` ou um host
-listado exatamente em `PEGAFRAUDE_CARGA_HOSTS`.
-
-Contas: toda rota de `/api/*` exige sessão do Clerk, menos `/api/registro` e `/api/demo`. Sem login, o tráfego para no proxy
-(`apps/web/proxy.ts`) com `401` antes de chegar ao Sentinel; a página inicial `/` continua pública. Para testar o
-Sentinel, entre no navegador e passe os cookies da sessão: `CARGA_COOKIE='__session=…; __client_uat=…' pnpm carga <alvo>`
-(copie logo antes de rodar: o token `__session` do Clerk vale cerca de 1 minuto; o valor nunca é impresso nem gravado
-neste relatório).
-
-> A medição abaixo é de 28/11/2026, **antes** do controle de acesso: as requisições anônimas ainda chegavam ao
-> Sentinel. Uma nova rodada sem `CARGA_COOKIE` mostraria `401` em `/api/verificar`; com `CARGA_COOKIE`, as
-> requisições voltam a chegar ao Sentinel.
+`localhost`/`127.0.0.1`, `infoscam.vercel.app`/`pegafraude.vercel.app`, seus previews ou um host listado exatamente em
+`INFOSCAM_CARGA_HOSTS` (ou `PEGAFRAUDE_CARGA_HOSTS`).
 
 - Alvo: `http://localhost:3123`
 - Início: 2026-11-28T20:05:19.428Z
 - Duração: 20 s; 20 conexões em `/api/verificar` e 5 em `/`
-- Cliente agressivo: `x-forwarded-for: 203.0.113.66`; visitante normal: `198.51.100.20` (faixas de documentação, RFC 5737; só contam como clientes distintos com `PEGAFRAUDE_TRUST_PROXY=1` no servidor)
+- Cliente agressivo: `x-forwarded-for: 203.0.113.66`; visitante normal: `198.51.100.20` (faixas de documentação, RFC 5737; só contam como clientes distintos com `INFOSCAM_TRUST_PROXY=1` no servidor)
 
 | Fluxo | Respostas | 2xx | 429 | 5xx | Outros | Erros de rede | p50 (ms) | p95 (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

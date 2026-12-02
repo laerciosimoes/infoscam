@@ -1,0 +1,7 @@
+{
+  "descricao": "Carteira da tesouraria e chave Pix oficial juntas",
+  "entrada": "Tesouraria oficial: 0xe4b5a0590002bc1c9d0e5f4fd98749ffd51d5451 · Pix: pix@aurora-investimentos.example",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

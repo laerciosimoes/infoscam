@@ -1,0 +1,7 @@
+{
+  "descricao": "CNPJ oficial informado sem pontuação",
+  "entrada": "Dados cadastrais Aurora Investimentos CNPJ 12345678000195.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

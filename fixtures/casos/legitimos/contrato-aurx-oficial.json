@@ -1,0 +1,7 @@
+{
+  "descricao": "Contrato oficial do token AURX na rede de teste",
+  "entrada": "Token AURX oficial na Sepolia: 0xc7d81f45db45ff1d48152320809bf3cedf2f58cb",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

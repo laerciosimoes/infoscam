@@ -1,17 +1,19 @@
 /**
  * Load-test target guard: only localhost or this project's own Vercel deployments
- * (pegafraude.vercel.app and pegafraude-*-laerciosimoes-projects.vercel.app previews), plus exact
- * hosts listed in PEGAFRAUDE_CARGA_HOSTS (comma-separated). Never anyone else's system.
+ * (infoscam.vercel.app / pegafraude.vercel.app and their previews), plus exact
+ * hosts listed in INFOSCAM_CARGA_HOSTS / PEGAFRAUDE_CARGA_HOSTS (comma-separated).
  */
 export type TargetCheck = { ok: true; url: URL } | { ok: false; motivo: string };
 
 const LOCAL = new Set(['localhost', '127.0.0.1']);
-const PRODUCAO = 'pegafraude.vercel.app';
+const PRODUCOES = new Set(['infoscam.vercel.app', 'pegafraude.vercel.app']);
 const PREVIEW_SUFIXO = '-laerciosimoes-projects.vercel.app';
 
 function isOwnPreview(host: string): boolean {
-  if (!host.startsWith('pegafraude-') || !host.endsWith(PREVIEW_SUFIXO)) return false;
-  const meio = host.slice('pegafraude-'.length, host.length - PREVIEW_SUFIXO.length);
+  if (!host.endsWith(PREVIEW_SUFIXO)) return false;
+  const prefix = host.startsWith('infoscam-') ? 'infoscam-' : host.startsWith('pegafraude-') ? 'pegafraude-' : null;
+  if (!prefix) return false;
+  const meio = host.slice(prefix.length, host.length - PREVIEW_SUFIXO.length);
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(meio);
 }
 
@@ -36,13 +38,13 @@ export function checkLoadTarget(raw: string, extraHosts: ReadonlySet<string> = n
   const host = url.hostname.toLowerCase();
   if (LOCAL.has(host)) return { ok: true, url };
   if (extraHosts.has(host)) return { ok: true, url };
-  const own = host === PRODUCAO || isOwnPreview(host);
+  const own = PRODUCOES.has(host) || isOwnPreview(host);
   if (own && url.protocol === 'https:' && (url.port === '' || url.port === '443')) return { ok: true, url };
   return {
     ok: false,
     motivo:
-      `"${host}" não é localhost nem um deploy deste projeto (${PRODUCAO} ou pegafraude-*${PREVIEW_SUFIXO}). ` +
+      `"${host}" não é localhost nem um deploy deste projeto (infoscam.vercel.app / pegafraude.vercel.app). ` +
       'Teste de carga só é permitido na nossa própria cópia: testar sistemas de terceiros é proibido pelo desafio e pode ser crime. ' +
-      'Outro host próprio: adicione-o exatamente em PEGAFRAUDE_CARGA_HOSTS.',
+      'Outro host próprio: adicione-o exatamente em INFOSCAM_CARGA_HOSTS.',
   };
 }

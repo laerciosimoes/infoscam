@@ -51,7 +51,7 @@ export function AppDemo({ assessores }: { assessores: Assessor[] }) {
       const res = await fetch(`/api/sessao?assessor=${encodeURIComponent(assessorId)}`, { cache: 'no-store', signal: ac.signal });
       const data = await res.json().catch(() => null);
       if (latest.current !== assessorId) return;
-      if (!res.ok || typeof data?.codigo !== 'string' || !/^PF-\d{6}$/.test(data.codigo)) {
+      if (!res.ok || typeof data?.codigo !== 'string' || !/^(?:IS|PF)-\d{6}$/.test(data.codigo)) {
         fail(typeof data?.erro === 'string' ? data.erro : FAIL);
         return;
       }

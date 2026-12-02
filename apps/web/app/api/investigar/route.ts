@@ -5,9 +5,11 @@ import {
   MAX_INVESTIGAR_BODY_BYTES,
   MSG_CORPO_GRANDE,
   parseInvestigacaoRequest,
+  PINNED_MIN_VERSION,
   sentinelObservation,
 } from '@pegafraude/core';
 import { readBodyCapped } from '@/lib/body';
+import { checkRoleAccess } from '@/lib/demo-role';
 import { getSignedRegistry } from '@/lib/registry';
 import { getSessionSecret } from '@/lib/session';
 import { guard, observe } from '@/lib/sentinel/limiter';
@@ -26,6 +28,9 @@ export async function POST(request: Request) {
   const { ipHash, blocked } = await guard(request, ROTA);
   if (blocked) return blocked;
 
+  const { denied } = checkRoleAccess(request, 'investigacao', ipHash, ROTA);
+  if (denied) return denied;
+
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > MAX_INVESTIGAR_BODY_BYTES) return TOO_LARGE();
 
@@ -43,6 +48,7 @@ export async function POST(request: Request) {
   try {
     const { resultado, analise } = await investigate(req.entrada, getSignedRegistry(), new Date(), provider, {
       sessionSecret: getSessionSecret(),
+      minRegistryVersion: PINNED_MIN_VERSION,
     });
     const obs = sentinelObservation(analise);
     if (obs.tipo === 'registro_nao_confiavel') {

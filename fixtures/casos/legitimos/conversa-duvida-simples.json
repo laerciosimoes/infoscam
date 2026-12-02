@@ -1,0 +1,7 @@
+{
+  "descricao": "Pergunta simples de investidor sem links ou dados suspeitos",
+  "entrada": "Bom dia, gostaria de saber o horário de funcionamento do atendimento.",
+  "esperado": {
+    "risco": "baixo"
+  }
+}
