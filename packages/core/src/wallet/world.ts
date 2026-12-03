@@ -34,6 +34,8 @@ export interface WalletState {
   permit2: Map<string, { valor: bigint; expiracao: bigint }>;
   /** `${collection}|${operator}` (lowercase) with setApprovalForAll = true. */
   operadores: Set<string>;
+  /** collection → number of items held, when read from the chain (ids may be only partly known). */
+  nftQuantidade?: Map<string, bigint>;
 }
 
 export interface World {
@@ -43,6 +45,10 @@ export interface World {
   /** address (lowercase) → token info. */
   tokens: Map<string, TokenInfo>;
   carteira: WalletState;
+  /** 'rede' when balances and permissions were read from a real chain; absent for the fixture world. */
+  fonte?: 'rede';
+  /** Block the real-chain state was read at. */
+  bloco?: bigint;
 }
 
 export const key = (a: string, b: string) => `${a.toLowerCase()}|${b.toLowerCase()}`;
@@ -152,5 +158,8 @@ export function collectionName(world: World, col: string): string {
 
 /** Number of NFT units the test wallet holds in a collection. */
 export function nftCount(world: World, col: string): bigint {
-  return [...(world.carteira.nfts.get(col.toLowerCase())?.values() ?? [])].reduce((a, b) => a + b, 0n);
+  const c = col.toLowerCase();
+  const known = [...(world.carteira.nfts.get(c)?.values() ?? [])].reduce((a, b) => a + b, 0n);
+  const held = world.carteira.nftQuantidade?.get(c);
+  return held !== undefined && held > known ? held : known;
 }

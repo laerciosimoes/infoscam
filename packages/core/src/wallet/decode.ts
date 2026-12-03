@@ -203,7 +203,7 @@ export function decodeCall(input: Extract<TxInput, { modo: 'chamada' }>, world: 
       const deadline = n(3);
       expirada = passed(deadline, nowS);
       if (expirada) notas.push(`o prazo da permissão ${NOTA_EXPIRADA}`);
-      if (dono !== W) notas.push(`a permissão é da carteira ${checksum(dono)}, não da sua carteira de teste`);
+      if (dono !== W) notas.push(`a permissão é da carteira ${checksum(dono)}, não da ${world.fonte === 'rede' ? 'carteira analisada' : 'sua carteira de teste'}`);
       return ok('permit', f.assinatura, [
         addrParam('owner', dono),
         addrParam('spender', a(1)),
@@ -344,13 +344,17 @@ export function decodeTypedData(input: Extract<TxInput, { modo: 'assinatura' }>,
     if (chainId === null) invalid(pt, 'domain.chainId', 'não é um número válido');
     if (chainId !== BigInt(world.chainId)) {
       base.outraRede = true;
-      notas.push(`assinatura para outra rede (chainId ${chainId}); esta demonstração só simula a rede de teste ${world.rede}`);
+      notas.push(
+        world.fonte === 'rede'
+          ? `assinatura para outra rede (chainId ${chainId}); a análise consultou a rede ${world.rede} (chainId ${world.chainId})`
+          : `assinatura para outra rede (chainId ${chainId}); esta demonstração só simula a rede de teste ${world.rede}`,
+      );
     }
   }
 
   const addrParam = (nome: string, v: string): Param => ({ nome, tipo: 'address', valor: checksum(v) });
   const ownerNote = (dono: string) => {
-    if (dono !== W) notas.push(`a assinatura é da carteira ${checksum(dono)}, não da sua carteira de teste`);
+    if (dono !== W) notas.push(`a assinatura é da carteira ${checksum(dono)}, não da ${world.fonte === 'rede' ? 'carteira analisada' : 'sua carteira de teste'}`);
   };
   const expiredNote = () => {
     const nota = `a assinatura ${NOTA_EXPIRADA}`;

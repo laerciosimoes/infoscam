@@ -43,6 +43,7 @@ function cloneState(s: WalletState): WalletState {
     permissoes: new Map(s.permissoes),
     permit2: new Map(s.permit2),
     operadores: new Set(s.operadores),
+    ...(s.nftQuantidade ? { nftQuantidade: new Map(s.nftQuantidade) } : {}),
   };
 }
 
@@ -173,7 +174,9 @@ export function simulate(decoded: Decoded, world: World, nome: Namer): Simulatio
           tipo: 'operador',
           render: (s) => {
             if (!s.operadores.has(k)) return 'sem acesso';
-            const n = [...(s.nfts.get(col)?.values() ?? [])].reduce((a, b) => a + b, 0n);
+            const known = [...(s.nfts.get(col)?.values() ?? [])].reduce((a, b) => a + b, 0n);
+            const held = s.nftQuantidade?.get(col);
+            const n = held !== undefined && held > known ? held : known;
             return n > 0n ? `pode mover TODOS os seus ${n} itens` : 'pode mover todos os itens da coleção';
           },
         });

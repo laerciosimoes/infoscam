@@ -12,6 +12,17 @@ export interface Example {
 }
 
 type Mode = 'chamada' | 'assinatura';
+type Fonte = 'demo' | 'rede';
+
+/** Networks the API can read (same list as REDES_REAIS in @infoscam/core). */
+const REDES: { id: string; nome: string }[] = [
+  { id: 'ethereum', nome: 'Ethereum' },
+  { id: 'base', nome: 'Base' },
+  { id: 'polygon', nome: 'Polygon' },
+  { id: 'arbitrum', nome: 'Arbitrum One' },
+  { id: 'sepolia', nome: 'Sepolia (teste)' },
+];
+const REDE_NOME: Record<string, string> = Object.fromEntries(REDES.map((r) => [r.id, r.nome]));
 
 const FAIL_CLOSED = 'Não foi possível analisar agora. Não assine nada e confirme pelo canal oficial.';
 
@@ -57,8 +68,11 @@ function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export function WalletChecker({ wallet, examples }: { wallet: WalletView; examples: Example[] }) {
+export function WalletChecker({ wallet, examples, liveExamples = [] }: { wallet: WalletView; examples: Example[]; liveExamples?: Example[] }) {
   const [mode, setMode] = useState<Mode>('chamada');
+  const [fonte, setFonte] = useState<Fonte>('demo');
+  const [carteira, setCarteira] = useState('');
+  const [rede, setRede] = useState('ethereum');
   const [para, setPara] = useState('');
   const [data, setData] = useState('');
   const [valor, setValor] = useState('');
@@ -91,6 +105,13 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
   }
 
   function fill(body: unknown) {
+    if (isObj(body) && isStr(body.carteira)) {
+      setFonte('rede');
+      setCarteira(body.carteira);
+      if (isStr(body.rede)) setRede(body.rede);
+    } else {
+      setFonte('demo');
+    }
     if (isObj(body) && 'typedData' in body) {
       setMode('assinatura');
       setTyped(JSON.stringify(body.typedData, null, 2));
@@ -103,14 +124,50 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
   }
 
   function manualBody(): unknown {
-    if (mode === 'assinatura') return { rede: 'sepolia', typedData: typed };
-    const b: Record<string, string> = { rede: 'sepolia', para: para.trim(), data: data.trim() || '0x' };
+    const alvo: Record<string, string> = fonte === 'rede' ? { rede, carteira: carteira.trim() } : { rede: 'sepolia' };
+    if (mode === 'assinatura') return { ...alvo, typedData: typed };
+    const b: Record<string, string> = { ...alvo, para: para.trim(), data: data.trim() || '0x' };
     if (valor.trim()) b.valor = valor.trim();
     return b;
   }
 
+  const semCarteira = fonte === 'rede' && !carteira.trim();
+
   return (
     <>
+      <div className="row" role="group" aria-label="Qual carteira analisar" style={{ marginBottom: 8 }}>
+        <button type="button" aria-pressed={fonte === 'demo'} className={fonte === 'demo' ? 'tab active' : 'tab'} onClick={() => setFonte('demo')}>
+          Carteira de teste (fictícia)
+        </button>
+        <button type="button" aria-pressed={fonte === 'rede'} className={fonte === 'rede' ? 'tab active' : 'tab'} onClick={() => setFonte('rede')}>
+          Minha carteira real (só leitura)
+        </button>
+      </div>
+      {fonte === 'rede' ? (
+        <div className="card">
+          <p className="muted" style={{ marginTop: 0 }}>
+            Cole o endereço público da sua carteira. Saldos, permissões e dados dos tokens são lidos da rede escolhida, e a
+            transação é executada em modo de simulação (<span className="mono">eth_call</span>). Nada é conectado, assinado ou
+            enviado, e nunca pedimos frase de recuperação nem senha.
+          </p>
+          <div className="fields">
+            <label>
+              <span className="muted">Endereço da carteira</span>
+              <input value={carteira} onChange={(e) => setCarteira(e.target.value)} placeholder="0x…" spellCheck={false} maxLength={64} className="mono" />
+            </label>
+            <label>
+              <span className="muted">Rede</span>
+              <select value={rede} onChange={(e) => setRede(e.target.value)}>
+                {REDES.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.nome}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+      ) : (
       <div className="card">
         <div className="row">
           <strong>{wallet.rotulo}</strong>
@@ -126,6 +183,7 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
           ))}
         </dl>
       </div>
+      )}
 
       <h2>Teste um exemplo</h2>
       <div className="row examples">
@@ -143,6 +201,26 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
           </button>
         ))}
       </div>
+      {liveExamples.length > 0 && (
+        <>
+          <p className="muted" style={{ margin: '12px 0 6px' }}>Na rede real, com uma carteira pública de exemplo:</p>
+          <div className="row examples">
+            {liveExamples.map((ex) => (
+              <button
+                key={ex.label}
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  fill(ex.body);
+                  void submit(ex.body);
+                }}
+              >
+                {ex.label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       <h2>Ou cole o que a carteira pediu</h2>
       <div className="row" role="group" aria-label="Tipo de pedido" style={{ marginBottom: 8 }}>
@@ -181,7 +259,7 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
           </label>
         )}
         <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
-          <button className="primary" type="submit" disabled={loading || (mode === 'chamada' ? !para.trim() : !typed.trim())}>
+          <button className="primary" type="submit" disabled={loading || semCarteira || (mode === 'chamada' ? !para.trim() : !typed.trim())}>
             {loading ? 'Analisando…' : 'Ver o que acontece'}
           </button>
         </div>
@@ -221,6 +299,9 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
             </div>
 
             {result.falharia && <p className="error">Esta transação falharia na rede: veja os motivos acima.</p>}
+            {result.execucao?.recusada && !result.falharia && (
+              <p className="error">Simulada agora na rede, esta transação seria recusada: {result.execucao.motivo ?? 'execução revertida'}.</p>
+            )}
 
             <div className="card">
               <h3 className="card-title">O que {result.tipo === 'assinatura' ? 'você assinaria' : 'a transação chama'}</h3>
@@ -250,7 +331,11 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
             </div>
 
             <div className="card">
-              <h3 className="card-title">Na sua carteira de teste: antes e depois</h3>
+              <h3 className="card-title">
+                {result.fonte === 'rede'
+                  ? `Na sua carteira (${REDE_NOME[result.rede] ?? result.rede}): antes e depois`
+                  : 'Na sua carteira de teste: antes e depois'}
+              </h3>
               {result.efeitos.length === 0 ? (
                 <p className="muted">Nenhum saldo ou permissão da sua carteira muda.</p>
               ) : (
@@ -284,8 +369,10 @@ export function WalletChecker({ wallet, examples }: { wallet: WalletView; exampl
             <p className="muted" style={{ fontSize: '0.85rem' }}>
               Registro oficial v{result.registro.versao ?? '?'} ·{' '}
               {result.registro.assinatura_valida ? 'assinatura válida' : 'assinatura NÃO confere'}
-              {result.registro.assinatura_valida && !result.registro.dentro_da_validade ? ' · fora da validade' : ''} · carteira e
-              saldos fictícios, simulação sem rede
+              {result.registro.assinatura_valida && !result.registro.dentro_da_validade ? ' · fora da validade' : ''} ·{' '}
+              {result.fonte === 'rede'
+                ? `saldos e permissões lidos da rede ${REDE_NOME[result.rede] ?? result.rede} no bloco ${result.bloco ?? '?'}; nada foi assinado ou enviado`
+                : 'carteira e saldos fictícios, simulação sem rede'}
             </p>
             {result.risco !== 'baixo' && (
               <ReportButton

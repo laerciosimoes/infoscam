@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { TxInput, TypedDataInput } from './decode';
 import { checkAddress } from './format';
 import { MAX_TX_BODY_BYTES, MAX_TX_DATA_CHARS } from './limits';
+import { REDES_REAIS } from './live-world';
 
 export { MAX_TX_BODY_BYTES, MAX_TX_DATA_CHARS };
 
@@ -20,9 +21,12 @@ const address = (campo: string) =>
   });
 
 const rede = z
-  .literal('sepolia', { error: 'esta demonstração só simula a rede de teste "sepolia"' })
+  .enum(REDES_REAIS, { error: `rede não suportada; use uma destas: ${REDES_REAIS.join(', ')}` })
   .optional()
   .default('sepolia');
+
+/** The user's own wallet: when present, balances and permissions are read from the real chain. */
+const carteira = address('carteira').optional();
 
 const hexData = z
   .string({ error: 'o campo "data" deve ser um texto hexadecimal 0x…' })
@@ -49,6 +53,7 @@ const valor = z
 
 const callSchema = z.object({
   rede,
+  carteira,
   para: address('para'),
   data: hexData.optional().default('0x'),
   valor: valor.optional().default(0n),
@@ -63,12 +68,16 @@ const typedDataSchema = z.object({
 
 const signatureSchema = z.object({
   rede,
+  carteira,
   typedData: z.union([z.string().max(MAX_TX_DATA_CHARS, MSG_TOO_LONG), z.record(z.string(), z.unknown())], {
     error: 'o campo "typedData" deve ser o JSON EIP-712 da assinatura',
   }),
 });
 
-export type ParsedTxRequest = { ok: true; input: TxInput } | { ok: false; erro: string };
+export type ParsedTxRequest = { ok: true; input: TxInput; carteira: string | null } | { ok: false; erro: string };
+
+export const MSG_REDE_SEM_CARTEIRA =
+  'a demonstração com carteira fictícia só roda na rede de teste "sepolia"; para outra rede, informe o endereço da sua carteira em "carteira"';
 
 /** Lowercases every well-formed address string so viem's strict checksum check matches our rule. */
 function normalizeAddresses(v: unknown, depth = 0): unknown {
@@ -118,10 +127,16 @@ export function parseTxRequest(raw: string): ParsedTxRequest {
     } catch {
       return { ok: false, erro: 'dados de assinatura EIP-712 inválidos: os tipos e os valores não conferem' };
     }
-    return { ok: true, input: { modo: 'assinatura', rede: s.data.rede, typedData } };
+    if (s.data.rede !== 'sepolia' && !s.data.carteira) return { ok: false, erro: MSG_REDE_SEM_CARTEIRA };
+    return { ok: true, input: { modo: 'assinatura', rede: s.data.rede, typedData }, carteira: s.data.carteira?.toLowerCase() ?? null };
   }
 
   const c = callSchema.safeParse(json);
   if (!c.success) return { ok: false, erro: firstIssue(c.error) };
-  return { ok: true, input: { modo: 'chamada', rede: c.data.rede, para: c.data.para, data: c.data.data as Hex, valor: c.data.valor } };
+  if (c.data.rede !== 'sepolia' && !c.data.carteira) return { ok: false, erro: MSG_REDE_SEM_CARTEIRA };
+  return {
+    ok: true,
+    input: { modo: 'chamada', rede: c.data.rede, para: c.data.para, data: c.data.data as Hex, valor: c.data.valor },
+    carteira: c.data.carteira?.toLowerCase() ?? null,
+  };
 }

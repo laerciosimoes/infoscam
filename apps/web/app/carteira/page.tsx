@@ -22,6 +22,33 @@ const EXAMPLES: Example[] = [
   { label: 'Revogar permissão', body: revogar.entrada },
 ];
 
+/**
+ * Real-chain examples: USDC on Ethereum, from a public exchange hot wallet (an organization's
+ * address, public on any block explorer), to an address that is not in the registry.
+ */
+const CARTEIRA_PUBLICA = '0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43';
+const USDC_ETHEREUM = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
+const LIVE_EXAMPLES: Example[] = [
+  {
+    label: 'Aprovação ilimitada de USDC (Ethereum)',
+    body: {
+      rede: 'ethereum',
+      carteira: CARTEIRA_PUBLICA,
+      para: USDC_ETHEREUM,
+      data: '0x095ea7b30000000000000000000000001234567890abcdef1234567890abcdef12345678ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
+    },
+  },
+  {
+    label: 'Envio de 1.000 USDC (Ethereum)',
+    body: {
+      rede: 'ethereum',
+      carteira: CARTEIRA_PUBLICA,
+      para: USDC_ETHEREUM,
+      data: '0xa9059cbb0000000000000000000000001234567890abcdef1234567890abcdef12345678000000000000000000000000000000000000000000000000000000003b9aca00',
+    },
+  },
+];
+
 export default function CarteiraPage() {
   return (
     <>
@@ -29,10 +56,11 @@ export default function CarteiraPage() {
       <h1>Antes de assinar</h1>
       <p className="muted">
         A carteira mostra hexadecimal; aqui você vê o que a transação faria de verdade: o que sai da carteira, para
-        quem e que permissão fica concedida. Tudo roda sobre uma carteira de teste fictícia: nada é conectado,
-        assinado ou enviado a nenhuma rede.
+        quem e que permissão fica concedida. Use a carteira de teste fictícia ou cole o endereço público da sua
+        carteira: aí os saldos e permissões são lidos da rede de verdade (Ethereum, Base, Polygon, Arbitrum ou
+        Sepolia). Em nenhum caso algo é conectado, assinado ou enviado.
       </p>
-      <WalletChecker wallet={walletView()} examples={EXAMPLES} />
+      <WalletChecker wallet={walletView()} examples={EXAMPLES} liveExamples={LIVE_EXAMPLES} />
     </>
   );
 }
