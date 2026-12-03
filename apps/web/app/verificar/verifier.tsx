@@ -101,6 +101,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
   const [erro, setErro] = useState<string | null>(null);
   const [feito, setFeito] = useState<{ em: Date; ms: number } | null>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
+  const [exemplo, setExemplo] = useState('');
 
   function pickExample(value: string) {
     // Fill only: the check runs when the person presses Verificar, like with their own text.
@@ -166,14 +167,47 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
           void verify(entrada);
         }}
       >
-        <label htmlFor="entrada" className="muted" style={{ display: 'block', marginBottom: 4 }}>
-          O que você recebeu
-        </label>
+        <div className="entrada-head">
+          <label htmlFor="entrada" className="muted">
+            O que você recebeu
+          </label>
+          <select
+            className="exemplo-select"
+            aria-label="Preencher com um exemplo"
+            aria-describedby="exemplo-nota"
+            value={exemplo}
+            disabled={loading}
+            onChange={(e) => {
+              const v = e.target.value;
+              setExemplo(v);
+              if (v) pickExample(v);
+            }}
+          >
+            <option value="">Usar um exemplo…</option>
+            <optgroup label="Dados reais · consulta ao vivo (RDAP e Receita)">
+              {REAL_EXAMPLES.map((ex) => (
+                <option key={ex.label} value={ex.value}>
+                  {ex.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Empresa fictícia da demo · Aurora Investimentos">
+              {EXAMPLES.map((ex) => (
+                <option key={ex.label} value={ex.value}>
+                  {ex.label}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </div>
         <textarea
           id="entrada"
           value={entrada}
           maxLength={MAX_CHARS}
-          onChange={(e) => setEntrada(e.target.value)}
+          onChange={(e) => {
+            setEntrada(e.target.value);
+            setExemplo('');
+          }}
           placeholder="Ex.: https://www.aurora-investimentos.example/resgate"
         />
         <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
@@ -182,35 +216,14 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
             {loading ? 'Verificando…' : 'Verificar'}
           </button>
         </div>
+        <p id="exemplo-nota" className="muted exemplo-nota" aria-live="polite">
+          {exemplo
+            ? EXAMPLES.some((ex) => ex.value === exemplo)
+              ? 'Exemplo da empresa fictícia (Aurora): os endereços .example não existem na internet. Clique em Verificar.'
+              : 'Exemplo com dados reais: consultado ao vivo no RDAP e na Receita Federal. Clique em Verificar.'
+            : ''}
+        </p>
       </form>
-
-      <h2>Teste um exemplo</h2>
-      <p className="muted" style={{ margin: '0 0 8px', fontSize: '0.9rem' }}>
-        O exemplo só preenche o campo; a verificação roda quando você clica em <strong>Verificar</strong>.
-      </p>
-      <h3 className="card-title" style={{ marginTop: 16 }}>Dados reais, consultados na hora</h3>
-      <p className="muted" style={{ margin: '0 0 8px', fontSize: '0.85rem' }}>
-        Marcas, domínios e CNPJs de verdade: a idade do domínio vem do RDAP e os dados da empresa, da Receita Federal.
-      </p>
-      <div className="row examples">
-        {REAL_EXAMPLES.map((ex) => (
-          <button key={ex.label} type="button" disabled={loading} onClick={() => pickExample(ex.value)}>
-            {ex.label}
-          </button>
-        ))}
-      </div>
-      <h3 className="card-title" style={{ marginTop: 16 }}>Empresa fictícia da demo (Aurora Investimentos S.A.)</h3>
-      <p className="muted" style={{ margin: '0 0 8px', fontSize: '0.85rem' }}>
-        Conferidos contra o registro oficial assinado da Aurora. Os domínios <span className="mono">.example</span> são
-        reservados e não existem na internet: a idade e os dados deles vêm do mundo de demonstração.
-      </p>
-      <div className="row examples">
-        {EXAMPLES.map((ex) => (
-          <button key={ex.label} type="button" disabled={loading} onClick={() => pickExample(ex.value)}>
-            {ex.label}
-          </button>
-        ))}
-      </div>
 
       <section aria-live="polite">
         {erro && <p className="error">{erro}</p>}

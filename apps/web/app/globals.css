@@ -440,3 +440,15 @@ table.inv-table th { white-space: nowrap; }
 }
 .aviso-ficticio strong { color: var(--warning); }
 .inv-cenario.tom-real { border-color: color-mix(in oklab, var(--primary) 50%, var(--border)); border-left-color: var(--primary-text); }
+/* Verificar: label + example picker above the textarea */
+.entrada-head { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
+.exemplo-select {
+  appearance: none; -webkit-appearance: none; min-height: 36px; padding: 6px 34px 6px 12px; font-size: 0.9rem; cursor: pointer;
+  color: var(--foreground); background-color: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.exemplo-select:hover:not(:disabled) { border-color: var(--primary-text); }
+.exemplo-select option, .exemplo-select optgroup { background: var(--card); color: var(--foreground); }
+@media (max-width: 480px) { .exemplo-select { width: 100%; } }
+.exemplo-nota { margin: 6px 0 0; font-size: 0.85rem; min-height: 1.3em; }
