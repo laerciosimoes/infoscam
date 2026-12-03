@@ -2,6 +2,8 @@
 
 **Transformar a confiança digital em algo verificável.**
 
+**Demonstração pública:** https://infoscam.vercel.app (abre direto no navegador, sem instalação nem cadastro).
+
 O **InfoScam** é uma plataforma de verificação criptográfica de canais, análise determinística de risco antifraude e proteção de infraestrutura off-chain para operações financeiras e ativos digitais. O sistema permite confirmar, em segundos, se um link, CNPJ, chave Pix, endereço de carteira, código de sessão, comunicado oficial ou transação Web3 é autêntico e autorizado, comparando cada elemento com um registro institucional assinado digitalmente (`Ed25519` v3 com revogação ativa e proteção anti-rollback).
 
 > **Ambiente de demonstração com dados sintéticos:** A instituição **Aurora Investimentos S.A.**, os domínios `.example`, o CNPJ `12.345.678/0001-95` (dígitos verificadores válidos para teste), as chaves Pix, os endereços de carteira/contrato (estilo Sepolia testnet), os códigos de sessão e o serviço **Aurora Ledger Bridge** existem exclusivamente para simulação local e demonstração funcional.

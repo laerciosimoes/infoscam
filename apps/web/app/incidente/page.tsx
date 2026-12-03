@@ -17,7 +17,7 @@ export default function IncidentePage() {
       <p className="muted">
         Roteiro de resposta da empresa quando um golpe usa a sua marca. Os modelos estão prontos para copiar e completar.
         Nada é enviado por esta página: as marcações ficam só neste navegador. Versão em texto:{' '}
-        <a href="https://github.com/laerciosimoes/pegafraude/blob/main/docs/roteiro-30-min.md">docs/roteiro-30-min.md</a>.
+        <a href="https://github.com/laerciosimoes/infoscam/blob/main/docs/roteiro-30-min.md">docs/roteiro-30-min.md</a>.
       </p>
 
       <h2>Papéis</h2>

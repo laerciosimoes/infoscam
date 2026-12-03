@@ -82,7 +82,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {l.label}
             </Link>
           ))}
-          <a href="https://github.com/laerciosimoes/pegafraude">Código</a>
+          <a href="https://github.com/laerciosimoes/infoscam">Código</a>
         </nav>
       </footer>
     </>
