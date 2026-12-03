@@ -152,6 +152,48 @@ describe('consultas reais (RDAP e BrasilAPI)', () => {
     expect(vistos.every((v) => v.ua?.startsWith('InfoScam/'))).toBe(true);
     expect(parseOpenCnpj('18236120000158', null)).toBeNull();
   });
+
+  it('pergunta também à OpenCNPJ quando a BrasilAPI demora, e fica com a primeira resposta válida', async () => {
+    const fakeFetch = ((url: string) => {
+      if (url.includes('brasilapi')) return new Promise<Response>(() => {}); // never answers
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            razao_social: 'NU PAGAMENTOS S.A.',
+            nome_fantasia: '',
+            situacao_cadastral: 'Ativa',
+            data_inicio_atividade: '2013-06-04',
+            cnae_principal: '6619399',
+            cnaes: [],
+          }),
+          { status: 200 },
+        ),
+      );
+    }) as unknown as typeof fetch;
+    const t0 = Date.now();
+    const info = await createLiveProvider({ fetch: fakeFetch, hedgeMs: 20 }).cnpjInfo('18236120000158');
+    expect(info?.fonte).toBe('Receita Federal via OpenCNPJ');
+    expect(Date.now() - t0).toBeLessThan(500);
+  });
+
+  it('não pergunta à OpenCNPJ quando a BrasilAPI responde rápido', async () => {
+    const urls: string[] = [];
+    const fakeFetch = (async (url: string) => {
+      urls.push(url);
+      return new Response(
+        JSON.stringify({
+          razao_social: 'NU PAGAMENTOS S.A.',
+          descricao_situacao_cadastral: 'ATIVA',
+          data_inicio_atividade: '2013-06-04',
+          cnae_fiscal: 6619399,
+        }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+    const info = await createLiveProvider({ fetch: fakeFetch }).cnpjInfo('18236120000158');
+    expect(info?.fonte).toBe('Receita Federal via BrasilAPI');
+    expect(urls).toEqual(['https://brasilapi.com.br/api/cnpj/v1/18236120000158']);
+  });
 });
 
 describe('origem da consulta no resultado', () => {

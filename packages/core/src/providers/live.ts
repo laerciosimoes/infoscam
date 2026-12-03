@@ -18,6 +18,8 @@ export interface LiveProviderOptions {
   /** Max cached entries per kind. Default 500. */
   cacheMax?: number;
   now?: () => number;
+  /** How long BrasilAPI gets alone before OpenCNPJ is asked too. Default 1 s. */
+  hedgeMs?: number;
 }
 
 const HOST_RE = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -100,6 +102,21 @@ export function parseOpenCnpj(cnpj: string, body: unknown): CnpjInfo | null {
 
 const withFonte = (info: CnpjInfo | null, fonte: string): CnpjInfo | null => (info ? { ...info, fonte } : null);
 
+/** First answer that carries data; when none does, null (notFound if any source said 404). */
+function firstValid(ps: Promise<{ info: CnpjInfo | null; status: number }>[]): Promise<{ info: CnpjInfo | null; notFound: boolean }> {
+  return new Promise((resolve) => {
+    let pending = ps.length;
+    let notFound = false;
+    for (const p of ps) {
+      void p.then((a) => {
+        if (a.info) return resolve({ info: a.info, notFound: false });
+        if (a.status === 404) notFound = true;
+        if (--pending === 0) resolve({ info: null, notFound });
+      });
+    }
+  });
+}
+
 class TtlCache<T> {
   private readonly m = new Map<string, { at: number; v: T }>();
   constructor(
@@ -132,6 +149,7 @@ export function createLiveProvider(opts: LiveProviderOptions = {}): WorldProvide
   const max = opts.cacheMax ?? 500;
   const domains = new TtlCache<DomainInfo | null>(ttl, max, now);
   const cnpjs = new TtlCache<CnpjInfo | null>(ttl, max, now);
+  const hedgeMs = opts.hedgeMs ?? 1000;
 
   async function getJson(url: string, signal?: AbortSignal): Promise<{ status: number; body: unknown }> {
     const res = await doFetch(url, { signal, headers: { accept: 'application/rdap+json, application/json', 'user-agent': USER_AGENT }, redirect: 'follow' });
@@ -158,14 +176,28 @@ export function createLiveProvider(opts: LiveProviderOptions = {}): WorldProvide
       if (!url || !url2) return null;
       const hit = cnpjs.get(cnpj);
       if (hit) return hit.v;
-      const first = await getJson(url, signal).catch(() => ({ status: 0, body: null }));
-      let info = withFonte(parseBrasilApi(cnpj, first.body), 'Receita Federal via BrasilAPI');
-      let notFound = first.status === 404;
-      if (!info && !notFound) {
-        // BrasilAPI down or rate-limited: ask the second source.
-        const second = await getJson(url2, signal);
-        info = withFonte(parseOpenCnpj(cnpj, second.body), 'Receita Federal via OpenCNPJ');
-        notFound = second.status === 404;
+      // BrasilAPI first. If it fails, refuses (429) or is still silent after hedgeMs, OpenCNPJ is
+      // asked too and the first valid answer wins: a slow first source no longer eats the whole budget.
+      type Answer = { info: CnpjInfo | null; status: number };
+      const ask = (u: string, parse: (c: string, b: unknown) => CnpjInfo | null, fonte: string): Promise<Answer> =>
+        getJson(u, signal).then(
+          (r) => ({ info: withFonte(parse(cnpj, r.body), fonte), status: r.status }),
+          () => ({ info: null, status: 0 }),
+        );
+      const first = ask(url, parseBrasilApi, 'Receita Federal via BrasilAPI');
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const early = await Promise.race([first, new Promise<null>((r) => (timer = setTimeout(() => r(null), hedgeMs)))]);
+      clearTimeout(timer);
+      let info: CnpjInfo | null;
+      let notFound: boolean;
+      if (early && (early.info || early.status === 404)) {
+        info = early.info;
+        notFound = early.status === 404;
+      } else {
+        const second = ask(url2, parseOpenCnpj, 'Receita Federal via OpenCNPJ');
+        const answers = await firstValid([first, second]);
+        info = answers.info;
+        notFound = answers.notFound;
       }
       if (info || notFound) cnpjs.set(cnpj, info);
       return info;
