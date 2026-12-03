@@ -314,7 +314,7 @@ describe('review fixes', () => {
     const receita = r.etapas.find((e) => e.id === 'receita')!;
     expect(receita.status).toBe('alerta');
     expect(receita.achados).toContainEqual(
-      expect.objectContaining({ texto: 'CNPJ anunciado não consta na base da Receita (mundo fictício da demo)', severidade: 'Alta' }),
+      expect.objectContaining({ texto: 'CNPJ anunciado não encontrado na Receita Federal nem no mundo fictício da demo', severidade: 'Alta' }),
     );
   });
 
