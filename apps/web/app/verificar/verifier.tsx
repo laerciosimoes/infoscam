@@ -235,6 +235,14 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                 )}
               </div>
             </div>
+            {result.ficticio && (
+              <p className="aviso-ficticio" role="note">
+                <strong>Dados fictícios da demo.</strong> Parte deste resultado vem da Aurora Investimentos, empresa
+                fictícia criada para a demonstração, ou de um endereço <span className="mono">.example</span>, que não
+                existe na internet. Para uma consulta ao vivo, use os exemplos de dados reais ou digite um site ou CNPJ de
+                verdade.
+              </p>
+            )}
             {result.mensagem && <p className="muted">{capitalize(result.mensagem)}.</p>}
             {result.itens.map((item, i) => (
               <div className="card item" key={`${item.tipo}-${item.valor}-${i}`}>

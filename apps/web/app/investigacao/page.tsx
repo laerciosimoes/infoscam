@@ -12,10 +12,28 @@ export const metadata: Metadata = { title: 'InfoScam Shield · Investigação' }
 const TOM: Record<EstadoVeredito, Risco> = { OFICIAL: 'baixo', NAO_FOI_POSSIVEL_CONFIRMAR: 'atencao', baixo: 'baixo', atencao: 'atencao', perigo: 'perigo' };
 
 /** The same fixtures packages/core/test/investigate.test.ts asserts (expected verdict and titularidade). */
-const CENARIOS: Cenario[] = [golpe, legitimo, suspeito].map((c) => {
+const FICTICIOS: Cenario[] = [golpe, legitimo, suspeito].map((c) => {
   const estado = c.esperado.estado as EstadoVeredito;
   return { titulo: c.titulo, descricao: c.descricao, tom: TOM[estado] ?? 'atencao', entrada: c.entrada };
 });
+
+/** Real companies and addresses: answered live by RDAP and the Receita Federal, no demo data. */
+const REAIS: Cenario[] = [
+  {
+    titulo: 'Empresa real: site e CNPJ do Nubank',
+    descricao: 'Consulta ao vivo: idade do domínio no RDAP do registro.br e dados da empresa na Receita Federal.',
+    tom: 'real',
+    entrada: { url: 'https://www.nubank.com.br', cnpj: '18.236.120/0001-58' },
+  },
+  {
+    titulo: 'Golpe com marca real',
+    descricao: 'Site que usa o nome Nubank num domínio que não é dele, declarando o CNPJ verdadeiro do banco.',
+    tom: 'real',
+    entrada: { url: 'https://nubank-desbloqueio.com/regularizar', cnpj: '18.236.120/0001-58' },
+  },
+];
+
+const CENARIOS: Cenario[] = [...REAIS, ...FICTICIOS];
 
 export default function InvestigacaoPage() {
   return (

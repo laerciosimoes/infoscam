@@ -9,6 +9,7 @@ import type { Entity } from './detect/extract';
 import { normalizeLinkHost } from './detect/normalize';
 import { linaMessage, type Situacao } from './lina/templates';
 import { runOracle, type OracleOptions, type OracleResult, type ResultItem } from './oracle';
+import { FONTE_DEMO } from './providers/fixture';
 import type { CnpjInfo, DomainInfo, WorldProvider } from './providers/types';
 import type { SignedRegistry } from './registry/types';
 import { maxRisco, MIXED_MESSAGE, scoreItem, summarize, UNCONFIRMED, type Risco } from './risk/engine';
@@ -25,6 +26,12 @@ export interface AnalysisResult {
   geral: { risco: Risco; lina: string; motivos: string[] };
   registro: OracleResult['registro'];
   mensagem?: string;
+  /**
+   * True when the answer rests on the fictional demo world: the demo company's signed registry (its
+   * name, OFICIAL or revoked items, session codes, communications), a reserved .example address, or
+   * a fact from the demo fixtures. Absent when everything checked is real.
+   */
+  ficticio?: true;
   /** Internal only (tests, metrics). Never sent to the public: use publicAnalysis(). */
   pontuacao: { geral: number; itens: (number | null)[] };
   /**
@@ -232,6 +239,20 @@ export async function analyzeInput(
     sinais: { texto: txt, itens: scoredItems.map((x) => x.signals) },
   };
   if (oracle.mensagem) result.mensagem = oracle.mensagem;
+  if (
+    brandClaimed ||
+    result.itens.some(
+      (i) =>
+        i.veredito === 'OFICIAL' ||
+        i.revogado ||
+        i.tipo === 'codigo' ||
+        i.tipo === 'comunicado' ||
+        /\.example\b/i.test(i.valor) ||
+        i.consulta?.fonte === FONTE_DEMO,
+    )
+  ) {
+    result.ficticio = true;
+  }
   return result;
 }
 

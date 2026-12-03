@@ -154,6 +154,8 @@ export interface Investigacao {
   telefone: { informado: boolean; nota: string };
   registro: AnalysisResult['registro'];
   mensagem?: string;
+  /** Some finding comes from the fictional demo world (see AnalysisResult.ficticio). */
+  ficticio?: true;
   auditoria: {
     /** SHA-256 (hex) of canonicalize(this result without auditoria.sha256). */
     sha256: string;
@@ -736,6 +738,11 @@ export async function investigate(
     telefone: { informado: !!entrada.telefone, nota: NOTA_TELEFONE },
     registro: analise.registro,
     ...(analise.mensagem ? { mensagem: analise.mensagem } : {}),
+    ...(analise.ficticio ||
+    etapas.some((e) => e.achados.some((a) => a.fonte === FONTE_MUNDO)) ||
+    evidenciasUnicas.some((e) => e.fonte === FONTE_MUNDO)
+      ? { ficticio: true as const }
+      : {}),
     auditoria: {
       algoritmo: 'SHA-256 do JSON canônico (sem o campo auditoria.sha256)' as const,
       emitidoEm: now.toISOString(),
