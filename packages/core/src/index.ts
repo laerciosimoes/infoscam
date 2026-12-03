@@ -79,7 +79,9 @@ export {
 } from './wallet/assess';
 export { decodeTransaction, TxInputError, type TxInput, type TxKind, type Decoded, type Effect, type Param, type TypedDataInput } from './wallet/decode';
 export { simulate, type SimRow, type Simulation } from './wallet/simulate';
-export { parseTxRequest, MAX_TX_DATA_CHARS, MAX_TX_BODY_BYTES, MSG_BODY_TOO_LARGE, type ParsedTxRequest } from './wallet/request';
+export { parseTxRequest, MAX_TX_DATA_CHARS, MAX_TX_BODY_BYTES, MSG_BODY_TOO_LARGE, MSG_REDE_SEM_CARTEIRA, type ParsedTxRequest } from './wallet/request';
+export { assessTransactionLive, MOTIVO_REDE_RECUSA, redeNome } from './wallet/assess-live';
+export { createRpcReader, loadLiveWorld, REDES, REDES_REAIS, PERMIT2, type ChainReader, type RedeReal, type LiveWorld } from './wallet/live-world';
 export { loadWorld, walletView, type World, type WalletView, type TokenInfo } from './wallet/world';
 export {
   MAX_UINT256,

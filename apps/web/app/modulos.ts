@@ -83,7 +83,7 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     curto: 'SafeSign',
     papel: 'Proteção antes da assinatura',
     descricao:
-      'Traduz a transação ou assinatura para português: o que sai da carteira, para quem e que permissão fica. Aponta aprovações ilimitadas e contratos fora do registro, numa carteira de teste.',
+      'Traduz a transação ou assinatura para português: o que sai da carteira, para quem e que permissão fica. Aponta aprovações ilimitadas e contratos fora do registro, na carteira de teste ou na sua carteira real (só leitura, em Ethereum, Base, Polygon, Arbitrum ou Sepolia).',
     links: [{ href: '/carteira', label: 'Antes de assinar' }],
   },
   sentinel: {

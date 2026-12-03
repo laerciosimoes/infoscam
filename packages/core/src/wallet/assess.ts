@@ -31,6 +31,12 @@ export interface TxAssessment {
   motivos: string[];
   lina: string;
   registro: { versao: number | null; assinatura_valida: boolean; dentro_da_validade: boolean };
+  /** 'demo': fictional test wallet; 'rede': balances and permissions read from a real chain. */
+  fonte: 'demo' | 'rede';
+  /** Block the real-chain state was read at (decimal), or null for the demo. */
+  bloco: string | null;
+  /** eth_call of the transaction from the wallet, on the real chain (calls only); null when not run. */
+  execucao: { recusada: boolean; motivo?: string } | null;
   /** Internal only (tests, metrics). Never sent to the public: use publicTxAssessment(). */
   pontuacao: number;
 }
@@ -283,7 +289,8 @@ export function assessTransaction(
     falharia: sim.falharia,
     registroNaoConfirmado: !trusted,
     contexto: { contratoDesconhecido, outraRede: decoded.outraRede, semChainId: decoded.semChainId },
-    empresa: trusted ? brand.displayName || undefined : undefined,
+    // On a real chain the demo institution is not the counterparty: Lina speaks generically.
+    empresa: trusted && world.fonte !== 'rede' ? brand.displayName || undefined : undefined,
   });
 
   return {
@@ -304,6 +311,9 @@ export function assessTransaction(
       assinatura_valida: check.signatureValid,
       dentro_da_validade: check.ok,
     },
+    fonte: world.fonte === 'rede' ? 'rede' : 'demo',
+    bloco: world.bloco !== undefined ? world.bloco.toString() : null,
+    execucao: null,
     pontuacao: scored.score,
   };
 }
