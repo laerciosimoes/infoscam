@@ -56,6 +56,18 @@ export { textSignals } from './analyzers/text';
 export { parseBrCode, buildBrCode, crc16, type BrCode } from './analyzers/brcode';
 export { linaMessage, linaTransacao, type Situacao, type LinaInput, type LinaTransacaoInput, type AcaoTransacao } from './lina/templates';
 export { createFixtureProvider, type FixtureProviderOptions } from './providers/fixture';
+export {
+  createLiveProvider,
+  createLayeredProvider,
+  parseRdap,
+  parseBrasilApi,
+  parseOpenCnpj,
+  openCnpjUrl,
+  rdapUrl,
+  brasilApiUrl,
+  type LiveProviderOptions,
+} from './providers/live';
+export { findKnownBrandImitation, KNOWN_BRANDS, type KnownBrand } from './analyzers/known-brands';
 export type { WorldProvider, DomainInfo, CnpjInfo, SituacaoCadastral } from './providers/types';
 export {
   assessTransaction,

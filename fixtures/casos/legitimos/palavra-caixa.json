@@ -1,0 +1,7 @@
+{
+  "descricao": "Loja com a palavra caixa no domínio",
+  "entrada": "Seu pedido de caixas organizadoras saiu para entrega: https://caixa-presentes.com.br/pedido/123",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

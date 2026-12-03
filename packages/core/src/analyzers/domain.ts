@@ -1,6 +1,7 @@
 import { parse } from 'tldts';
 import type { DomainInfo } from '../providers/types';
 import type { Brand } from './brand';
+import { findKnownBrandImitation } from './known-brands';
 import { daysSince, makeSignal, plural, type Signal } from './signal';
 
 export const DOMAIN_NEW_DAYS = 30;
@@ -175,6 +176,9 @@ export function domainSignals(host: string, info: DomainInfo | null, brand: Bran
     out.push(makeSignal('dominio_homoglifo', `usa letras parecidas com as de um domínio oficial (${look.official})`));
   } else if (look?.kind === 'imita') {
     out.push(makeSignal('dominio_imita_oficial', `imita ${look.official}`));
+  } else {
+    const known = findKnownBrandImitation(host);
+    if (known) out.push(makeSignal('dominio_imita_marca', `usa o nome ${known.nome} num domínio que não é da marca (o oficial é ${known.oficial})`));
   }
 
   const tld = parse(host, { allowPrivateDomains: true }).publicSuffix?.split('.').pop() ?? '';

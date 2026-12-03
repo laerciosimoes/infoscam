@@ -1,6 +1,5 @@
 import {
   analyzeInput,
-  createFixtureProvider,
   MAX_BODY_BYTES,
   MAX_INPUT_CHARS,
   parseVerifyRequest,
@@ -10,13 +9,14 @@ import {
 } from '@infoscam/core';
 import { readBodyCapped } from '@/lib/body';
 import { getSignedRegistry } from '@/lib/registry';
+import { worldProvider } from '@/lib/world';
 import { getSessionSecret } from '@/lib/session';
 import { guard, observe } from '@/lib/sentinel/limiter';
 
 export const dynamic = 'force-dynamic';
 
-/** Fictional-world facts (domain age, TLS, DMARC, Receita data). Live providers come later. */
-const provider = createFixtureProvider();
+/** Demo-world fixtures first, then live RDAP/BrasilAPI lookups (lib/world.ts). */
+const provider = worldProvider;
 
 const TOO_LARGE = () =>
   Response.json({ erro: `a entrada pode ter no máximo ${MAX_INPUT_CHARS} caracteres` }, { status: 413 });
