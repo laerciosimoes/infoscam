@@ -3,7 +3,7 @@ import { classify, classifyTx, computeMetricas, loadCasos, loadCasosTx, META, me
 import { RANK } from '../src/risk/engine';
 
 /**
- * Case set (briefing quality target): detection of at least 90% on malicious cases and
+ * Case set quality benchmarks: detection of at least 90% on malicious cases and
  * at most 2% false positives on legitimate ones. A case counts as "flagged" when the
  * message-level band is atenção or perigo. Loaders and metrics: src/casos.ts.
  */

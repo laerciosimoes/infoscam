@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Comunicado, EntityType, PublicAnalysis, Risco, Veredito } from '@pegafraude/core';
+import type { Comunicado, EntityType, PublicAnalysis, Risco, Veredito } from '@infoscam/core';
 import { LinaPose } from '../lina-pose';
 import { ReportButton } from '../report-button';
 

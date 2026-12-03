@@ -1,5 +1,5 @@
 /**
- * Analyst view (PegaFraude Shield, /investigacao): crosses the CNPJ a site declares with the real
+ * Analyst view (InfoScam Shield, /investigacao): crosses the CNPJ a site declares with the real
  * recipient of its Pix. Everything comes from the existing engine (analyzeInput: oracle, analyzers,
  * risk engine, Lina) plus fictional-world lookups for the comparison cards. Pure apart from the
  * provider lookups; the numeric score and the signal weights never appear in the result.

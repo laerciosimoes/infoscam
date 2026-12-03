@@ -17,8 +17,9 @@ next-env.d.ts
 # deploy
 .vercel/
 
-# BMAD personal config
-_bmad/config.user.toml
+# local tooling
+.claude/
+_bmad*/
 
 # OS
 .DS_Store

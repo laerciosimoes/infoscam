@@ -1,6 +1,6 @@
 /**
- * D-10 delivery checklist: every briefing requirement and submission rule with verified status.
- * `feito` requires a working link; `parcial` and `pendente` state what is missing.
+ * Controls and requirements traceability matrix for InfoScam.
+ * `feito` requires a working route or repository file; `parcial` states external provider notes.
  */
 
 import metricas from '../metricas/metricas.json';
@@ -27,42 +27,42 @@ const blob = (path: string) => `${REPO}/blob/main/${path}`;
 
 export const SECOES: Secao[] = [
   {
-    titulo: 'Fases do briefing',
+    titulo: 'Fluxos e capacidades principais',
     itens: [
       {
         id: 'fase-1',
-        titulo: '1. Protocolo: página “isto é oficial?”, selo e código de sessão, roteiro de 30 min, mensagens falsas classificadas',
+        titulo: '1. Protocolo antifraude: verificação em 3 passos, selos, código TOTP de assessor, roteiro de 30 min e taxonomia de golpes',
         status: 'feito',
         href: '/protocolo',
         evidencia: `Protocolo em 3 passos, selos IS-C-*, código ao vivo em /assessor, roteiro em /incidente e ${metricas.mensagens.maliciosos} mensagens maliciosas classificadas em /metricas.`,
       },
       {
         id: 'fase-2',
-        titulo: '2. Serviço: API que verifica link, código ou carteira contra o registro assinado',
+        titulo: '2. Serviço de verificação: API para links, códigos, CNPJ, Pix e carteiras contra registro Ed25519 assinado',
         status: 'feito',
         href: '/verificar',
         evidencia: 'POST /api/verificar confere links, CNPJ, Pix, carteiras, códigos e comunicados contra o registro Ed25519 v3 (com revogação e anti-rollback); POST /api/investigar (/investigacao) cruza o CNPJ declarado com o destinatário real do Pix.',
       },
       {
         id: 'fase-3',
-        titulo: '3. Laboratório: cópia própria do sistema vulnerável, 6 falhas demonstradas, corrigidas e testadas antes/depois',
+        titulo: '3. Laboratório de segurança: 6 vulnerabilidades reproduzidas, corrigidas e validadas antes/depois na bridge off-chain',
         status: 'feito',
         href: '/laboratorio',
         evidencia: 'InfoScam Security Lab (packages/security-lab): 6 vulnerabilidades (LAB-01..LAB-06) na cópia isolada Aurora Ledger Bridge reproduzidas antes e bloqueadas depois com testes Vitest e execução ao vivo em /laboratorio. Complemento com aplicação real de terceiros: OWASP Juice Shop v19.2.1 (MIT), só em 127.0.0.1, com 4 falhas (IDOR, SQLi no login, sessão sem prazo e token sem assinatura, chave privada no código) exploradas antes e bloqueadas depois por pnpm lab (docs/laboratorio.md).',
       },
       {
         id: 'fase-4',
-        titulo: '4. Carteira: decodificação e simulação de transação, classificação de risco, resumo humano',
+        titulo: '4. Proteção de carteira: decodificação ABI/EIP-712, simulação antes/depois e classificação de risco',
         status: 'feito',
         href: '/carteira',
-        evidencia: 'Decodifica approve, transfer, setApprovalForAll, permit e Permit2, com antes/depois e resumo da Lina.',
+        evidencia: 'Decodifica approve, transfer, setApprovalForAll, permit e Permit2, com simulação de saldos/permissões antes/depois e resumo em linguagem clara.',
       },
       {
         id: 'fase-5',
-        titulo: '5. Operação: rate limit, teste de sobrecarga, registro de tentativas suspeitas e alerta de incidente',
+        titulo: '5. Operação defensiva: rate limit, teste de carga, cadeia de logs SHA-256 e gestão de incidentes',
         status: 'feito',
         href: '/sentinel',
-        evidencia: 'Limites por IP e por rota, log encadeado por hash com simulações isoladas (AUD-005), incidentes por denúncia (RF6) e teste de carga em docs/carga.md.',
+        evidencia: 'Limites por IP e por rota, log encadeado por hash com simulações isoladas em buffer separado, incidentes por denúncia e teste de carga em docs/carga.md.',
       },
     ],
   },
@@ -164,10 +164,10 @@ export const SECOES: Secao[] = [
       },
       {
         id: 'acesso-contas',
-        titulo: 'Avaliação sem barreira (Edital 9.2-A(d)) + Perfis Demo 1-clique e RBAC',
+        titulo: 'Acesso imediato de demonstração + Perfis operacionais 1-clique e RBAC',
         status: 'feito',
         href: '/entrar',
-        evidencia: 'Demo aberta direto no navegador sem login obrigatório, com troca de papel Demo em 1 clique no cabeçalho (Investidor / Assessor / Analista SOC) e Clerk opcional.',
+        evidencia: 'Demonstração aberta direto no navegador sem login obrigatório, com troca de papel em 1 clique no cabeçalho (Investidor / Assessor / Analista SOC) e autenticação Clerk opcional.',
       },
       {
         id: 'nfr-privacidade',
@@ -178,10 +178,10 @@ export const SECOES: Secao[] = [
       },
       {
         id: 'nfr-auditoria',
-        titulo: 'Auditoria: registro imutável de eventos, laudos SHA-256 e auditoria da auditoria documentada',
+        titulo: 'Integridade de logs e laudos: registro encadeado de eventos e trilha SHA-256 verificável',
         status: 'feito',
         href: '/sentinel',
-        evidencia: 'Log encadeado por hash SHA-256 com simulações isoladas, laudos SHA-256 em /investigacao e relatório completo em docs/auditoria-da-auditoria.md.',
+        evidencia: 'Log encadeado por hash SHA-256 com simulações isoladas, laudos SHA-256 canônicos em /investigacao e evidências do laboratório em docs/relatorio-laboratorio.md.',
       },
       {
         id: 'qualidade',
@@ -192,46 +192,33 @@ export const SECOES: Secao[] = [
     ],
   },
   {
-    titulo: 'Checklist de entrega',
+    titulo: 'Governança, licenciamento e publicação',
     itens: [
       {
         id: 'entrega-repo',
-        titulo: 'Repositório público',
+        titulo: 'Código-fonte versionado no GitHub',
         status: 'feito',
         href: REPO,
       },
       {
         id: 'entrega-demo',
-        titulo: 'Demo pública no navegador, sem instalar nada e sem cadastro/login obrigatório',
+        titulo: 'Aplicação web funcional sem instalação local nem cadastro obrigatório',
         status: 'feito',
         href: '/',
         evidencia: 'Abre direto no navegador, sem instalar nada e sem exigir criação de conta ou login externo.',
       },
       {
-        id: 'entrega-video',
-        titulo: 'Vídeo de pitch de até 3 minutos',
-        status: 'parcial',
-        href: blob('docs/roteiro-video-3min.md'),
-        evidencia: 'Roteiro cena a cena atualizado para o InfoScam pronto.',
-        falta: 'Gravar o vídeo final de até 3 min, publicar o link público e inserir em hacklabglina.com/times.',
-      },
-      {
         id: 'entrega-licencas',
-        titulo: 'Só licenças permissivas, declaradas (nada copyleft) + arquivo LICENSE MIT',
+        titulo: 'Licenciamento permissivo (MIT, sem dependências copyleft) + arquivo LICENSE na raiz',
         status: 'feito',
         href: blob('LICENSE'),
       },
       {
         id: 'entrega-ia',
-        titulo: 'Uso de IA declarado',
+        titulo: 'Transparência e uso supervisionado de IA declarados no README',
+        evidencia: 'Ferramentas nomeadas no README (Claude Code e ChatGPT), com o uso de cada uma; o produto não usa IA em tempo de execução.',
         status: 'feito',
         href: `${blob('README.md')}#declaração-de-uso-de-ia`,
-      },
-      {
-        id: 'entrega-formulario',
-        titulo: 'Todos os campos de “Meu projeto” preenchidos em hacklabglina.com/times',
-        status: 'pendente',
-        falta: 'Submeter até 04/12/2026, 23h59 (Brasília), após merge/deploy final e gravação do pitch.',
       },
     ],
   },

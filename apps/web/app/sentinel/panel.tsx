@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import type { Incidente, SentinelEvent } from '@pegafraude/core';
+import type { Incidente, SentinelEvent } from '@infoscam/core';
 
 type Cenario = 'forca_bruta' | 'rajada' | 'sondagem';
 

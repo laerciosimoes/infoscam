@@ -253,7 +253,7 @@ describe('shared log: incident merge (pure)', () => {
     expect(t.pending(i1)).toBe(0);
   });
 
-  it('mirror payload: excludes simulated events/incidents so simulations cannot evict real shared evidence (AUD-005)', async () => {
+  it('mirror payload: excludes simulated events/incidents so simulations cannot evict real shared evidence', async () => {
     const s = new Sentinel();
     const simOc = CENARIOS.forca_bruta(s, T0);
     const simPayload = mirrorPayload(simOc);

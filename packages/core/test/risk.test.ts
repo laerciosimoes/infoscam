@@ -9,7 +9,7 @@ describe('risk engine', () => {
     expect([0, 29, 30, 69, 70, 100].map(bandFor)).toEqual(['baixo', 'baixo', 'atencao', 'atencao', 'perigo', 'perigo']);
   });
 
-  it('group caps match the briefing', () => {
+  it('group caps enforce configured ceilings', () => {
     expect(GROUP_CAPS).toEqual({ cnpj: 20, dominio: 25, conteudo: 25, pix: 15, carteira: 15 });
   });
 

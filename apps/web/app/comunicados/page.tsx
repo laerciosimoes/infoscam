@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { deriveBrand, formatDataComunicado, PINNED_MIN_VERSION, sealPath, sealText, verifyRegistry } from '@pegafraude/core';
+import { deriveBrand, formatDataComunicado, PINNED_MIN_VERSION, sealPath, sealText, verifyRegistry } from '@infoscam/core';
 import { getSignedRegistry } from '@/lib/registry';
 import { CopyButton } from '../copy-button';
 

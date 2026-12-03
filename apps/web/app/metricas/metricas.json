@@ -7,18 +7,18 @@
   "deteccaoPct": 100,
   "falsosPositivosPct": 2,
   "faixaExata": {
-    "iguais": 72,
-    "total": 72
+    "iguais": 74,
+    "total": 74
   },
   "total": {
-    "detectados": 22,
-    "maliciosos": 22,
+    "detectados": 24,
+    "maliciosos": 24,
     "falsosPositivos": 1,
     "legitimos": 50
   },
   "mensagens": {
-    "detectados": 13,
-    "maliciosos": 13,
+    "detectados": 15,
+    "maliciosos": 15,
     "falsosPositivos": 1,
     "legitimos": 43
   },
@@ -84,6 +84,22 @@
       "grupo": "malicioso",
       "esperado": "perigo",
       "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/oficial-pede-codigo-sms",
+      "descricao": "Link oficial verdadeiro + pedido do código recebido por SMS",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/pede-documento-selfie",
+      "descricao": "Pede foto do RG e selfie, sem link nem Pix",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
     },
     {
       "id": "maliciosos/pix-cpf-taxa",
@@ -609,7 +625,7 @@
   "dificeis": {
     "contagem": {
       "detectados": 0,
-      "maliciosos": 4,
+      "maliciosos": 2,
       "falsosPositivos": 2,
       "legitimos": 2
     },
@@ -635,26 +651,6 @@
         "consequencia": "O telefone é lido como possível chave Pix fora do registro e não há base de denúncias de telefones: a mensagem sai como risco baixo. O investidor pode chamar o golpista achando que o InfoScam não viu problema."
       },
       {
-        "id": "dificeis/maliciosos/oficial-pede-codigo-sms",
-        "descricao": "Link oficial verdadeiro + pedido do código recebido por SMS",
-        "tipo": "mensagem",
-        "grupo": "malicioso",
-        "esperado": "perigo",
-        "obtido": "baixo",
-        "acertou": false,
-        "consequencia": "O erro mais grave do conjunto: o link é oficial e a Lina diz que tudo consta no registro, mas o pedido do código SMS é tomada de conta. Um item oficial dentro de uma mensagem não torna o pedido oficial."
-      },
-      {
-        "id": "dificeis/maliciosos/pede-documento-selfie",
-        "descricao": "Pede foto do RG e selfie, sem link nem Pix",
-        "tipo": "mensagem",
-        "grupo": "malicioso",
-        "esperado": "atencao",
-        "obtido": "baixo",
-        "acertou": false,
-        "consequencia": "Sem link, CNPJ ou Pix, só o analisador de texto atua, e ele não conhece pedido de documento. Resultado baixo: o investidor pode entregar documentos usados para abrir contas em nome dele."
-      },
-      {
         "id": "dificeis/legitimos/alerta-educativo-taxa",
         "descricao": "Alerta educativo que cita a taxa de liberação",
         "tipo": "mensagem",
@@ -677,10 +673,10 @@
     ]
   },
   "comDificeis": {
-    "deteccaoPct": 84.6,
+    "deteccaoPct": 92.3,
     "falsosPositivosPct": 5.8,
     "total": {
-      "detectados": 22,
+      "detectados": 24,
       "maliciosos": 26,
       "falsosPositivos": 3,
       "legitimos": 52

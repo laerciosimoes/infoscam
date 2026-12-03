@@ -303,7 +303,7 @@ describe('detector', () => {
     expect(o.incidente).toBeNull();
   });
 
-  it('simulated events are isolated from the real chain buffer (AUD-005)', () => {
+  it('simulated events are isolated from the real chain buffer', () => {
     const s = new Sentinel();
     const real = novos(fail5(s, T0))[0]!;
     expect(real.evento!.simulado).toBeUndefined();
@@ -322,7 +322,7 @@ describe('detector', () => {
     expect((snap.eventosSimulados ?? []).length).toBeLessThanOrEqual(LIMIARES.maxEventosSimulados);
   });
 
-  it('accessDenied and reportFraud log RBAC and RF6 events cleanly', () => {
+  it('accessDenied and reportFraud log RBAC and fraud report events cleanly', () => {
     const s = new Sentinel();
     const denied = s.accessDenied(IP_A, '/api/sessao', 'investidor', 'assessor', T0);
     expect(denied.evento?.tipo).toBe('acesso_nao_autorizado');

@@ -50,7 +50,7 @@ describe('isRotaPublica (strict login mode)', () => {
     }
   });
 
-  it('opens all evaluation routes in open demo mode (Edital 9.2-A(d))', () => {
+  it('opens all demo routes in open demo mode', () => {
     for (const p of [
       '/',
       '/verificar',

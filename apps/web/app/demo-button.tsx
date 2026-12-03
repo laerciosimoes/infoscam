@@ -1,8 +1,8 @@
 import { Zap } from 'lucide-react';
-import type { PapelDemo } from '@pegafraude/core/acesso';
+import type { PapelDemo } from '@infoscam/core/acesso';
 
 /**
- * One-click demo role launcher (Edital 9.2-A(d)): sets the demo role cookie and lands directly
+ * One-click demo role launcher: sets the demo role cookie and lands directly
  * in the chosen flow with zero setup or registration.
  */
 export function DemoButton({

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ROTULO, SECOES, type Item, type Status } from './checklist';
 
-export const metadata: Metadata = { title: 'InfoScam · Checklist do D-10' };
+export const metadata: Metadata = { title: 'InfoScam · Matriz de controles' };
 
 const CHIP: Record<Status, string> = { feito: 'ok', parcial: 'pending', pendente: 'fail' };
 
@@ -38,13 +38,12 @@ export default function ChecklistPage() {
   const n = (st: Status) => todos.filter((i) => i.status === st).length;
   return (
     <>
-      <p className="module-tag">InfoScam · Entrega do Desafio 10</p>
-      <h1>Checklist do D-10</h1>
+      <p className="module-tag">InfoScam · Arquitetura e Controles</p>
+      <h1>Matriz de controles e requisitos</h1>
       <p className="muted">
-        Cada requisito do briefing e da entrega, com o estado real: <span className="chip ok">feito</span> traz o link
-        onde ele funciona; <span className="chip pending">parcial</span> e <span className="chip fail">pendente</span> dizem
-        o que falta. Hoje: {n('feito')} feitos, {n('parcial')} parciais e {n('pendente')} pendentes. Números do conjunto de
-        casos em <Link href="/metricas">/metricas</Link>.
+        Rastreabilidade dos fluxos de segurança, requisitos funcionais e garantias não funcionais implementados no InfoScam,
+        com vínculo direto às telas e evidências verificadas em execução ({n('feito')} controles ativos e {n('parcial')}{' '}
+        com integração externa plugável para produção). Métricas da base de testes em <Link href="/metricas">/metricas</Link>.
       </p>
       {SECOES.map((s) => (
         <section key={s.titulo}>

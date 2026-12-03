@@ -5,7 +5,7 @@ import {
   podeAcessar,
   type PapelDemo,
   type RecursoProtegido,
-} from '@pegafraude/core/acesso';
+} from '@infoscam/core/acesso';
 import { observe } from './sentinel/limiter';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -37,7 +37,7 @@ export function demoRoleFromRequest(request: Request): PapelDemo {
 
 /**
  * Enforces RBAC when `INFOSCAM_ENFORCE_RBAC=1` or `x-infoscam-enforce-rbac: 1` is sent.
- * Open evaluation remains effortless by default (Edital 9.2-A(d)), while strict RBAC can
+ * Open demo access remains enabled by default, while strict RBAC can
  * be exercised and audited end-to-end with Sentinel logging (`acesso_nao_autorizado`).
  */
 export function checkRoleAccess(

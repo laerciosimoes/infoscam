@@ -1,6 +1,6 @@
 /**
  * Limits and input masks of the analyst view (/investigacao, POST /api/investigar). Dependency-free
- * (only the CNPJ check-digit helpers) so the browser can import it as @pegafraude/core/investigacao.
+ * (only the CNPJ check-digit helpers) so the browser can import it as @infoscam/core/investigacao.
  */
 import { canonicalize } from './canonical';
 import { cnpjChars, isValidCnpj } from './detect/cnpj';

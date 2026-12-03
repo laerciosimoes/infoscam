@@ -205,6 +205,7 @@ export async function analyzeInput(
     risco: summary.risco,
     situacao,
     pedeSeed,
+    pedeCodigo: txt.some((s) => s.id === 'texto_pede_codigo'),
     motivoPrincipal: mainReason(
       [
         ...scoredItems.filter((x) => x.risco === summary.risco).flatMap((x) => x.combos),

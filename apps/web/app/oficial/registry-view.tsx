@@ -10,7 +10,7 @@ import {
   type SignedRegistry,
   type VerifyReason,
   type VerifyResult,
-} from '@pegafraude/core';
+} from '@infoscam/core';
 
 const REASON_LABEL: Record<VerifyReason, string> = {
   ok: 'assinatura confere, versão dentro do esperado e registro dentro da validade',
@@ -169,8 +169,8 @@ export function RegistryView() {
       <div className="card">
         <h2 style={{ marginTop: 0 }}>Testar falhas criptográficas e anti-rollback no navegador</h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          Demonstração do comportamento fail-closed exigido pelo guia do D-10: se a assinatura falhar, o registro vencer
-          ou sofrer rollback, o InfoScam recusa confirmar qualquer item.
+          Validação do comportamento fail-closed: se a assinatura falhar, o registro expirar
+          ou ocorrer tentativa de rollback de versão, o InfoScam recusa confirmar qualquer item como oficial.
         </p>
         <div className="row examples">
           <button type="button" onClick={() => simular('integro')}>Registro oficial íntegro</button>

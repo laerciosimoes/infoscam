@@ -39,6 +39,24 @@ const RULES: TextRule[] = [
     needsRequest: true,
   },
   {
+    // Account takeover: whoever has the SMS/verification code or the bank/app password gets in.
+    // The assessor's session code (IS-/PF-) is NOT covered: there the investor checks the code.
+    id: 'texto_pede_codigo',
+    motivo: 'pede uma senha ou o código de verificação que chegou por SMS; com ele, outra pessoa entra na sua conta',
+    pattern:
+      /\b(codigo|cod|token|senha)\s+(\S+\s+){0,4}?(sms|whats\S*|e-?mail|torpedo)\b|\b(codigo|token)\s+de\s+(verificacao|seguranca|confirmacao|acesso|autenticacao|autorizacao|validacao)\b|\botp\b|\bsenha\s+(do|da|de)\s+(seu\s+|sua\s+)?(banco|conta|app|aplicativo|acesso|internet\s+banking|cartao)\b|\bsua\s+senha\b/,
+    negatable: true,
+    needsRequest: true,
+  },
+  {
+    id: 'texto_pede_documento',
+    motivo: 'pede foto de documento ou selfie; com eles, golpistas abrem contas e pedem empréstimos no seu nome',
+    pattern:
+      /\b(selfie|(foto|fotos|copia|imagem|scan)\s+(do|da|de|dos)\s+(seu\s+|sua\s+|seus\s+)?(rg|cnh|documentos?|identidade|cpf|rosto|cartao))\b/,
+    negatable: true,
+    needsRequest: true,
+  },
+  {
     id: 'texto_taxa_liberacao',
     motivo: 'cobra uma "taxa" para liberar dinheiro; empresas sérias descontam taxas do próprio valor',
     pattern:

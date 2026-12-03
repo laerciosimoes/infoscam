@@ -10,7 +10,7 @@ export default function Home() {
     <div className="wide">
       <div className="landing">
         <section>
-          <p className="eyebrow">Hacklab GLINA · Desafio 10</p>
+          <p className="eyebrow">Verificação criptográfica e proteção antifraude</p>
           <h1 className="landing-h1">Para onde o dinheiro vai não se falsifica.</h1>
           <p className="muted landing-sub">
             Cruzamos o CNPJ que o site declara com o destinatário real do Pix e conferimos link, CNPJ, Pix, carteira e
@@ -18,7 +18,7 @@ export default function Home() {
             registro, não foi revogado e tem assinatura válida.
           </p>
           <p className="muted landing-sub">
-            Avaliação imediata no navegador (sem cadastro obrigatório, sem instalar nada) + perfis demo em 1 clique.
+            Acesso imediato no navegador com alternância rápida entre perfis operacionais (Investidor, Assessor e Analista SOC).
           </p>
         </section>
         <section className="landing-card" aria-label="Comece por aqui">
@@ -91,7 +91,7 @@ export default function Home() {
         })}
       </div>
 
-      <h2>Para a banca</h2>
+      <h2>Validação e conformidade técnica</h2>
       <ul className="plain">
         {ENTREGA.map((l) => (
           <li key={l.href}>
@@ -101,8 +101,8 @@ export default function Home() {
       </ul>
 
       <p className="muted" style={{ marginTop: 24 }}>
-        Demonstração do Hacklab GLINA (D-10). A empresa “Aurora Investimentos S.A.” e todos os dados são fictícios. O
-        app do assessor é público só para a banca testar; na vida real ele exige o login do assessor.
+        Ambiente de demonstração com dados sintéticos (“Aurora Investimentos S.A.”). Nesta demonstração, a visão do
+        assessor está aberta para simulação; em produção, exige autenticação corporativa e chave FIDO2.
       </p>
     </div>
   );

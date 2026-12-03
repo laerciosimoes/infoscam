@@ -1,6 +1,6 @@
 /**
  * Access control & Demo RBAC:
- * - Demo mode (default, Edital 9.2-A(d)): all evaluation pages and demo APIs work immediately in
+ * - Demo mode (default): all demo pages and demo APIs work immediately in
  *   the browser without requiring login, external accounts or installation.
  * - Optional strict mode (INFOSCAM_REQUIRE_LOGIN=1 when Clerk is configured) or RBAC enforcement
  *   (x-infoscam-enforce-rbac / INFOSCAM_ENFORCE_RBAC=1) restricts operational/SOC routes by role.
@@ -28,7 +28,7 @@ export const ROTAS_PUBLICAS: readonly RotaPublica[] = [
   { path: '/robots.txt', modo: 'exato' },
 ];
 
-/** Open evaluation routes (Edital 9.2-A(a)/(d): testable with zero login/setup). */
+/** Open demo routes (accessible with zero login or local setup). */
 export const ROTAS_DEMO_ABERTAS: readonly RotaPublica[] = [
   ...ROTAS_PUBLICAS,
   { path: '/verificar', modo: 'exato' },

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { currentWindow, sessionCode } from '@pegafraude/core';
+import { currentWindow, sessionCode } from '@infoscam/core';
 import { createHardenedBridge } from './hardened';
 import { LAB_FINDINGS } from './specs';
 import type { LabReport, LabScenarioResult } from './types';
@@ -155,14 +155,14 @@ export function runSecurityLabSuite(nowMs = NOW_MS): LabReport {
 
 export function renderLabMarkdown(report: LabReport): string {
   const lines: string[] = [
-    '# Relatório do Laboratório de Segurança — InfoScam Security Lab (Fase 3 · D-10)',
+    '# Relatório de Segurança — InfoScam Security Lab',
     '',
     '<!-- Gerado por `pnpm gen-lab` a partir de packages/security-lab. Não edite à mão. -->',
     '',
     `> **Alvo isolado:** ${report.alvo}`,
     `> **Referência:** \`${report.geradoEm}\` · **Falhas reproduzidas antes:** ${report.exploradasAntes}/${report.totalFalhas} · **Corrigidas e validadas depois:** ${report.corrigidasDepois}/${report.totalFalhas}`,
     '',
-    'Em conformidade com o **item 4.5 do Edital** e com o comunicado oficial da Organização (*"a organização não fornece sistema para os testes de segurança do D-10 e o laboratório deve ser montado pela própria equipe"*), este laboratório executa em memória uma cópia isolada do sistema convencional off-chain (**Aurora Ledger Bridge**) em duas variantes: **v0-vulnerável** e **v1-corrigida (`hardened`)**.',
+    'Este laboratório executa em memória uma cópia isolada do serviço convencional off-chain (**Aurora Ledger Bridge**) em duas variantes — **v0-vulnerável** e **v1-corrigida (`hardened`)** — demonstrando reprodução, impacto, causa raiz, correção aplicada e validação automatizada de regressão segundo CWE e OWASP ASVS 5.0.',
     '',
     '## Matriz de Ameaças e Sumário Antes / Depois',
     '',

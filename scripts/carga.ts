@@ -1,5 +1,5 @@
 /**
- * PegaFraude Sentinel load test: `pnpm carga <url>`.
+ * InfoScam Sentinel load test: `pnpm carga <url>`.
  *
  * Only targets localhost or this project's own Vercel deployments (checkLoadTarget refuses
  * anything else and exits 1). Runs autocannon (MIT) as one aggressive client hammering
@@ -8,11 +8,8 @@
  *
  * Options: --duracao <s> (default 20), --conexoes <n> (default 20).
  *
- * Accounts: every /api/* route except /api/registro and /api/demo needs a Clerk session, so anonymous traffic is
- * answered 401 by the proxy before reaching Sentinel. To load-test Sentinel itself, sign in in a
- * browser and pass the session cookies: CARGA_COOKIE='__session=…; __client_uat=…' pnpm carga <url>.
- * The cookie value is sent as the Cookie header and never printed or written to the report. Clerk's
- * __session token is short-lived (about 1 minute), so copy it right before running.
+ * Accounts: by default /api/* routes run in open demo mode so Sentinel can be tested directly.
+ * If INFOSCAM_REQUIRE_LOGIN=1 is enabled, pass Clerk session cookies via CARGA_COOKIE='__session=…; __client_uat=…'.
  */
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -62,7 +59,7 @@ const COOKIE = (process.env.CARGA_COOKIE ?? '').trim();
 const cookieHeader: Record<string, string> = COOKIE ? { Cookie: COOKIE } : {};
 
 // Documentation-range IPs (RFC 5737). They become distinct clients only when the server trusts
-// x-forwarded-for (PEGAFRAUDE_TRUST_PROXY=1 on a local `next start`). On Vercel the platform's own
+// x-forwarded-for (INFOSCAM_TRUST_PROXY=1 on a local `next start`). On Vercel the platform's own
 // headers decide, so both flows share the runner's real IP.
 const IP_ATACANTE = '203.0.113.66';
 const IP_VISITANTE = '198.51.100.20';
@@ -199,7 +196,7 @@ async function main() {
   } else if (visit.r429 > 0) {
     leitura.push(
       `- **Atenção:** o visitante normal recebeu ${visit.r429} resposta(s) 429 de ${visit.total}. Os dois fluxos caíram no mesmo balde ` +
-        '(servidor sem `PEGAFRAUDE_TRUST_PROXY=1`, ou deploy na Vercel) ou o limite global da rota foi atingido.',
+        '(servidor sem `INFOSCAM_TRUST_PROXY=1`, ou deploy na Vercel) ou o limite global da rota foi atingido.',
     );
   } else {
     leitura.push(
@@ -209,23 +206,20 @@ async function main() {
   leitura.push(`- Página inicial (estática, sem limite): ${pagina.ok} de ${pagina.total} 2xx, p95 de ${pagina.p95.toFixed(1)} ms.`);
 
   const md = [
-    '# Teste de carga (PegaFraude Sentinel)',
+    '# Teste de carga (InfoScam Sentinel)',
     '',
     'Gerado por `pnpm carga <alvo>` (`scripts/carga.ts`, autocannon, MIT). O script recusa qualquer alvo que não seja',
-    '`localhost`/`127.0.0.1`, `pegafraude.vercel.app`, um preview `pegafraude-*-laerciosimoes-projects.vercel.app` ou um host',
-    'listado exatamente em `PEGAFRAUDE_CARGA_HOSTS`.',
+    '`localhost`/`127.0.0.1`, `infoscam.vercel.app`/`pegafraude.vercel.app`, seus previews ou um host',
+    'listado exatamente em `INFOSCAM_CARGA_HOSTS`.',
     '',
-    'Contas: toda rota de `/api/*` exige sessão do Clerk, menos `/api/registro` e `/api/demo`. Sem login, o tráfego para no proxy',
-    '(`apps/web/proxy.ts`) com `401` antes de chegar ao Sentinel; a página inicial `/` continua pública. Para testar o',
-    'Sentinel, entre no navegador e passe os cookies da sessão: `CARGA_COOKIE=\'__session=…; __client_uat=…\' pnpm carga <alvo>`',
-    '(copie logo antes de rodar: o token `__session` do Clerk vale cerca de 1 minuto; o valor nunca é impresso nem gravado',
-    'neste relatório).',
+    'Contas: por padrão as rotas de `/api/*` funcionam em modo aberto; quando `INFOSCAM_REQUIRE_LOGIN=1` estiver ativo,',
+    'passe os cookies da sessão do Clerk: `CARGA_COOKIE=\'__session=…; __client_uat=…\' pnpm carga <alvo>`.',
     '',
     `- Alvo: \`${base}\``,
     `- Início: ${inicio.toISOString()}`,
     `- Duração: ${DURACAO} s; ${CONEXOES} conexões em \`/api/verificar\` e ${Math.max(1, Math.floor(CONEXOES / 4))} em \`/\``,
     `- Sessão: ${COOKIE ? 'sim (`CARGA_COOKIE`)' : 'não (requisições anônimas)'}`,
-    `- Cliente agressivo: \`x-forwarded-for: ${IP_ATACANTE}\`; visitante normal: \`${IP_VISITANTE}\` (faixas de documentação, RFC 5737; só contam como clientes distintos com \`PEGAFRAUDE_TRUST_PROXY=1\` no servidor)`,
+    `- Cliente agressivo: \`x-forwarded-for: ${IP_ATACANTE}\`; visitante normal: \`${IP_VISITANTE}\` (faixas de documentação, RFC 5737; só contam como clientes distintos com \`INFOSCAM_TRUST_PROXY=1\` no servidor)`,
     '',
     '| Fluxo | Respostas | 2xx | 401 | 429 | 5xx | Outros | Erros de rede | p50 (ms) | p95 (ms) |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',

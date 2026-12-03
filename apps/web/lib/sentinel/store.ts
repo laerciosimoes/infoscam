@@ -1,4 +1,4 @@
-import { FixedWindowCounter, type LimitDecision, type RateLimitStore } from '@pegafraude/core';
+import { FixedWindowCounter, type LimitDecision, type RateLimitStore } from '@infoscam/core';
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 

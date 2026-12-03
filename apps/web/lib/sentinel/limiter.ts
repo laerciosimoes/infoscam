@@ -8,7 +8,7 @@ import {
   type MirrorResult,
   type Ocorrencia,
   type RotaLimitada,
-} from '@pegafraude/core';
+} from '@infoscam/core';
 import { after } from 'next/server';
 import { sendAlert } from './alert';
 import { requestIpHash } from './ip';
@@ -16,14 +16,14 @@ import { mirror, sharedLogEnabled } from './shared-log';
 import { getFallbackStore, getStore } from './store';
 
 /**
- * Runtime side of PegaFraude Sentinel: one detector per server instance (kept on globalThis so
+ * Runtime side of InfoScam Sentinel: one detector per server instance (kept on globalThis so
  * every route module shares it), the rate limiter and alert dispatch.
  */
-const g = globalThis as typeof globalThis & { __pegafraudeSentinel?: Sentinel };
+const g = globalThis as typeof globalThis & { __infoscamSentinel?: Sentinel };
 
 export function getSentinel(): Sentinel {
-  g.__pegafraudeSentinel ??= new Sentinel();
-  return g.__pegafraudeSentinel;
+  g.__infoscamSentinel ??= new Sentinel();
+  return g.__infoscamSentinel;
 }
 
 /** Runs `fn` after the response when inside a request scope, otherwise fire and forget. */

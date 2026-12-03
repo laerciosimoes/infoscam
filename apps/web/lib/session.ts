@@ -1,4 +1,4 @@
-import { parseSessionSecret } from '@pegafraude/core';
+import { parseSessionSecret } from '@infoscam/core';
 
 let warned = false;
 
