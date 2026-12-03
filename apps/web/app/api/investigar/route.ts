@@ -1,6 +1,5 @@
 import {
   composeInvestigationText,
-  createFixtureProvider,
   investigate,
   MAX_INVESTIGAR_BODY_BYTES,
   MSG_CORPO_GRANDE,
@@ -11,13 +10,14 @@ import {
 import { readBodyCapped } from '@/lib/body';
 import { checkRoleAccess } from '@/lib/demo-role';
 import { getSignedRegistry } from '@/lib/registry';
+import { worldProvider } from '@/lib/world';
 import { getSessionSecret } from '@/lib/session';
 import { guard, observe } from '@/lib/sentinel/limiter';
 
 export const dynamic = 'force-dynamic';
 
-/** Fictional-world facts (domain age, TLS, DMARC, Receita data). No external network calls. */
-const provider = createFixtureProvider();
+/** Demo-world fixtures first, then live RDAP/BrasilAPI lookups (lib/world.ts). */
+const provider = worldProvider;
 
 const ROTA = '/api/investigar';
 const NO_STORE = { 'Cache-Control': 'no-store' };

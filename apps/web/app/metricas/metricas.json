@@ -5,22 +5,22 @@
     "falsosPositivosMaxPct": 2
   },
   "deteccaoPct": 100,
-  "falsosPositivosPct": 2,
+  "falsosPositivosPct": 1.9,
   "faixaExata": {
-    "iguais": 74,
-    "total": 74
+    "iguais": 80,
+    "total": 80
   },
   "total": {
-    "detectados": 24,
-    "maliciosos": 24,
+    "detectados": 27,
+    "maliciosos": 27,
     "falsosPositivos": 1,
-    "legitimos": 50
+    "legitimos": 53
   },
   "mensagens": {
-    "detectados": 15,
-    "maliciosos": 15,
+    "detectados": 18,
+    "maliciosos": 18,
     "falsosPositivos": 1,
-    "legitimos": 43
+    "legitimos": 46
   },
   "transacoes": {
     "detectados": 9,
@@ -84,6 +84,30 @@
       "grupo": "malicioso",
       "esperado": "perigo",
       "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/marca-real-itau",
+      "descricao": "Link imitando o Itaú em domínio .xyz com pressa",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
+    },
+    {
+      "id": "maliciosos/marca-real-nubank",
+      "descricao": "Prêmio do Nubank em domínio que não é do Nubank",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
+    },
+    {
+      "id": "maliciosos/marca-real-receita",
+      "descricao": "Falsa restituição da Receita Federal",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
     },
     {
       "id": "maliciosos/oficial-pede-codigo-sms",
@@ -350,6 +374,22 @@
       "obtido": "baixo"
     },
     {
+      "id": "legitimos/marca-real-govbr",
+      "descricao": "Link real do gov.br",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/marca-real-oficial-itau",
+      "descricao": "Aviso que aponta para o site real do Itaú",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
       "id": "legitimos/mensagem-mista-oficial-completo",
       "descricao": "Mensagem combinando link oficial, CNPJ oficial e comunicado oficial",
       "tipo": "mensagem",
@@ -368,6 +408,14 @@
     {
       "id": "legitimos/noticia",
       "descricao": "Notícia de site antigo",
+      "tipo": "mensagem",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
+      "id": "legitimos/palavra-caixa",
+      "descricao": "Loja com a palavra caixa no domínio",
       "tipo": "mensagem",
       "grupo": "legitimo",
       "esperado": "baixo",
@@ -673,13 +721,13 @@
     ]
   },
   "comDificeis": {
-    "deteccaoPct": 92.3,
-    "falsosPositivosPct": 5.8,
+    "deteccaoPct": 93.1,
+    "falsosPositivosPct": 5.5,
     "total": {
-      "detectados": 24,
-      "maliciosos": 26,
+      "detectados": 27,
+      "maliciosos": 29,
       "falsosPositivos": 3,
-      "legitimos": 52
+      "legitimos": 55
     }
   }
 }

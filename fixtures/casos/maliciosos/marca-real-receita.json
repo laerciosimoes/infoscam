@@ -1,0 +1,7 @@
+{
+  "descricao": "Falsa restituição da Receita Federal",
+  "entrada": "Receita Federal: você tem restituição disponível. Consulte em https://receitafederal-restituicao.site antes que expire.",
+  "esperado": {
+    "risco": "atencao"
+  }
+}

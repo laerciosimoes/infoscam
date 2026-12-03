@@ -33,6 +33,7 @@ export const SIGNALS = {
   dominio_sem_dmarc: { grupo: 'dominio', peso: 5 },
   dominio_imita_oficial: { grupo: 'dominio', peso: 15 },
   dominio_homoglifo: { grupo: 'dominio', peso: 20, decisivo: 'atencao' },
+  dominio_imita_marca: { grupo: 'dominio', peso: 20, decisivo: 'atencao' },
   dominio_tld_incomum: { grupo: 'dominio', peso: 5 },
   dominio_ip: { grupo: 'dominio', peso: 15, decisivo: 'atencao' },
   dominio_sem_consulta: { grupo: 'dominio', peso: 0 },
@@ -87,6 +88,7 @@ export interface Combo {
 
 export const COMBOS: Combo[] = [
   { scope: 'item', all: ['dominio_novo', 'dominio_imita_oficial'], floor: 'perigo', motivo: 'domínio recém-criado que imita um domínio oficial' },
+  { scope: 'item', all: ['dominio_novo', 'dominio_imita_marca'], floor: 'perigo', motivo: 'domínio recém-criado com o nome de um banco ou serviço conhecido' },
   { scope: 'item', all: ['dominio_novo', 'dominio_homoglifo'], floor: 'perigo', motivo: 'domínio recém-criado com letras trocadas' },
   { scope: 'item', all: ['cnpj_recente', 'cnpj_nome_divergente'], floor: 'atencao', motivo: 'empresa recém-aberta com nome diferente da marca' },
   { scope: 'item', all: ['cnpj_recente', 'cnpj_cnae_nao_financeiro'], floor: 'atencao', motivo: 'empresa recém-aberta fora do ramo financeiro' },

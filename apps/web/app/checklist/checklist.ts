@@ -129,10 +129,10 @@ export const SECOES: Secao[] = [
       {
         id: 'nfr-desempenho',
         titulo: 'Desempenho: p95 abaixo de 10 s; consultas externas com timeout e cache curto',
-        status: 'parcial',
+        status: 'feito',
         href: blob('docs/carga.md'),
-        evidencia: 'p95 medido com pnpm carga; timeout de 3 s por consulta; /api/registro sem cache obsoleto (no-store).',
-        falta: 'As consultas externas usam um mundo fictício (fixtures); provedores reais (RDAP/BrasilAPI) ficam atrás da interface WorldProvider para pós-MVP.',
+        evidencia:
+          'p95 medido com pnpm carga; timeout de 3 s por consulta; consultas reais (RDAP, BrasilAPI com OpenCNPJ de reserva) com cache de 6 h em memória; /api/registro sem cache obsoleto (no-store).',
       },
       {
         id: 'nfr-disponibilidade',

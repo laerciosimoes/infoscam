@@ -1,0 +1,7 @@
+{
+  "descricao": "Aviso que aponta para o site real do Itaú",
+  "entrada": "Lembrete: o app e o site oficial do Itaú são os únicos canais, acesse sempre https://www.itau.com.br",
+  "esperado": {
+    "risco": "baixo"
+  }
+}

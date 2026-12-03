@@ -513,7 +513,7 @@ function Resultado({ r, onNova }: { r: Investigacao; onNova: () => void }) {
               {d ? (
                 <dl className="kv">
                   <dt>Razão social</dt>
-                  <dd>{d.razaoSocial ?? 'não encontrada na Receita (mundo fictício)'}</dd>
+                  <dd>{d.razaoSocial ?? 'não encontrada na Receita'}</dd>
                   <dt>CNPJ</dt>
                   <dd className="mono">
                     {d.cnpj} {d.oficial && <span className="chip OFICIAL">OFICIAL</span>}

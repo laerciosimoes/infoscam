@@ -24,8 +24,9 @@ export default function InvestigacaoPage() {
       <h1>Para onde o dinheiro vai não se falsifica</h1>
       <p className="muted">
         Cruze o CNPJ que um site declara com o destinatário real do Pix. Cada etapa mostra só o que o motor do
-        InfoScam encontrou, com a fonte de cada achado: o registro oficial assinado, o próprio BR Code ou o mundo
-        fictício da demo (Receita, idade de domínio, TLS e DMARC simulados). Conta própria ou acesso demo em 1 clique, sem instalar nada. Para o investidor, a visão
+        InfoScam encontrou, com a fonte de cada achado: o registro oficial assinado, o próprio BR Code ou uma consulta
+        pública (idade do domínio por RDAP e dados da Receita pela BrasilAPI). Os domínios <span className="mono">.example</span> e
+        os CNPJs da Aurora são do mundo fictício da demo. Conta própria ou acesso demo em 1 clique, sem instalar nada. Para o investidor, a visão
         simples continua em <Link href="/verificar">Verificar</Link>.
       </p>
       <InvestigationPanel cenarios={CENARIOS} />

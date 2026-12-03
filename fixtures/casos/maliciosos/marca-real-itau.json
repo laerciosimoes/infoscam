@@ -1,0 +1,7 @@
+{
+  "descricao": "Link imitando o Itaú em domínio .xyz com pressa",
+  "entrada": "Urgente: sua conta Itaú será bloqueada hoje. Regularize agora em https://itau-regulariza.xyz/acesso",
+  "esperado": {
+    "risco": "atencao"
+  }
+}

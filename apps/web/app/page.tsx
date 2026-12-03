@@ -43,7 +43,9 @@ export default function Home() {
           <p className="muted landing-note">
             Todas as telas funcionam direto sem login; troque entre os perfis <span className="mono">Investidor</span>,{' '}
             <span className="mono">Assessor</span> e <span className="mono">Analista SOC</span> no cabeçalho em 1 clique.
-            Dados de demonstração fictícios (Aurora Investimentos S.A.).
+            A instituição da demo é fictícia (Aurora Investimentos S.A.); links e CNPJs reais são consultados de verdade
+            (idade do domínio por RDAP, dados da Receita pela BrasilAPI) e marcas como Itaú, Nubank e Caixa são reconhecidas
+            quando um domínio as imita.
           </p>
         </section>
       </div>

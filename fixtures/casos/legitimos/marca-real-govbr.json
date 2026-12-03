@@ -1,0 +1,7 @@
+{
+  "descricao": "Link real do gov.br",
+  "entrada": "Consulte a sua restituição do imposto de renda em https://www.gov.br/receitafederal",
+  "esperado": {
+    "risco": "baixo"
+  }
+}
