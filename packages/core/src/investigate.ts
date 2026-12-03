@@ -172,7 +172,10 @@ export const TITULO_CONSISTENTE = 'TITULARIDADE CONSISTENTE';
 export const TITULO_NAO_COMPARAVEL = 'não foi possível comparar';
 
 export const FONTE_REGISTRO = 'registro oficial assinado (Ed25519)';
+/** Fallback label for lookup facts; live answers carry their own source (DomainInfo/CnpjInfo.fonte). */
 export const FONTE_MUNDO = 'mundo fictício da demo';
+export const FONTE_RDAP_SEM_RESPOSTA = 'RDAP (sem resposta)';
+export const FONTE_RECEITA_SEM_RESPOSTA = 'Receita Federal (sem resposta)';
 export const FONTE_ANALISE = 'análise do InfoScam';
 export const FONTE_BRCODE = 'BR Code (lido do próprio código)';
 export const FONTE_MOTOR = 'motor de risco do InfoScam';
@@ -207,8 +210,11 @@ const FATOS_DO_MUNDO = new Set<string>([
   'cnpj_sem_consulta',
 ]);
 
-function fonteDoSinal(s: Signal): string {
-  if (FATOS_DO_MUNDO.has(s.id)) return FONTE_MUNDO;
+/** consulta: the source that answered for this item (live RDAP/Receita or the demo world), if any. */
+function fonteDoSinal(s: Signal, consulta?: string): string {
+  if (s.id === 'dominio_sem_consulta') return FONTE_RDAP_SEM_RESPOSTA;
+  if (s.id === 'cnpj_sem_consulta') return FONTE_RECEITA_SEM_RESPOSTA;
+  if (FATOS_DO_MUNDO.has(s.id)) return consulta ?? FONTE_MUNDO;
   if (s.id.startsWith('brcode_')) return FONTE_BRCODE;
   return FONTE_ANALISE;
 }
@@ -351,7 +357,7 @@ async function resolveRecipient(
         nome: info?.razaoSocial ?? merchant,
         documento: maskPii(formatCnpj(e.value)),
         pessoa: 'PJ',
-        fonte: info ? FONTE_MUNDO : e.brcode ? FONTE_BRCODE : FONTE_ANALISE,
+        fonte: info ? (info.fonte ?? FONTE_MUNDO) : e.brcode ? FONTE_BRCODE : FONTE_ANALISE,
       },
     };
   }
@@ -447,25 +453,27 @@ const TITULOS: Record<EtapaId, { titulo: string; descricao: string }> = {
 
 /** Domain facts not already stated by a signal (a young domain already reads "domínio criado há N dias"). */
 function domainFacts(info: DomainInfo | null, now: Date, sinais: readonly Signal[]): Achado[] {
-  if (!info) return sinais.some((s) => s.id === 'dominio_sem_consulta') ? [] : [{ texto: 'domínio sem dados no mundo fictício', fonte: FONTE_MUNDO }];
+  if (!info) return sinais.some((s) => s.id === 'dominio_sem_consulta') ? [] : [{ texto: 'nenhuma fonte trouxe dados de registro deste domínio', fonte: FONTE_RDAP_SEM_RESPOSTA }];
+  const fonte = info.fonte ?? FONTE_MUNDO;
   const has = (id: string) => sinais.some((s) => s.id === id);
   const out: Achado[] = [];
   const age = daysSince(info.registeredAt, now);
-  if (age !== null && !has('dominio_novo')) out.push({ texto: `domínio registrado há ${plural(age, 'dia', 'dias')}`, fonte: FONTE_MUNDO });
+  if (age !== null && !has('dominio_novo')) out.push({ texto: `domínio registrado há ${plural(age, 'dia', 'dias')}`, fonte });
   const cert = daysSince(info.certIssuedAt, now);
-  if (cert !== null && !has('dominio_certificado_novo')) out.push({ texto: `certificado TLS emitido há ${plural(cert, 'dia', 'dias')}`, fonte: FONTE_MUNDO });
-  if (info.dmarc === true) out.push({ texto: 'política DMARC publicada', fonte: FONTE_MUNDO });
+  if (cert !== null && !has('dominio_certificado_novo')) out.push({ texto: `certificado TLS emitido há ${plural(cert, 'dia', 'dias')}`, fonte });
+  if (info.dmarc === true) out.push({ texto: 'política DMARC publicada', fonte });
   return out;
 }
 
 function cnpjFacts(info: CnpjInfo | null, now: Date): Achado[] {
   if (!info) return [];
   const age = daysSince(info.abertura, now);
+  const fonte = info.fonte ?? FONTE_MUNDO;
   return [
-    { texto: `razão social: ${info.razaoSocial}`, fonte: FONTE_MUNDO },
-    { texto: `situação cadastral: ${info.situacao}`, fonte: FONTE_MUNDO },
-    ...(age !== null ? [{ texto: `aberta em ${isoDay(info.abertura)} (há ${plural(age, 'dia', 'dias')})`, fonte: FONTE_MUNDO }] : []),
-    { texto: `CNAE ${info.cnae.codigo}: ${info.cnae.descricao}`, fonte: FONTE_MUNDO },
+    { texto: `razão social: ${info.razaoSocial}`, fonte },
+    { texto: `situação cadastral: ${info.situacao}`, fonte },
+    ...(age !== null ? [{ texto: `aberta em ${isoDay(info.abertura)} (há ${plural(age, 'dia', 'dias')})`, fonte }] : []),
+    { texto: `CNAE ${info.cnae.codigo}: ${info.cnae.descricao}`, fonte },
   ];
 }
 
@@ -511,7 +519,7 @@ export async function investigate(
       const valor = x.it.tipo === 'pix' ? maskChavePix(x.it.valor) : x.it.valor;
       out.push({ texto: `${valor}: ${m}`, fonte: FONTE_REGISTRO });
     }
-    for (const s of sinaisItem(x.i)) out.push({ texto: s.motivo, fonte: fonteDoSinal(s), severidade: severidadeDoSinal(s) });
+    for (const s of sinaisItem(x.i)) out.push({ texto: s.motivo, fonte: fonteDoSinal(s, x.it.consulta?.fonte), severidade: severidadeDoSinal(s) });
     for (const m of x.it.motivos) {
       const c = COMBOS.find((cc) => cc.motivo === m);
       if (c) out.push({ texto: m, fonte: FONTE_MOTOR, severidade: severidadeDoPiso(c.floor) });
@@ -561,7 +569,7 @@ export async function investigate(
   const cnpjInfo = cnpjEnt?.valid ? await lookupWithin((s) => provider.cnpjInfo(cnpjEnt.value, s), ms) : null;
   const receitaAchados: Achado[] = [...cnpjFacts(cnpjInfo, now), ...cnpjItens.flatMap(achadosDo)];
   if (cnpjEnt?.valid && !cnpjInfo) {
-    receitaAchados.unshift({ texto: 'CNPJ anunciado não consta na base da Receita (mundo fictício da demo)', fonte: FONTE_MUNDO, severidade: 'Alta' });
+    receitaAchados.unshift({ texto: 'CNPJ anunciado não encontrado na Receita Federal nem no mundo fictício da demo', fonte: FONTE_RECEITA_SEM_RESPOSTA, severidade: 'Alta' });
   }
   if (entrada.cnpj && !cnpjEnt) receitaAchados.push({ texto: 'nenhum CNPJ reconhecido no campo', fonte: FONTE_ANALISE });
   if (porCampo.cnpj.filter((e) => e.tipo === 'cnpj').length > 1) {
@@ -666,8 +674,12 @@ export async function investigate(
 
   // Evidence table: every signal, every combination and summary floor, and the ownership cross-check.
   const evidencias: Evidencia[] = [];
-  for (const s of [...analise.sinais.texto, ...analise.sinais.itens.flat()]) {
-    evidencias.push({ categoria: CATEGORIA[s.grupo], fonte: fonteDoSinal(s), severidade: severidadeDoSinal(s), justificativa: s.motivo });
+  const sinaisComFonte = [
+    ...analise.sinais.texto.map((s) => ({ s, consulta: undefined as string | undefined })),
+    ...analise.sinais.itens.flatMap((ss, i) => ss.map((s) => ({ s, consulta: analise.itens[i]?.consulta?.fonte }))),
+  ];
+  for (const { s, consulta } of sinaisComFonte) {
+    evidencias.push({ categoria: CATEGORIA[s.grupo], fonte: fonteDoSinal(s, consulta), severidade: severidadeDoSinal(s), justificativa: s.motivo });
   }
   const combosVistos = new Set<string>();
   for (const m of [...analise.itens.flatMap((i) => i.motivos), ...analise.geral.motivos]) {

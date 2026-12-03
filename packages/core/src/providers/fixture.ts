@@ -35,7 +35,7 @@ export interface FixtureProviderOptions {
 }
 
 const DAY_MS = 86_400_000;
-export const FONTE_DEMO = 'mundo de demonstração (dados fictícios)';
+export const FONTE_DEMO = 'mundo fictício da demo';
 
 function wait(ms: number, signal?: AbortSignal): Promise<void> {
   if (ms <= 0) return Promise.resolve();
