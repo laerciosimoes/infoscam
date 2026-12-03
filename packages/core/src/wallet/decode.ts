@@ -29,12 +29,14 @@ export type TxKind =
   | 'permit'
   | 'permit2_assinatura'
   | 'permit2_transferencia'
+  | 'emissao_cota'
   | 'vazia'
   | 'desconhecida';
 
 /** Normalized effect of the transaction. Addresses are lowercase; amounts in base units. */
 export type Effect =
   | { tipo: 'envio'; ativo: 'nativo' | string; de: string; para: string; quantia: bigint }
+  | { tipo: 'emissao'; token: string; para: string; quantia: bigint }
   | { tipo: 'envio_nft'; colecao: string; de: string; para: string; id: bigint; quantia: bigint }
   | {
       tipo: 'permissao';
@@ -254,6 +256,13 @@ export function decodeCall(input: Extract<TxInput, { modo: 'chamada' }>, world: 
         { nome: 'expiration', tipo: 'uint48', valor: showExpiration(exp, expirada) },
       ], [{ tipo: 'permissao', token: tok, gastador: a(1), quantia: n(2), modo: 'definir', via: 'permit2', dono: W, expiracao: exp, expirado: expirada }]);
     }
+    case 'mintQuota':
+      return ok(
+        'emissao_cota',
+        f.assinatura,
+        [{ nome: 'amount', tipo: 'uint256', valor: showAmount(n(0), unit) }],
+        [{ tipo: 'emissao', token: to, para: W, quantia: n(0) }],
+      );
   }
 }
 

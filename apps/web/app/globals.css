@@ -388,3 +388,53 @@ table.inv-table th { white-space: nowrap; }
 .landing-note { margin: 16px 0 0; font-size: 0.8rem; }
 @media (max-width: 900px) { .landing { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 16px; } }
 @media (max-width: 480px) { .landing-card { padding: 20px; } }
+
+/* D-10 Split-Screen, 4-Tab Nav & Contingency Banner */
+.split-screen { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 900px) { .split-screen { grid-template-columns: minmax(0, 1fr); } }
+
+.contingency-banner {
+  border: 1px solid color-mix(in oklab, var(--destructive) 65%, var(--border));
+  border-left: 4px solid var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 14%, var(--card));
+  border-radius: calc(var(--radius) + 4px);
+  padding: 14px 16px;
+  margin: 12px 0 18px;
+}
+
+.tab-nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tab-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: color-mix(in oklab, var(--card) 80%, transparent);
+  text-decoration: none; color: var(--foreground); font-size: 0.86rem; font-weight: 500;
+}
+.tab-pill:hover { border-color: var(--primary-text); color: var(--primary-text); text-decoration: none !important; }
+.tab-pill .tab-num {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 22%, transparent); color: var(--primary-text);
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+}
+
+.cvss-badge {
+  display: inline-block; padding: 2px 8px; border-radius: var(--radius);
+  font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700;
+  border: 1px solid color-mix(in oklab, var(--destructive) 55%, var(--border));
+  background: color-mix(in oklab, var(--destructive) 12%, var(--card));
+  color: var(--destructive-text);
+}
+.cvss-badge.med {
+  border-color: color-mix(in oklab, var(--warning) 55%, var(--border));
+  background: color-mix(in oklab, var(--warning) 12%, var(--card));
+  color: var(--warning);
+}
+
+.lab-item-btn {
+  width: 100%; text-align: left; display: grid; gap: 4px; padding: 12px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: color-mix(in oklab, var(--background) 45%, transparent);
+}
+.lab-item-btn.selected {
+  border-color: var(--primary-text);
+  background: color-mix(in oklab, var(--primary) 12%, var(--card));
+}

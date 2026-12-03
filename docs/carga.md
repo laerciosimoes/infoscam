@@ -1,8 +1,8 @@
 # Teste de carga (InfoScam Sentinel)
 
 Gerado por `pnpm carga <alvo>` (`scripts/carga.ts`, autocannon, MIT). O script recusa qualquer alvo que não seja
-`localhost`/`127.0.0.1`, `infoscam.vercel.app`/`pegafraude.vercel.app`, seus previews ou um host listado exatamente em
-`INFOSCAM_CARGA_HOSTS` (ou `PEGAFRAUDE_CARGA_HOSTS`).
+`localhost`/`127.0.0.1`, `infoscam.vercel.app`, seus previews ou um host listado exatamente em
+`INFOSCAM_CARGA_HOSTS`.
 
 - Alvo: `http://localhost:3123`
 - Início: 2026-11-28T20:05:19.428Z

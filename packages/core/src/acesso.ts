@@ -51,6 +51,7 @@ export const ROTAS_DEMO_ABERTAS: readonly RotaPublica[] = [
   { path: '/api/sentinel/simular', modo: 'exato' },
   { path: '/api/denunciar', modo: 'exato' },
   { path: '/api/laboratorio/executar', modo: 'exato' },
+  { path: '/api/circuit-breaker', modo: 'exato' },
 ];
 
 /** Fixed Clerk external ID of the shared demo user (when Clerk is enabled). */

@@ -162,9 +162,9 @@ const DETECTORS: Detector[] = [
     },
   },
   {
-    // Official communication seal id (IS-C-AAAA-NNN or legacy PF-C-AAAA-NNN): wins over session code.
+    // Official communication seal id (IS-C-AAAA-NNN): wins over session code.
     priority: 4.9,
-    regex: /\b(?:IS|PF)-C-\d{4}-\d{3}\b/gi,
+    regex: /\bIS-C-\d{4}-\d{3}\b/gi,
     build: (t) => {
       const v = normalizeComunicadoId(t);
       return v ? { tipo: 'comunicado', value: v, display: v } : null;
@@ -172,7 +172,7 @@ const DETECTORS: Detector[] = [
   },
   {
     priority: 5,
-    regex: /\b(?:IS|PF)-\d{6}\b/gi,
+    regex: /\bIS-\d{6}\b/gi,
     build: (t) => {
       const v = normalizeSessionCode(t);
       return v ? { tipo: 'codigo', value: v, display: v } : null;

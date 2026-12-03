@@ -7,12 +7,12 @@ import { Radar, ShieldCheck } from 'lucide-react';
 import { DEMO_ROLE_COOKIE, parsePapelDemo } from '@infoscam/core/acesso';
 import { CLERK_CLIENT_ENABLED, CLERK_PROXIED, CLERK_PROXY_PATH, SIGN_IN_URL, SIGN_UP_URL } from '../lib/clerk-config';
 import { AuthSlot } from './auth-slot';
-import { ENTREGA, MODULOS, NAV, PROPOSITO } from './modulos';
+import { ABAS_PRINCIPAIS, ENTREGA, PROPOSITO } from './modulos';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'InfoScam',
-  description: `${PROPOSITO}. Confira se um link, CNPJ, Pix, carteira, código ou transação é oficial, contra um registro assinado.`,
+  title: 'InfoScam · Sistema Imunológico Bidirecional Web2 ↔ Web3',
+  description: `${PROPOSITO}. Manifesto Ed25519, tradutor pré-assinatura Web3 com a Lina, laboratório CVSS Antes/Depois e Circuit Breaker autônomo.`,
 };
 
 const clerkAppearance = {
@@ -51,38 +51,31 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Radar size={16} className="radar" />
             </span>
             <span className="brand-text">
-              <span className="brand-name">InfoScam</span>
+              <span className="brand-name">INFOSCAM</span>
               <span className="brand-purpose">{PROPOSITO}</span>
             </span>
           </Link>
-          <nav aria-label="Módulos do InfoScam">
-            {NAV.map((id) => {
-              const m = MODULOS[id];
-              return (
-                <span className="nav-group" key={id}>
-                  <span className="nav-mod" aria-hidden="true">{m.curto}</span>
-                  {m.links.map((l) => (
-                    <Link key={l.href} href={l.href} aria-label={`${l.label} (${m.nome})`}>
-                      {l.label}
-                    </Link>
-                  ))}
-                </span>
-              );
-            })}
+          <nav className="tab-nav" aria-label="Abas principais do InfoScam">
+            {ABAS_PRINCIPAIS.map((aba) => (
+              <Link key={aba.href} href={aba.href} className="tab-pill" title={aba.sub}>
+                <span className="tab-num" aria-hidden="true">{aba.num}</span>
+                <span>{aba.label}</span>
+              </Link>
+            ))}
           </nav>
           <AuthSlot papelAtual={papelAtual} clerkEnabled={CLERK_CLIENT_ENABLED} />
         </div>
       </header>
       <main>{children}</main>
       <footer className="site no-print">
-        <nav aria-label="Documentação e validação">
-          <span>InfoScam · Verificação de canais e defesa antifraude</span>
+        <nav aria-label="Evidências e rotas técnicas">
+          <span>InfoScam · Desafio D-10 · Zero dependência de LLM em runtime · Licenças MIT/Apache</span>
           {ENTREGA.map((l) => (
             <Link key={l.href} href={l.href}>
               {l.label}
             </Link>
           ))}
-          <a href="https://github.com/laerciosimoes/infoscam">Código</a>
+          <a href="https://github.com/laerciosimoes/infoscam">GitHub</a>
         </nav>
       </footer>
     </>

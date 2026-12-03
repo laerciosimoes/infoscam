@@ -1,18 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PublicTxAssessment, Risco, TxKind, WalletView } from '@infoscam/core';
 import { MAX_TX_DATA_CHARS as MAX_CHARS } from '@infoscam/core/limits';
 import { LinaPose } from '../lina-pose';
 import { ReportButton } from '../report-button';
 
 export interface Example {
+  slug?: string;
   label: string;
   body: unknown;
 }
 
 type Mode = 'chamada' | 'assinatura';
 type Fonte = 'demo' | 'rede';
+type NivelLina = 'iniciante' | 'avancado';
 
 /** Networks the API can read (same list as REDES_REAIS in @infoscam/core). */
 const REDES: { id: string; nome: string }[] = [
@@ -34,7 +36,6 @@ const RISK_LABEL: Record<Risco, string> = {
 
 const ROW_LABEL = { saldo: 'saldo', permissao: 'permissão', operador: 'operador' } as const;
 
-/** Shown when there is no function signature to display. */
 const KIND_FALLBACK: Partial<Record<TxKind, string>> = {
   vazia: 'sem dados',
   desconhecida: 'função não reconhecida',
@@ -46,7 +47,6 @@ const isStr = (x: unknown): x is string => typeof x === 'string';
 const isStringArray = (x: unknown): x is string[] => Array.isArray(x) && x.every(isStr);
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-/** Same defensive pattern as /verificar: render only a response with the expected shape. */
 function isAssessment(d: unknown): d is PublicTxAssessment {
   if (!isObj(d)) return false;
   return (
@@ -68,9 +68,20 @@ function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export function WalletChecker({ wallet, examples, liveExamples = [] }: { wallet: WalletView; examples: Example[]; liveExamples?: Example[] }) {
+export function WalletChecker({
+  wallet,
+  examples,
+  liveExamples = [],
+  inicialCenario,
+}: {
+  wallet: WalletView;
+  examples: Example[];
+  liveExamples?: Example[];
+  inicialCenario?: string;
+}) {
   const [mode, setMode] = useState<Mode>('chamada');
   const [fonte, setFonte] = useState<Fonte>('demo');
+  const [nivelLina, setNivelLina] = useState<NivelLina>('iniciante');
   const [carteira, setCarteira] = useState('');
   const [rede, setRede] = useState('ethereum');
   const [para, setPara] = useState('');
@@ -123,6 +134,18 @@ export function WalletChecker({ wallet, examples, liveExamples = [] }: { wallet:
     }
   }
 
+  const autoRan = useRef<string | null>(null);
+  useEffect(() => {
+    if (!inicialCenario || autoRan.current === inicialCenario) return;
+    const found = examples.find((e) => e.slug === inicialCenario);
+    if (found) {
+      autoRan.current = inicialCenario;
+      fill(found.body);
+      void submit(found.body);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inicialCenario]);
+
   function manualBody(): unknown {
     const alvo: Record<string, string> = fonte === 'rede' ? { rede, carteira: carteira.trim() } : { rede: 'sepolia' };
     if (mode === 'assinatura') return { ...alvo, typedData: typed };
@@ -132,61 +155,12 @@ export function WalletChecker({ wallet, examples, liveExamples = [] }: { wallet:
   }
 
   const semCarteira = fonte === 'rede' && !carteira.trim();
+  const selectorHex = mode === 'chamada' && data.trim().startsWith('0x') && data.trim().length >= 10 ? data.trim().slice(0, 10) : null;
 
   return (
     <>
-      <div className="row" role="group" aria-label="Qual carteira analisar" style={{ marginBottom: 8 }}>
-        <button type="button" aria-pressed={fonte === 'demo'} className={fonte === 'demo' ? 'tab active' : 'tab'} onClick={() => setFonte('demo')}>
-          Carteira de teste (fictícia)
-        </button>
-        <button type="button" aria-pressed={fonte === 'rede'} className={fonte === 'rede' ? 'tab active' : 'tab'} onClick={() => setFonte('rede')}>
-          Minha carteira real (só leitura)
-        </button>
-      </div>
-      {fonte === 'rede' ? (
-        <div className="card">
-          <p className="muted" style={{ marginTop: 0 }}>
-            Cole o endereço público da sua carteira. Saldos, permissões e dados dos tokens são lidos da rede escolhida, e a
-            transação é executada em modo de simulação (<span className="mono">eth_call</span>). Nada é conectado, assinado ou
-            enviado, e nunca pedimos frase de recuperação nem senha.
-          </p>
-          <div className="fields">
-            <label>
-              <span className="muted">Endereço da carteira</span>
-              <input value={carteira} onChange={(e) => setCarteira(e.target.value)} placeholder="0x…" spellCheck={false} maxLength={64} className="mono" />
-            </label>
-            <label>
-              <span className="muted">Rede</span>
-              <select value={rede} onChange={(e) => setRede(e.target.value)}>
-                {REDES.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.nome}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </div>
-      ) : (
-      <div className="card">
-        <div className="row">
-          <strong>{wallet.rotulo}</strong>
-          <span className="chip pending">rede de teste {wallet.rede}</span>
-        </div>
-        <p className="mono" style={{ margin: '6px 0' }}>{wallet.endereco}</p>
-        <dl className="kv">
-          {wallet.saldos.map((s) => (
-            <div key={s.ativo} style={{ display: 'contents' }}>
-              <dt>{s.nome}</dt>
-              <dd>{s.valor}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-      )}
-
-      <h2>Teste um exemplo</h2>
-      <div className="row examples">
+      <h2>Cenários prontos (1 clique)</h2>
+      <div className="row examples" style={{ marginBottom: 10 }}>
         {examples.map((ex) => (
           <button
             key={ex.label}
@@ -202,189 +176,271 @@ export function WalletChecker({ wallet, examples, liveExamples = [] }: { wallet:
         ))}
       </div>
       {liveExamples.length > 0 && (
-        <>
-          <p className="muted" style={{ margin: '12px 0 6px' }}>Na rede real, com uma carteira pública de exemplo:</p>
-          <div className="row examples">
-            {liveExamples.map((ex) => (
-              <button
-                key={ex.label}
-                type="button"
-                disabled={loading}
-                onClick={() => {
-                  fill(ex.body);
-                  void submit(ex.body);
-                }}
-              >
-                {ex.label}
-              </button>
-            ))}
-          </div>
-        </>
+        <div className="row examples" style={{ marginBottom: 16 }}>
+          <span className="muted" style={{ fontSize: '0.85rem' }}>Rede real (somente leitura):</span>
+          {liveExamples.map((ex) => (
+            <button
+              key={ex.label}
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                fill(ex.body);
+                void submit(ex.body);
+              }}
+            >
+              {ex.label}
+            </button>
+          ))}
+        </div>
       )}
 
-      <h2>Ou cole o que a carteira pediu</h2>
-      <div className="row" role="group" aria-label="Tipo de pedido" style={{ marginBottom: 8 }}>
-        <button type="button" aria-pressed={mode === 'chamada'} className={mode === 'chamada' ? 'tab active' : 'tab'} onClick={() => setMode('chamada')}>
-          Transação (para / data / valor)
-        </button>
-        <button type="button" aria-pressed={mode === 'assinatura'} className={mode === 'assinatura' ? 'tab active' : 'tab'} onClick={() => setMode('assinatura')}>
-          Assinatura (typed data EIP-712)
-        </button>
-      </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit(manualBody());
-        }}
-      >
-        {mode === 'chamada' ? (
-          <div className="fields">
-            <label>
-              <span className="muted">Para (contrato ou carteira)</span>
-              <input value={para} onChange={(e) => setPara(e.target.value)} placeholder="0x…" spellCheck={false} maxLength={64} />
-            </label>
-            <label>
-              <span className="muted">Data (hexadecimal)</span>
-              <textarea value={data} onChange={(e) => setData(e.target.value)} placeholder="0x095ea7b3…" spellCheck={false} maxLength={MAX_CHARS} className="mono" />
-            </label>
-            <label>
-              <span className="muted">Valor em wei (opcional)</span>
-              <input value={valor} onChange={(e) => setValor(e.target.value)} placeholder="0" spellCheck={false} maxLength={80} />
-            </label>
+      <div className="split-screen">
+        <div>
+          <h2 style={{ marginTop: 0 }}>Lado Esquerdo · Payload Hexadecimal Bruto</h2>
+          <div className="row" role="group" aria-label="Qual carteira analisar" style={{ marginBottom: 8 }}>
+            <button type="button" aria-pressed={fonte === 'demo'} className={fonte === 'demo' ? 'tab active' : 'tab'} onClick={() => setFonte('demo')}>
+              Carteira de teste (fictícia)
+            </button>
+            <button type="button" aria-pressed={fonte === 'rede'} className={fonte === 'rede' ? 'tab active' : 'tab'} onClick={() => setFonte('rede')}>
+              Carteira real (só leitura)
+            </button>
           </div>
-        ) : (
-          <label>
-            <span className="muted">JSON da assinatura (domain, types, primaryType, message)</span>
-            <textarea value={typed} onChange={(e) => setTyped(e.target.value)} placeholder='{"primaryType": "Permit", ...}' spellCheck={false} maxLength={MAX_CHARS} className="mono" style={{ minHeight: 200 }} />
-          </label>
-        )}
-        <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
-          <button className="primary" type="submit" disabled={loading || semCarteira || (mode === 'chamada' ? !para.trim() : !typed.trim())}>
-            {loading ? 'Analisando…' : 'Ver o que acontece'}
-          </button>
-        </div>
-      </form>
-
-      <section aria-live="polite">
-        {!result && !erro && (
-          <div className="card lina with-pose idle">
-            <LinaPose pose="explicando" />
-            <div>
-              <span className="module-tag inline">Lina · InfoScam Guardian</span>
-              <p className="lina-text">Escolha um exemplo ou cole o pedido da carteira: eu explico o que sairia da sua carteira antes de você assinar.</p>
-            </div>
-          </div>
-        )}
-        {erro && <p className="error">{erro}</p>}
-        {result && (
-          <>
-            <h2>Resultado</h2>
-            <div className={`card lina with-pose ${result.risco}`}>
-              <LinaPose risco={result.risco} />
-              <div>
-                <div className="row">
-                  <strong>Lina</strong>
-                  <span className="module-tag inline">InfoScam Guardian</span>
-                  <span className={`chip risk ${result.risco}`}>{RISK_LABEL[result.risco]}</span>
-                </div>
-                <p className="lina-text">{result.lina}</p>
-                {result.motivos.length > 0 && (
-                  <ul className="plain motivos">
-                    {result.motivos.map((m) => (
-                      <li key={m}>{m}</li>
+          {fonte === 'rede' ? (
+            <div className="card">
+              <p className="muted" style={{ marginTop: 0, fontSize: '0.88rem' }}>
+                Cole o endereço público da carteira: saldos e permissões são lidos via <span className="mono">eth_call</span>.
+                Nada é conectado ou assinado.
+              </p>
+              <div className="fields">
+                <label>
+                  <span className="muted">Endereço da carteira</span>
+                  <input value={carteira} onChange={(e) => setCarteira(e.target.value)} placeholder="0x…" spellCheck={false} maxLength={64} className="mono" />
+                </label>
+                <label>
+                  <span className="muted">Rede</span>
+                  <select value={rede} onChange={(e) => setRede(e.target.value)}>
+                    {REDES.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.nome}
+                      </option>
                     ))}
-                  </ul>
-                )}
+                  </select>
+                </label>
               </div>
             </div>
-
-            {result.falharia && <p className="error">Esta transação falharia na rede: veja os motivos acima.</p>}
-            {result.execucao?.recusada && !result.falharia && (
-              <p className="error">Simulada agora na rede, esta transação seria recusada: {result.execucao.motivo ?? 'execução revertida'}.</p>
-            )}
-
+          ) : (
             <div className="card">
-              <h3 className="card-title">O que {result.tipo === 'assinatura' ? 'você assinaria' : 'a transação chama'}</h3>
-              <p className="mono" style={{ margin: '4px 0 8px' }}>{result.funcao ?? KIND_FALLBACK[result.kind] ?? 'função não reconhecida'}</p>
-              {result.contrato && (
-                <p style={{ margin: '0 0 8px' }}>
-                  Contrato: <strong>{result.contrato.nome}</strong>{' '}
-                  <span className={`chip ${result.contrato.oficial ? 'OFICIAL' : 'NAO_RECONHECIDO'}`}>
-                    {result.contrato.oficial ? 'OFICIAL' : 'NÃO CONSTA NO REGISTRO'}
-                  </span>
-                  <br />
-                  <span className="mono">{result.contrato.endereco}</span>
-                </p>
-              )}
-              {result.parametros.length > 0 && (
-                <dl className="kv">
-                  {result.parametros.map((p) => (
-                    <div key={p.nome} style={{ display: 'contents' }}>
-                      <dt>
-                        {p.nome} <span className="muted" style={{ fontSize: '0.8rem' }}>({p.tipo})</span>
-                      </dt>
-                      <dd className={p.tipo === 'address' ? 'mono' : undefined}>{p.valor}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+              <div className="row">
+                <strong>{wallet.rotulo}</strong>
+                <span className="chip pending">rede de teste {wallet.rede}</span>
+              </div>
+              <p className="mono" style={{ margin: '6px 0' }}>{wallet.endereco}</p>
+              <dl className="kv">
+                {wallet.saldos.map((s) => (
+                  <div key={s.ativo} style={{ display: 'contents' }}>
+                    <dt>{s.nome}</dt>
+                    <dd>{s.valor}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
+          )}
 
-            <div className="card">
-              <h3 className="card-title">
-                {result.fonte === 'rede'
-                  ? `Na sua carteira (${REDE_NOME[result.rede] ?? result.rede}): antes e depois`
-                  : 'Na sua carteira de teste: antes e depois'}
-              </h3>
-              {result.efeitos.length === 0 ? (
-                <p className="muted">Nenhum saldo ou permissão da sua carteira muda.</p>
-              ) : (
-                <div className="table-wrap">
-                  <table className="sim">
-                    <thead>
-                      <tr>
-                        <th>Ativo</th>
-                        <th>Tipo</th>
-                        <th>Antes</th>
-                        <th>Depois</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {result.efeitos.map((e, i) => (
-                        <tr key={`${e.ativo}-${i}`} className={e.antes !== e.depois ? 'changed' : undefined}>
-                          <td>{e.ativo}</td>
-                          <td className="muted">{ROW_LABEL[e.tipo as keyof typeof ROW_LABEL] ?? e.tipo}</td>
-                          <td>{e.antes}</td>
-                          <td>
-                            <strong>{e.depois}</strong>
-                          </td>
-                        </tr>
+          <div className="row" role="group" aria-label="Tipo de pedido" style={{ marginBottom: 8 }}>
+            <button type="button" aria-pressed={mode === 'chamada'} className={mode === 'chamada' ? 'tab active' : 'tab'} onClick={() => setMode('chamada')}>
+              Transação (para / data / valor)
+            </button>
+            <button type="button" aria-pressed={mode === 'assinatura'} className={mode === 'assinatura' ? 'tab active' : 'tab'} onClick={() => setMode('assinatura')}>
+              Assinatura (typed data EIP-712)
+            </button>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit(manualBody());
+            }}
+          >
+            {mode === 'chamada' ? (
+              <div className="fields">
+                <label>
+                  <span className="muted">Para (contrato ou carteira)</span>
+                  <input value={para} onChange={(e) => setPara(e.target.value)} placeholder="0x…" spellCheck={false} maxLength={64} className="mono" />
+                </label>
+                <label>
+                  <span className="muted">Data (hexadecimal bruto)</span>
+                  <textarea value={data} onChange={(e) => setData(e.target.value)} placeholder="0x095ea7b3…" spellCheck={false} maxLength={MAX_CHARS} className="mono" />
+                </label>
+                <label>
+                  <span className="muted">Valor em wei (opcional)</span>
+                  <input value={valor} onChange={(e) => setValor(e.target.value)} placeholder="0" spellCheck={false} maxLength={80} />
+                </label>
+              </div>
+            ) : (
+              <label>
+                <span className="muted">JSON da assinatura (domain, types, primaryType, message)</span>
+                <textarea value={typed} onChange={(e) => setTyped(e.target.value)} placeholder='{"primaryType": "Permit", ...}' spellCheck={false} maxLength={MAX_CHARS} className="mono" style={{ minHeight: 200 }} />
+              </label>
+            )}
+            <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
+              <button className="primary" type="submit" disabled={loading || semCarteira || (mode === 'chamada' ? !para.trim() : !typed.trim())}>
+                {loading ? 'Decodificando…' : 'Simular Antes de Assinar'}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <section aria-live="polite">
+          <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+            <h2 style={{ margin: 0 }}>Lado Direito · Firewall Cognitivo (Lina)</h2>
+            <div className="row" role="group" aria-label="Nível de explicação da Lina" style={{ gap: 6 }}>
+              <button
+                type="button"
+                className={nivelLina === 'iniciante' ? 'tab active' : 'tab'}
+                onClick={() => setNivelLina('iniciante')}
+              >
+                Investidor Iniciante
+              </button>
+              <button
+                type="button"
+                className={nivelLina === 'avancado' ? 'tab active' : 'tab'}
+                onClick={() => setNivelLina('avancado')}
+              >
+                Investidor Avançado
+              </button>
+            </div>
+          </div>
+
+          {!result && !erro && (
+            <div className="card lina with-pose idle" style={{ marginTop: 0 }}>
+              <LinaPose pose="explicando" />
+              <div>
+                <span className="module-tag inline">Lina · InfoScam Guardian</span>
+                <p className="lina-text">
+                  Escolha um cenário acima ou cole o pedido hexadecimal: eu traduzo a função, simulo o impacto no seu
+                  saldo e cruzo o contrato com o Manifesto assinado.
+                </p>
+              </div>
+            </div>
+          )}
+          {erro && <p className="error">{erro}</p>}
+          {result && (
+            <>
+              <div className={`card lina with-pose ${result.risco}`} style={{ marginTop: 0 }}>
+                <LinaPose risco={result.risco} />
+                <div>
+                  <div className="row">
+                    <strong>Lina</strong>
+                    <span className="module-tag inline">
+                      {nivelLina === 'iniciante' ? 'Linguagem Clara' : 'Auditoria Técnica'}
+                    </span>
+                    <span className={`chip risk ${result.risco}`}>{RISK_LABEL[result.risco]}</span>
+                  </div>
+                  <p className="lina-text">{result.lina}</p>
+                  {result.motivos.length > 0 && (
+                    <ul className="plain motivos">
+                      {result.motivos.map((m) => (
+                        <li key={m}>{m}</li>
                       ))}
-                    </tbody>
-                  </table>
+                    </ul>
+                  )}
+                </div>
+              </div>
+
+              {result.falharia && <p className="error">Esta transação falharia na rede: veja os motivos acima.</p>}
+              {result.execucao?.recusada && !result.falharia && (
+                <p className="error">Simulada agora na rede, esta transação seria recusada: {result.execucao.motivo ?? 'execução revertida'}.</p>
+              )}
+
+              <div className="card">
+                <h3 className="card-title">
+                  {result.fonte === 'rede'
+                    ? `Simulação Antes → Depois (${REDE_NOME[result.rede] ?? result.rede})`
+                    : 'Simulação Antes → Depois (Carteira de Teste)'}
+                </h3>
+                {result.efeitos.length === 0 ? (
+                  <p className="muted">Nenhum saldo ou permissão da sua carteira muda.</p>
+                ) : (
+                  <div className="table-wrap">
+                    <table className="sim">
+                      <thead>
+                        <tr>
+                          <th>Ativo</th>
+                          <th>Tipo</th>
+                          <th>Antes</th>
+                          <th>Depois</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {result.efeitos.map((e, i) => (
+                          <tr key={`${e.ativo}-${i}`} className={e.antes !== e.depois ? 'changed' : undefined}>
+                            <td>{e.ativo}</td>
+                            <td className="muted">{ROW_LABEL[e.tipo as keyof typeof ROW_LABEL] ?? e.tipo}</td>
+                            <td>{e.antes}</td>
+                            <td>
+                              <strong>{e.depois}</strong>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {(nivelLina === 'avancado' || result.contrato) && (
+                <div className="card">
+                  <h3 className="card-title">
+                    {nivelLina === 'avancado' ? 'Inspeção Técnica ABI & Manifesto' : 'Contrato / Destino'}
+                  </h3>
+                  <p className="mono" style={{ margin: '4px 0 8px' }}>
+                    {result.funcao ?? KIND_FALLBACK[result.kind] ?? 'função não reconhecida'}
+                    {nivelLina === 'avancado' && selectorHex ? ` · seletor ${selectorHex}` : ''}
+                  </p>
+                  {result.contrato && (
+                    <p style={{ margin: '0 0 8px' }}>
+                      Contrato: <strong>{result.contrato.nome}</strong>{' '}
+                      <span className={`chip ${result.contrato.oficial ? 'OFICIAL' : 'NAO_RECONHECIDO'}`}>
+                        {result.contrato.oficial ? 'STATUS: OFICIAL' : 'NÃO CONSTA NO REGISTRO'}
+                      </span>
+                      <br />
+                      <span className="mono">{result.contrato.endereco}</span>
+                    </p>
+                  )}
+                  {nivelLina === 'avancado' && result.parametros.length > 0 && (
+                    <dl className="kv">
+                      {result.parametros.map((p) => (
+                        <div key={p.nome} style={{ display: 'contents' }}>
+                          <dt>
+                            {p.nome} <span className="muted" style={{ fontSize: '0.8rem' }}>({p.tipo})</span>
+                          </dt>
+                          <dd className={p.tipo === 'address' ? 'mono' : undefined}>{p.valor}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
                 </div>
               )}
-            </div>
 
-            <p className="muted" style={{ fontSize: '0.85rem' }}>
-              Registro oficial v{result.registro.versao ?? '?'} ·{' '}
-              {result.registro.assinatura_valida ? 'assinatura válida' : 'assinatura NÃO confere'}
-              {result.registro.assinatura_valida && !result.registro.dentro_da_validade ? ' · fora da validade' : ''} ·{' '}
-              {result.fonte === 'rede'
-                ? `saldos e permissões lidos da rede ${REDE_NOME[result.rede] ?? result.rede} no bloco ${result.bloco ?? '?'}; nada foi assinado ou enviado`
-                : 'carteira e saldos fictícios, simulação sem rede'}
-            </p>
-            {result.risco !== 'baixo' && (
-              <ReportButton
-                origem="carteira"
-                item={result.contrato?.endereco ?? result.funcao ?? result.kind}
-                risco={result.risco}
-                resumo={result.motivos.join('; ') || result.lina}
-              />
-            )}
-          </>
-        )}
-      </section>
+              <p className="muted" style={{ fontSize: '0.85rem' }}>
+                Manifesto oficial v{result.registro.versao ?? '?'} ·{' '}
+                {result.registro.assinatura_valida ? 'assinatura Ed25519 válida' : 'assinatura NÃO confere'}
+                {result.registro.assinatura_valida && !result.registro.dentro_da_validade ? ' · fora da validade' : ''} ·{' '}
+                {result.fonte === 'rede'
+                  ? `lido da rede ${REDE_NOME[result.rede] ?? result.rede} no bloco ${result.bloco ?? '?'}`
+                  : 'carteira sintética em memória (sem assinatura real)'}
+              </p>
+              {result.risco !== 'baixo' && (
+                <ReportButton
+                  origem="carteira"
+                  item={result.contrato?.endereco ?? result.funcao ?? result.kind}
+                  risco={result.risco}
+                  resumo={result.motivos.join('; ') || result.lina}
+                />
+              )}
+            </>
+          )}
+        </section>
+      </div>
     </>
   );
 }

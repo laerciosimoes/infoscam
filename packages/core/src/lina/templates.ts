@@ -118,6 +118,8 @@ export type AcaoTransacao =
   | { tipo: 'saque'; quem: string; quantia: string; oficial: boolean }
   /** Tokens or ETH leave the wallet. */
   | { tipo: 'envio'; quem: string; quantia: string; oficial: boolean }
+  /** Quota mint directly into the wallet via official/contract call. */
+  | { tipo: 'emissao'; quem: string; quantia: string; oficial: boolean }
   /** transferFrom of another wallet's assets: the test wallet's balance does not change. */
   | { tipo: 'move_terceiros'; de: string; quem: string; quantia: string }
   /** Approval set to zero / operator removed. */
@@ -211,6 +213,13 @@ export function linaTransacao(i: LinaTransacaoInput): string {
           : `Esta transação envia ${a.quantia} para ${a.quem}, que consta no registro oficial. Confira se é o valor que você esperava antes de assinar.`;
       }
       return `Esta transação envia ${a.quantia} da sua carteira para ${a.quem}, um endereço que não consta no registro oficial. Se não foi você quem pediu, não assine e confirme pelo canal oficial.`;
+    case 'emissao':
+      if (a.oficial) {
+        return cautela
+          ? `Esta transação emite ${a.quantia} no contrato oficial (${a.quem})${masCuidado}`
+          : `Esta transação emite ${a.quantia} diretamente no contrato oficial (${a.quem}) para a sua carteira, sem conceder permissão de gasto a terceiros. Confira se é o valor que você pediu antes de assinar.`;
+      }
+      return `Atenção: esta transação chama mintQuota (${a.quantia}) em ${a.quem}, um contrato que não consta no registro oficial. Não assine sem confirmar pelo canal oficial.`;
     case 'move_terceiros':
       return `Esta transação move ${a.quantia} de outra carteira (${a.de}) para ${a.quem}; o saldo da sua carteira não muda. Não assine sem entender por que pediram isso a você e confirme pelo canal oficial.`;
     case 'revogacao':

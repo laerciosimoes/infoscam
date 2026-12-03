@@ -1,17 +1,17 @@
 /**
  * Load-test target guard: only localhost or this project's own Vercel deployments
- * (infoscam.vercel.app / pegafraude.vercel.app and their previews), plus exact
- * hosts listed in INFOSCAM_CARGA_HOSTS / PEGAFRAUDE_CARGA_HOSTS (comma-separated).
+ * (infoscam.vercel.app and their previews), plus exact
+ * hosts listed in INFOSCAM_CARGA_HOSTS (comma-separated).
  */
 export type TargetCheck = { ok: true; url: URL } | { ok: false; motivo: string };
 
 const LOCAL = new Set(['localhost', '127.0.0.1']);
-const PRODUCOES = new Set(['infoscam.vercel.app', 'pegafraude.vercel.app']);
+const PRODUCOES = new Set(['infoscam.vercel.app']);
 const PREVIEW_SUFIXO = '-laerciosimoes-projects.vercel.app';
 
 function isOwnPreview(host: string): boolean {
   if (!host.endsWith(PREVIEW_SUFIXO)) return false;
-  const prefix = host.startsWith('infoscam-') ? 'infoscam-' : host.startsWith('pegafraude-') ? 'pegafraude-' : null;
+  const prefix = host.startsWith('infoscam-') ? 'infoscam-' : null;
   if (!prefix) return false;
   const meio = host.slice(prefix.length, host.length - PREVIEW_SUFIXO.length);
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(meio);
@@ -43,7 +43,7 @@ export function checkLoadTarget(raw: string, extraHosts: ReadonlySet<string> = n
   return {
     ok: false,
     motivo:
-      `"${host}" não é localhost nem um deploy deste projeto (infoscam.vercel.app / pegafraude.vercel.app). ` +
+      `"${host}" não é localhost nem um deploy deste projeto (infoscam.vercel.app). ` +
       'Testes de carga só são permitidos em ambientes controlados da própria aplicação: executar carga contra serviços de terceiros sem autorização não é permitido. ' +
       'Outro host próprio: adicione-o exatamente em INFOSCAM_CARGA_HOSTS.',
   };

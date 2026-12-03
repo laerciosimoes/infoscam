@@ -95,6 +95,12 @@ export function simulate(decoded: Decoded, world: World, nome: Namer): Simulatio
         if (e.para === W) set(mut, get(mut) + e.quantia);
         return;
       }
+      case 'emissao': {
+        if (e.para !== W) return;
+        balanceRow(e.token);
+        mut.saldos.set(e.token, (mut.saldos.get(e.token) ?? 0n) + e.quantia);
+        return;
+      }
       case 'envio_nft': {
         if (e.de !== W && e.para !== W) {
           notas.push(`move itens de outra carteira (${shortAddress(e.de)}); a sua carteira não muda`);

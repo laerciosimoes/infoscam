@@ -9,7 +9,7 @@ function publicBase(): string {
 
 /** The webhook URL, only when it is a plain https URL (Discord/Slack style). */
 export function alertWebhook(): string | null {
-  return validWebhookUrl(process.env.INFOSCAM_ALERT_WEBHOOK ?? process.env.PEGAFRAUDE_ALERT_WEBHOOK);
+  return validWebhookUrl(process.env.INFOSCAM_ALERT_WEBHOOK);
 }
 
 /** Discord/Slack-compatible text. Masked data only: ids, rule, severity, counts, the ipHash prefix. */

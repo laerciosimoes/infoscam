@@ -17,9 +17,12 @@ const bodySchema = z.object({
     .trim()
     .min(1, 'cole um link, CNPJ, chave Pix, carteira, código ou mensagem')
     .max(MAX_INPUT_CHARS, MSG_TOO_LONG),
+  simularRegistro: z.enum(['expirado', 'adulterado']).optional(),
 });
 
-export type ParsedRequest = { ok: true; entrada: string } | { ok: false; erro: string };
+export type ParsedRequest =
+  | { ok: true; entrada: string; simularRegistro?: 'expirado' | 'adulterado' }
+  | { ok: false; erro: string };
 
 /** Validates the raw body of POST /api/verificar. Errors are user-facing Portuguese messages. */
 export function parseVerifyRequest(raw: string): ParsedRequest {
@@ -37,5 +40,7 @@ export function parseVerifyRequest(raw: string): ParsedRequest {
   }
   const parsed = bodySchema.safeParse(json);
   if (!parsed.success) return { ok: false, erro: parsed.error.issues[0]?.message ?? 'requisição inválida' };
-  return { ok: true, entrada: parsed.data.entrada };
+  return parsed.data.simularRegistro
+    ? { ok: true, entrada: parsed.data.entrada, simularRegistro: parsed.data.simularRegistro }
+    : { ok: true, entrada: parsed.data.entrada };
 }

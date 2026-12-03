@@ -46,9 +46,8 @@ describe('registry v3 schema', () => {
 });
 
 describe('comunicado detector', () => {
-  it('detects IS-C-AAAA-NNN and legacy PF-C-AAAA-NNN ahead of the session code detector', () => {
+  it('detects IS-C-AAAA-NNN ahead of the session code detector (case-insensitive)', () => {
     expect(extractEntities('is-c-2026-001')).toEqual([{ tipo: 'comunicado', value: 'IS-C-2026-001', display: 'IS-C-2026-001' }]);
-    expect(extractEntities('pf-c-2026-001')).toEqual([{ tipo: 'comunicado', value: 'PF-C-2026-001', display: 'PF-C-2026-001' }]);
     expect(extractEntities('IS-C-2026-001 e IS-482913').map((e) => e.tipo)).toEqual(['comunicado', 'codigo']);
     expect(extractEntities('IS-C-2026-0012')).toEqual([]);
   });

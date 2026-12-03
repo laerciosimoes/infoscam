@@ -1,56 +1,114 @@
 import Link from 'next/link';
-import { Lock, Radar, ShieldCheck } from 'lucide-react';
-import { DemoButton } from './demo-button';
-import { ENTREGA, MODULOS, MOMENTOS, PROPOSITO, type ModuloId } from './modulos';
+import { Activity, Radar, ShieldAlert, ShieldCheck, Zap } from 'lucide-react';
+import metricas from './metricas/metricas.json';
+import { ABAS_PRINCIPAIS, ENTREGA, MODULOS, MOMENTOS, PROPOSITO, type ModuloId } from './modulos';
 
 const ORDEM: ModuloId[] = ['trust', 'shield', 'guardian', 'safesign', 'sentinel'];
+
+const CENARIOS_1_CLIQUE = [
+  {
+    href: '/verificar?q=https%3A%2F%2Fwww.aurora-investimentos.example%2Fresgate',
+    label: '1. Testar Link Oficial (.example)',
+    tag: 'OFICIAL · Ed25519',
+    icon: ShieldCheck,
+  },
+  {
+    href: '/verificar?q=https%3A%2F%2Faurora-investimentos-resgate.example',
+    label: '2. Testar Link Phishing Parecido',
+    tag: 'PERIGO · Imitação',
+    icon: ShieldAlert,
+  },
+  {
+    href: '/carteira?cenario=aprovacao-ilimitada',
+    label: '3. Testar Transação Perigosa (Approve Ilimitado)',
+    tag: 'PERIGO · Lina Web3',
+    icon: Zap,
+  },
+  {
+    href: '/laboratorio#circuit-breaker',
+    label: '4. Simular Ataque DDoS & Circuit Breaker',
+    tag: 'WEB2 ↔ WEB3',
+    icon: Activity,
+  },
+];
 
 export default function Home() {
   return (
     <div className="wide">
       <div className="landing">
         <section>
-          <p className="eyebrow">Verificação criptográfica e proteção antifraude</p>
-          <h1 className="landing-h1">Para onde o dinheiro vai não se falsifica.</h1>
+          <p className="eyebrow">Sistema Imunológico Bidirecional · Web2 ↔ Web3</p>
+          <h1 className="landing-h1">Não caia no golpe nem deixe invadir.</h1>
           <p className="muted landing-sub">
-            Cruzamos o CNPJ que o site declara com o destinatário real do Pix e conferimos link, CNPJ, Pix, carteira e
-            código de sessão com o registro oficial da empresa, assinado digitalmente. Só é OFICIAL o que está no
-            registro, não foi revogado e tem assinatura válida.
+            Em vez de ferramentas isoladas, o <strong>InfoScam</strong> conecta <strong>autenticidade criptográfica de canais</strong>{' '}
+            (manifesto Ed25519 com TTL e revogação), <strong>Firewall Cognitivo pré-assinatura Web3</strong> com a assistente{' '}
+            <strong>Lina</strong> e <strong>defesa ativa de infraestrutura</strong> (laboratório CVSS Antes/Depois + Disjuntor
+            autônomo).
           </p>
           <p className="muted landing-sub">
-            Acesso imediato no navegador com alternância rápida entre perfis operacionais (Investidor, Assessor e Analista SOC).
+            Zero instalação, zero cadastro e zero tela de login: teste cada fluxo em aba anônima com 1 clique e alterne no
+            topo entre <strong>Modo Investidor</strong> e <strong>Modo SOC / Eng.</strong>
           </p>
+          <div className="row" style={{ marginTop: 14 }}>
+            <span className="chip ok">{metricas.deteccaoPct}% detecção nos casos-alvo</span>
+            <span className="chip pending">{metricas.falsosPositivosPct}% falsos positivos</span>
+            <span className="chip ok">6/6 falhas CVSS corrigidas</span>
+          </div>
         </section>
-        <section className="landing-card" aria-label="Comece por aqui">
+
+        <section className="landing-card" aria-label="Testes rápidos em 1 clique">
           <div className="landing-card-top">
             <span className="brand-tile" aria-hidden="true">
               <ShieldCheck size={24} />
               <Radar size={16} className="radar" />
             </span>
             <span className="brand-text">
-              <span className="brand-name">InfoScam</span>
+              <span className="brand-name">INFOSCAM</span>
               <span className="brand-purpose">{PROPOSITO}</span>
             </span>
-            <Lock size={16} className="muted landing-lock" aria-hidden="true" />
           </div>
-          <DemoButton />
-          <div className="landing-ou" aria-hidden="true">ou acesse direto</div>
+          <p className="muted" style={{ margin: '0 0 12px', fontSize: '0.88rem' }}>
+            <strong>Acesso Rápido (1 Clique):</strong> escolha um cenário pronto para validar imediatamente:
+          </p>
           <div className="landing-alt">
-            <Link href="/investigacao" className="button-link">Investigar um caso</Link>
-            <Link href="/verificar" className="button-link">Verificar uma mensagem</Link>
-            <Link href="/carteira" className="button-link">Conferir antes de assinar</Link>
+            {CENARIOS_1_CLIQUE.map((c, idx) => {
+              const Icon = c.icon;
+              return (
+                <Link
+                  key={c.href}
+                  href={c.href}
+                  className={idx === 0 ? 'button-link primary' : 'button-link'}
+                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, textAlign: 'left' }}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <Icon size={16} aria-hidden="true" />
+                    {c.label}
+                  </span>
+                  <span className="mono" style={{ fontSize: '0.72rem', opacity: 0.9 }}>{c.tag}</span>
+                </Link>
+              );
+            })}
           </div>
           <p className="muted landing-note">
-            Todas as telas funcionam direto sem login; troque entre os perfis <span className="mono">Investidor</span>,{' '}
-            <span className="mono">Assessor</span> e <span className="mono">Analista SOC</span> no cabeçalho em 1 clique.
-            A instituição da demo é fictícia (Aurora Investimentos S.A.); links e CNPJs reais são consultados de verdade
-            (idade do domínio por RDAP, dados da Receita pela BrasilAPI) e marcas como Itaú, Nubank e Caixa são reconhecidas
-            quando um domínio as imita.
+            Instituição sintética da demo: <strong>Aurora Investimentos S.A.</strong> (<span className="mono">.example</span>) e
+            bridge off-chain isolada em memória. Links e carteiras reais (Ethereum, Base, Polygon, Arbitrum, Sepolia) também
+            podem ser inspecionados em modo somente leitura.
           </p>
         </section>
       </div>
 
-      <h2>Três momentos</h2>
+      <h2>Quatro abas integradas (Split-Screen)</h2>
+      <div className="grid-cards">
+        {ABAS_PRINCIPAIS.map((aba) => (
+          <Link key={aba.href} href={aba.href} className="card modulo" style={{ margin: 0, textDecoration: 'none', color: 'inherit' }}>
+            <p className="module-tag">Aba {aba.num}</p>
+            <h3 className="card-title">{aba.label}</h3>
+            <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>{aba.sub}</p>
+          </Link>
+        ))}
+      </div>
+
+      <h2>Três frentes simultâneas de proteção</h2>
       <ol className="momentos">
         {MOMENTOS.map((mo, i) => (
           <li className="card momento" key={mo.id}>
@@ -65,27 +123,20 @@ export default function Home() {
         ))}
       </ol>
 
-      <h2>Cinco módulos</h2>
+      <h2>Arquitetura e módulos do núcleo</h2>
       <div className="grid-cards">
         {ORDEM.map((id) => {
           const m = MODULOS[id];
-          const momentos = MOMENTOS.filter((mo) => mo.modulos.includes(id)).map((mo) => mo.titulo);
           return (
             <section className={`card modulo ${id}`} id={id} key={id} style={{ margin: 0 }}>
-              <p className="module-tag">{momentos.join(' · ')}</p>
               <h3 className="card-title">{m.nome}</h3>
               <p className="muted" style={{ margin: '0 0 6px', fontSize: '0.9rem' }}>{m.papel}</p>
               <p style={{ margin: '0 0 8px' }}>{m.descricao}</p>
-              {m.links.length > 0 ? (
+              {m.links.length > 0 && (
                 <p className="row" style={{ margin: 0 }}>
                   {m.links.map((l) => (
                     <Link key={l.href} href={l.href}>{l.label} →</Link>
                   ))}
-                </p>
-              ) : (
-                <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
-                  Aparece nos quadros da Lina em <Link href="/verificar">Verificar</Link> e{' '}
-                  <Link href="/carteira">Antes de assinar</Link>.
                 </p>
               )}
             </section>
@@ -93,7 +144,7 @@ export default function Home() {
         })}
       </div>
 
-      <h2>Validação e conformidade técnica</h2>
+      <h2>Auditoria, métricas e rastreabilidade</h2>
       <ul className="plain">
         {ENTREGA.map((l) => (
           <li key={l.href}>
@@ -101,11 +152,6 @@ export default function Home() {
           </li>
         ))}
       </ul>
-
-      <p className="muted" style={{ marginTop: 24 }}>
-        Ambiente de demonstração com dados sintéticos (“Aurora Investimentos S.A.”). Nesta demonstração, a visão do
-        assessor está aberta para simulação; em produção, exige autenticação corporativa e chave FIDO2.
-      </p>
     </div>
   );
 }

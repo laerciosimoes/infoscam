@@ -126,6 +126,18 @@ export function assessTransaction(
         else signals.push(makeSignal('carteira_destino_desconhecido', `envia ${quantia} para ${shortAddress(e.para)}, endereço que não consta no registro oficial`));
         return { signals, notas, acao: { tipo: 'envio', quem: quem(e.para), quantia, oficial } };
       }
+      case 'emissao': {
+        const quantia = formatAmount(e.quantia, unitOf(world, e.token));
+        const oficial = isOfficial(e.token);
+        if (oficial) {
+          signals.push(makeSignal('carteira_contrato_oficial', `emissão de ${quantia} pelo contrato oficial (${quem(e.token)})`));
+        } else {
+          signals.push(
+            makeSignal('carteira_destino_desconhecido', `chamada de emissão (${quantia}) em contrato fora do registro oficial (${shortAddress(e.token)})`),
+          );
+        }
+        return { signals, notas, acao: { tipo: 'emissao', quem: quem(e.token), quantia, oficial } };
+      }
       case 'saque_assinado': {
         if (assinatura) signals.push(makeSignal('carteira_permit', MOTIVO_PERMIT));
         if (e.expirado) return expired(e.gastador, signals, notas);

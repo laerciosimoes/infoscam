@@ -5,6 +5,7 @@ export interface LabFindingSpec {
   titulo: string;
   cwe: string;
   asvs: string;
+  cvss: number;
   severidade: LabSeveridade;
   componente: string;
   causaRaiz: string;
@@ -12,6 +13,20 @@ export interface LabFindingSpec {
   remediacao: string;
   trechoVulneravel: string;
   trechoCorrigido: string;
+}
+
+export interface LabSingleExecutionResult {
+  id: LabFindingSpec['id'];
+  spec: LabFindingSpec;
+  modo: 'vulnerable' | 'hardened';
+  httpStatus: number;
+  explorado: boolean;
+  bloqueado: boolean;
+  usoLegitimoPreservado: boolean;
+  resumo: string;
+  payloadEnviado: string;
+  logs: BridgeLogEntry[];
+  integridadeCadeia: boolean;
 }
 
 export interface LabSessionToken {
