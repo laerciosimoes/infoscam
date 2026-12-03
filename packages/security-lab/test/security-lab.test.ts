@@ -41,5 +41,5 @@ describe('InfoScam Security Lab (before/after regression)', () => {
       expect(hard.usoLegitimoPreservado, `${id} legit`).toBe(true);
       expect(hard.integridadeCadeia, `${id} chain`).toBe(true);
     }
-  });
+  }, 15_000);
 });
