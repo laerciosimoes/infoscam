@@ -37,7 +37,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 /* In-page anchors (e.g. home #trust) clear the sticky header. */
-html { scroll-padding-top: 176px; }
+html { scroll-padding-top: 88px; }
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -179,7 +179,7 @@ header.site {
 header.site .bar {
   max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 10px 24px; flex-wrap: wrap; align-items: center;
 }
-header.site .brand { display: flex; gap: 12px; align-items: center; color: var(--foreground); text-decoration: none; margin-right: auto; }
+header.site .brand { display: flex; gap: 12px; align-items: center; color: var(--foreground); text-decoration: none; }
 .brand-tile {
   position: relative; display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: var(--radius);
   background: color-mix(in oklab, var(--primary) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 40%, transparent);
@@ -189,12 +189,51 @@ header.site .brand { display: flex; gap: 12px; align-items: center; color: var(-
 .brand-text { display: grid; line-height: 1.2; min-width: 0; }
 .brand-name { font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem; letter-spacing: 0.12em; }
 .brand-purpose { font-size: 0.75rem; color: var(--muted-foreground); }
-header.site nav { display: flex; gap: 6px 18px; flex-wrap: wrap; align-items: baseline; font-size: 0.92rem; }
-header.site nav a { white-space: nowrap; color: var(--foreground); text-decoration: none; }
-header.site nav a:hover { color: var(--primary-text); text-decoration: underline; }
-header.site .nav-group { display: inline-flex; gap: 2px 12px; align-items: baseline; flex-wrap: wrap; }
-header.site .nav-mod {
-  font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--primary-text);
+/* Header navigation (app/site-nav.tsx): one dropdown per module on desktop, a "Menu" list on narrow screens. */
+.site-nav { position: relative; margin-right: auto; }
+.nav-list { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; align-items: center; }
+.nav-item { position: relative; }
+.nav-mod-label, .nav-mobile-text { display: none; }
+header.site .nav-trigger {
+  display: inline-flex; gap: 6px; align-items: center; min-height: 36px; padding: 6px 12px; border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--foreground); font: inherit; font-size: 0.92rem; font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+header.site .nav-trigger:hover, header.site .nav-trigger[aria-expanded="true"] { background: var(--accent); }
+header.site .nav-trigger.is-active { color: var(--primary-text); }
+.nav-chevron { transition: transform .15s ease-out; }
+.nav-trigger[aria-expanded="true"] .nav-chevron { transform: rotate(180deg); }
+.nav-panel {
+  display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 240px; padding: 6px;
+  background: var(--card); border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.6);
+}
+.nav-panel.is-open { display: block; }
+.nav-panel-papel { margin: 0; padding: 6px 10px 8px; font-size: 0.75rem; color: var(--muted-foreground); }
+.nav-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+header.site .nav-panel a {
+  display: block; padding: 8px 10px; border-radius: var(--radius); color: var(--foreground); text-decoration: none; font-size: 0.92rem;
+}
+header.site .nav-panel a:hover { background: var(--accent); }
+header.site .nav-panel a[aria-current="page"] { color: var(--primary-text); font-weight: 600; }
+.nav-menu-btn { display: none; }
+@media (prefers-reduced-motion: reduce) { .nav-chevron { transition: none; } }
+@media (max-width: 1000px) {
+  header.site .bar { gap: 10px 12px; }
+  .site-nav { margin-right: 0; margin-left: auto; position: static; }
+  header.site .nav-menu-btn { display: inline-flex; gap: 6px; align-items: center; min-height: 40px; padding: 8px 14px; font-weight: 600; }
+  header.site .auth-slot { flex-basis: 100%; order: 3; }
+  .site-nav nav { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 30; padding: 12px 16px 16px;
+    background: var(--background); border-bottom: 1px solid var(--border); box-shadow: 0 16px 32px -12px rgb(0 0 0 / 0.6); }
+  .site-nav nav.is-open { display: block; }
+  .nav-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; align-items: start; }
+  .nav-mod-label {
+    display: block; padding: 0 10px 4px; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--primary-text);
+  }
+  header.site .nav-dd > .nav-trigger, .nav-panel-papel, .nav-trigger-text { display: none; }
+  .nav-mobile-text { display: inline; }
+  .nav-panel { display: block; position: static; min-width: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+  header.site .nav-item > a.nav-trigger { display: flex; width: 100%; padding: 8px 10px; font-weight: 400; }
 }
 /* Auth slot (Clerk): "Entrar" + "Criar conta" when signed out, the user menu when signed in. */
 header.site .auth-slot { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; font-size: 0.92rem; min-height: 32px; }
@@ -214,12 +253,9 @@ header.site .auth-slot a.auth-cta:hover { color: var(--primary-foreground); back
 .auth-ou { width: 100%; max-width: 400px; margin: 20px 0; }
 @media (max-width: 640px) {
   /* On phones the wrapped header is ~200px tall: let it scroll away instead of covering a quarter of the screen. */
-  header.site { position: static; }
+  header.site { position: relative; }
   html { scroll-padding-top: 16px; }
-  header.site .brand { flex-basis: 100%; margin-right: 0; }
   header.site .auth-slot { font-size: 0.88rem; }
-  header.site nav { gap: 4px 14px; font-size: 0.88rem; }
-  header.site .nav-group { gap: 2px 10px; }
 }
 /* Wide pages (analyst view) */
 main:has(> .wide) { max-width: 1120px; }

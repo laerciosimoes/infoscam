@@ -7,6 +7,7 @@ import { Radar, ShieldCheck } from 'lucide-react';
 import { DEMO_ROLE_COOKIE, parsePapelDemo } from '@infoscam/core/acesso';
 import { CLERK_CLIENT_ENABLED, CLERK_PROXIED, CLERK_PROXY_PATH, SIGN_IN_URL, SIGN_UP_URL } from '../lib/clerk-config';
 import { AuthSlot } from './auth-slot';
+import { SiteNav, type NavGroup } from './site-nav';
 import { ENTREGA, MODULOS, NAV, PROPOSITO } from './modulos';
 import './globals.css';
 
@@ -14,6 +15,11 @@ export const metadata: Metadata = {
   title: 'InfoScam',
   description: `${PROPOSITO}. Confira se um link, CNPJ, Pix, carteira, código ou transação é oficial, contra um registro assinado.`,
 };
+
+const navGroups: NavGroup[] = NAV.map((id) => {
+  const { curto, papel, links } = MODULOS[id];
+  return { id, curto, papel, links };
+});
 
 const clerkAppearance = {
   variables: {
@@ -52,24 +58,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </span>
             <span className="brand-text">
               <span className="brand-name">InfoScam</span>
-              <span className="brand-purpose">{PROPOSITO}</span>
             </span>
           </Link>
-          <nav aria-label="Módulos do InfoScam">
-            {NAV.map((id) => {
-              const m = MODULOS[id];
-              return (
-                <span className="nav-group" key={id}>
-                  <span className="nav-mod" aria-hidden="true">{m.curto}</span>
-                  {m.links.map((l) => (
-                    <Link key={l.href} href={l.href} aria-label={`${l.label} (${m.nome})`}>
-                      {l.label}
-                    </Link>
-                  ))}
-                </span>
-              );
-            })}
-          </nav>
+          <SiteNav groups={navGroups} />
           <AuthSlot papelAtual={papelAtual} clerkEnabled={CLERK_CLIENT_ENABLED} />
         </div>
       </header>
