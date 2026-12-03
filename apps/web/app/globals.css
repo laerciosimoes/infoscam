@@ -269,15 +269,6 @@ main:has(> .wide) { max-width: 1120px; }
   background: var(--card); border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); padding: 20px; margin: 16px 0;
 }
 .inv-h { font-size: 1.15rem; margin: 0 0 4px; font-weight: 600; }
-.inv-cenarios { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.inv-cenario {
-  display: grid; gap: 4px; text-align: left; padding: 14px; font-size: 0.9rem;
-  background: color-mix(in oklab, var(--background) 40%, transparent); border: 1px solid var(--border); border-left-width: 4px;
-}
-.inv-cenario .muted { font-size: 0.82rem; }
-.inv-cenario.tom-perigo { border-color: color-mix(in oklab, var(--destructive) 50%, var(--border)); border-left-color: var(--destructive); }
-.inv-cenario.tom-baixo { border-color: color-mix(in oklab, var(--success) 50%, var(--border)); border-left-color: var(--success); }
-.inv-cenario.tom-atencao { border-color: color-mix(in oklab, var(--warning) 50%, var(--border)); border-left-color: var(--warning); }
 .inv-form { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .inv-form label { display: grid; gap: 6px; align-content: start; font-weight: 500; font-size: 0.92rem; }
 .inv-form .span-2 { grid-column: 1 / -1; }
@@ -439,8 +430,7 @@ table.inv-table th { white-space: nowrap; }
   border: 1px dashed color-mix(in oklab, var(--warning) 60%, var(--border)); background: color-mix(in oklab, var(--warning) 8%, var(--card));
 }
 .aviso-ficticio strong { color: var(--warning); }
-.inv-cenario.tom-real { border-color: color-mix(in oklab, var(--primary) 50%, var(--border)); border-left-color: var(--primary-text); }
-/* Verificar: label + example picker above the textarea */
+/* Verificar and Investigação: label or heading + example picker above the form */
 .entrada-head { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
 .exemplo-select {
   appearance: none; -webkit-appearance: none; min-height: 36px; padding: 6px 34px 6px 12px; font-size: 0.9rem; cursor: pointer;
@@ -452,3 +442,5 @@ table.inv-table th { white-space: nowrap; }
 .exemplo-select option, .exemplo-select optgroup { background: var(--card); color: var(--foreground); }
 @media (max-width: 480px) { .exemplo-select { width: 100%; } }
 .exemplo-nota { margin: 6px 0 0; font-size: 0.85rem; min-height: 1.3em; }
+.inv-cenario-nota { margin: 4px 0 12px; color: var(--primary-text); }
+.inv-cenario-nota:empty { min-height: 0; margin-bottom: 8px; }
