@@ -7,7 +7,7 @@ index c916bb5..da0fceb 100644
      try {
        const id = req.params.id
 -      const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
-+      // PegaFraude lab F1 (IDOR): a cesta so e entregue ao dono. O id do usuario vem da sessao
++      // InfoScam lab F1 (IDOR): a cesta so e entregue ao dono. O id do usuario vem da sessao
 +      // registrada no login (servidor), nunca de um parametro da requisicao.
 +      const sessionUser = security.authenticatedUsers.from(req)
 +      const ownerId = sessionUser?.data?.id

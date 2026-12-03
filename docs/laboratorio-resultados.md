@@ -5,9 +5,9 @@ Gerado por `pnpm lab` em 2026-12-02T21:58:10.125Z. Não edite à mão.
 ## Versão examinada
 
 - Aplicação de treino: OWASP Juice Shop **v19.2.1** (MIT), commit `8d112d6`, imagem `bkimminich/juice-shop@sha256:b3450d951d98b607805b21a4b9b4da7451b334c804ad93a79fcee490b3a7c5ad`.
-- Versão corrigida: imagem local `pegafraude-lab:corrigido` (`sha256:a1c48d48c333`), de `lab/Dockerfile.corrigido` sobre o mesmo digest.
+- Versão corrigida: imagem local `infoscam-lab:corrigido` (`sha256:a1c48d48c333`), de `lab/Dockerfile.corrigido` sobre o mesmo digest.
 - Patches: `01-idor-cesta.patch` (sha256 `c5bedfaad4e1`), `02-sqli-login.patch` (sha256 `8e59697d50bc`), `03-sessao-jwt-estrito.patch` (sha256 `c371a9149bd3`), `03b-sessao-expiracao.patch` (sha256 `9c19160d19fd`), `04-segredo-jwt.patch` (sha256 `fa2381d6d227`).
-- PegaFraude: commit `3b6ada7`.
+- InfoScam: commit `3b6ada7`.
 - Alvos: `http://127.0.0.1:3001` (antes) e `http://127.0.0.1:3002` (depois), só na máquina local.
 
 ## Resultados

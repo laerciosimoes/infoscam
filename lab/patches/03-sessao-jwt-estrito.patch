@@ -7,7 +7,7 @@ index f1363da..d6494cf 100644
  }
  
 -export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)
-+// PegaFraude lab F3 (sessao): so aceita JWT RS256 com assinatura valida e dentro do prazo.
++// InfoScam lab F3 (sessao): so aceita JWT RS256 com assinatura valida e dentro do prazo.
 +// A biblioteca antiga aceitava "alg": "none" (token sem assinatura).
 +export const verifyStrict = (token: unknown): any => {
 +  if (typeof token !== 'string' || token.length > 8192) return null
@@ -79,7 +79,7 @@ index 6fce316..cf391ed 100644
 -      }
 -    })
 -  })
-+  // PegaFraude lab F3: mesma verificacao estrita do resto da API.
++  // InfoScam lab F3: mesma verificacao estrita do resto da API.
 +  const decoded = security.verifyStrict(token)
 +  return decoded?.data ?? null
  }
