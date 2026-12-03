@@ -1,0 +1,7 @@
+{
+  "descricao": "Link oficial verdadeiro + pedido do código recebido por SMS",
+  "entrada": "Acesse https://www.aurora-investimentos.example e me passe o código que chegou por SMS para eu concluir seu resgate.",
+  "esperado": {
+    "risco": "perigo"
+  }
+}

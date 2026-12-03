@@ -42,6 +42,8 @@ export interface OracleResult {
     versao: number | null;
     assinatura_valida: boolean;
     dentro_da_validade: boolean;
+    /** valid_until of the registry that was checked (ISO), when its shape was readable. */
+    valido_ate: string | null;
   };
   mensagem?: string;
 }
@@ -85,6 +87,7 @@ export function formatDataComunicado(iso: string): string {
 const UNTRUSTED_REASON: Record<Exclude<VerifyReason, 'ok'>, string> = {
   malformed: 'registro oficial ilegível',
   unknown_key: 'registro assinado por chave desconhecida',
+  revoked_key: 'registro assinado por uma chave revogada',
   bad_signature: 'assinatura do registro oficial inválida',
   not_yet_valid: 'registro oficial ainda não está em vigor',
   expired: 'registro oficial fora da validade',
@@ -248,6 +251,7 @@ export function runOracle(text: string, signedRegistry: SignedRegistry, now: Dat
     versao: check.payload?.version ?? null,
     assinatura_valida: check.signatureValid,
     dentro_da_validade: check.ok,
+    valido_ate: check.payload?.valid_until ?? null,
   };
 
   let itens: ResultItem[];

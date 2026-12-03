@@ -24,6 +24,7 @@ Roteiro da empresa quando um golpe usa a sua marca. Versão interativa (checklis
 
 - [ ] **Comunicação:** Publicar o alerta no site oficial e nas redes (modelo 1), com o lembrete do código de sessão.
 - [ ] **Comunicação:** Pedir ao dono do registro a revogação de eventuais canais afetados e o comunicado assinado (novo IS-C-…). Quem guarda a chave de assinatura é o dono do registro; a mudança exige 2 aprovadores: editar registry/registro.json (incrementando `version` e preenchendo `revoked` se aplicável), abrir PR com 2 aprovações, rodar pnpm sign-registry e fazer o deploy sem cache. Enquanto isso não sai, o alerta já fica no ar (passo anterior).
+- [ ] **Técnico:** Se o golpe usa um canal que era oficial (chave Pix, domínio ou carteira da empresa comprometidos), revogar o registro afetado no mesmo PR: tirar o item das listas ativas e colocá-lo em revoked, com data e motivo. A partir do deploy o InfoScam mostra REVOGADO e nunca OFICIAL. Se quem vazou foi a própria chave de assinatura, trocar a chave e mover o kid antigo para REVOKED_KIDS (README, “Se a chave privada vazar”).
 - [ ] **Técnico:** Enviar o pedido de derrubada ao registrador do domínio e à plataforma ou hospedagem (modelo 2).
 - [ ] **Jurídico:** Comunicar a fraude ao banco que recebeu o Pix e pedir a preservação dos dados do titular e das transações (modelo 3).
 

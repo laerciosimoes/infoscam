@@ -308,6 +308,7 @@ export function maskChavePix(valor: string): string {
 const REGISTRO_MOTIVO: Record<Exclude<VerifyReason, 'ok'>, string> = {
   malformed: 'registro oficial ilegível',
   unknown_key: 'registro assinado por chave desconhecida',
+  revoked_key: 'registro assinado por uma chave revogada',
   bad_signature: 'assinatura do registro oficial inválida',
   not_yet_valid: 'registro oficial ainda não está em vigor',
   expired: 'registro oficial fora da validade',

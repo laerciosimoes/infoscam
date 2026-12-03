@@ -2,7 +2,7 @@ import * as ed from '@noble/ed25519';
 import { sha512 } from '@noble/hashes/sha2.js';
 import { hexToBytes } from '@noble/hashes/utils.js';
 import { canonicalBytes } from '../canonical';
-import { PINNED_KID, PINNED_PUBLIC_KEY_HEX } from './public-key';
+import { PINNED_KID, PINNED_PUBLIC_KEY_HEX, REVOKED_KIDS } from './public-key';
 import { registryPayloadSchema, signatureSchema, type RegistryPayload, type SignedRegistry } from './types';
 
 // Synchronous SHA-512 for ed25519 (works the same in Node and in the browser).
@@ -12,6 +12,7 @@ export type VerifyReason =
   | 'ok'
   | 'malformed'
   | 'unknown_key'
+  | 'revoked_key'
   | 'bad_signature'
   | 'not_yet_valid'
   | 'expired'
@@ -44,6 +45,9 @@ export function verifyRegistry(signed: SignedRegistry, now: Date, opts: VerifyOp
     }
     const payload = parsedPayload.data;
     const sig = parsedSig.data;
+    if (REVOKED_KIDS.includes(sig.kid)) {
+      return { ok: false, reason: 'revoked_key', signatureValid: false, payload };
+    }
     if (sig.kid !== PINNED_KID) {
       return { ok: false, reason: 'unknown_key', signatureValid: false, payload };
     }

@@ -16,10 +16,12 @@ const REASON_LABEL: Record<VerifyReason, string> = {
   ok: 'assinatura confere, versão dentro do esperado e registro dentro da validade',
   malformed: 'registro ilegível ou incompleto',
   unknown_key: 'assinado por uma chave desconhecida',
+  revoked_key: 'assinado por uma chave revogada: não confie neste registro',
   bad_signature: 'a assinatura não confere: o registro pode ter sido alterado',
   not_yet_valid: 'o registro ainda não está em vigor',
   expired: 'o registro está fora da validade',
-  rollback: `versão antiga do registro rejeitada (mínima exigida: v${PINNED_MIN_VERSION})`,
+  rollback:
+    'versão antiga do registro rejeitada: mais antiga do que a mínima fixada no código ou do que uma versão que este navegador já conferiu (cache desatualizado ou reenvio de versão antiga)',
 };
 
 const dateFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
@@ -30,6 +32,32 @@ type State =
   | { status: 'error' }
   | { status: 'done'; raw: SignedRegistry; result: VerifyResult; modoSimulacao: string | null };
 
+/**
+ * Highest registry version this browser has already verified. A lower version afterwards (stale
+ * cache or a replayed old registry, e.g. from before a revocation) is reported as `rollback`.
+ * Per-browser convenience only: the server never relies on it, and it degrades to "no memory" when
+ * storage is unavailable.
+ */
+const VERSAO_VISTA = 'infoscam:registro:maiorVersao';
+function lerVersaoVista(): number | undefined {
+  try {
+    const n = Number(window.localStorage.getItem(VERSAO_VISTA));
+    return Number.isInteger(n) && n > 0 ? n : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function gravarVersaoVista(v: number) {
+  try {
+    if (v > (lerVersaoVista() ?? 0)) window.localStorage.setItem(VERSAO_VISTA, String(v));
+  } catch {
+    /* sem armazenamento: só não lembra */
+  }
+}
+
+/** The fixed minimum (PINNED_MIN_VERSION) or the highest version this browser has seen, whichever is higher. */
+const versaoMinima = () => Math.max(PINNED_MIN_VERSION, lerVersaoVista() ?? 0);
+
 export function RegistryView() {
   const [state, setState] = useState<State>({ status: 'loading' });
 
@@ -38,14 +66,10 @@ export function RegistryView() {
     fetch('/api/registro', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((signed: SignedRegistry) => {
-        if (!cancelled) {
-          setState({
-            status: 'done',
-            raw: signed,
-            result: verifyRegistry(signed, new Date(), { minVersion: PINNED_MIN_VERSION }),
-            modoSimulacao: null,
-          });
-        }
+        if (cancelled) return;
+        const result = verifyRegistry(signed, new Date(), { minVersion: versaoMinima() });
+        if (result.ok && result.payload) gravarVersaoVista(result.payload.version);
+        setState({ status: 'done', raw: signed, result, modoSimulacao: null });
       })
       .catch(() => {
         if (!cancelled) setState({ status: 'error' });
@@ -62,7 +86,7 @@ export function RegistryView() {
     if (modo === 'integro') {
       setState({
         ...state,
-        result: verifyRegistry(copia, agora, { minVersion: PINNED_MIN_VERSION }),
+        result: verifyRegistry(copia, agora, { minVersion: versaoMinima() }),
         modoSimulacao: null,
       });
       return;

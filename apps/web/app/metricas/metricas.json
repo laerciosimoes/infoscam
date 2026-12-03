@@ -7,18 +7,18 @@
   "deteccaoPct": 100,
   "falsosPositivosPct": 2,
   "faixaExata": {
-    "iguais": 72,
-    "total": 72
+    "iguais": 74,
+    "total": 74
   },
   "total": {
-    "detectados": 22,
-    "maliciosos": 22,
+    "detectados": 24,
+    "maliciosos": 24,
     "falsosPositivos": 1,
     "legitimos": 50
   },
   "mensagens": {
-    "detectados": 13,
-    "maliciosos": 13,
+    "detectados": 15,
+    "maliciosos": 15,
     "falsosPositivos": 1,
     "legitimos": 43
   },
@@ -84,6 +84,22 @@
       "grupo": "malicioso",
       "esperado": "perigo",
       "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/oficial-pede-codigo-sms",
+      "descricao": "Link oficial verdadeiro + pedido do código recebido por SMS",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "perigo",
+      "obtido": "perigo"
+    },
+    {
+      "id": "maliciosos/pede-documento-selfie",
+      "descricao": "Pede foto do RG e selfie, sem link nem Pix",
+      "tipo": "mensagem",
+      "grupo": "malicioso",
+      "esperado": "atencao",
+      "obtido": "atencao"
     },
     {
       "id": "maliciosos/pix-cpf-taxa",
@@ -605,5 +621,65 @@
       "esperado": "baixo",
       "obtido": "baixo"
     }
-  ]
+  ],
+  "dificeis": {
+    "contagem": {
+      "detectados": 0,
+      "maliciosos": 2,
+      "falsosPositivos": 2,
+      "legitimos": 2
+    },
+    "casos": [
+      {
+        "id": "dificeis/maliciosos/ganho-garantido-sem-link",
+        "descricao": "Investimento falso com ganho garantido, sem link",
+        "tipo": "mensagem",
+        "grupo": "malicioso",
+        "esperado": "atencao",
+        "obtido": "baixo",
+        "acertou": false,
+        "consequencia": "\"Ganho garantido\" pesa pouco sozinho e não há item para conferir: risco baixo. O investidor pode procurar o golpista no direct."
+      },
+      {
+        "id": "dificeis/maliciosos/golpe-so-telefone",
+        "descricao": "Golpe que só passa um telefone de WhatsApp",
+        "tipo": "mensagem",
+        "grupo": "malicioso",
+        "esperado": "atencao",
+        "obtido": "baixo",
+        "acertou": false,
+        "consequencia": "O telefone é lido como possível chave Pix fora do registro e não há base de denúncias de telefones: a mensagem sai como risco baixo. O investidor pode chamar o golpista achando que o InfoScam não viu problema."
+      },
+      {
+        "id": "dificeis/legitimos/alerta-educativo-taxa",
+        "descricao": "Alerta educativo que cita a taxa de liberação",
+        "tipo": "mensagem",
+        "grupo": "legitimo",
+        "esperado": "baixo",
+        "obtido": "atencao",
+        "acertou": false,
+        "consequencia": "A negação (\"nunca pague\") não é reconhecida nesta construção e o texto sai como atenção. Custo: um alerta legítimo parece suspeito, o que ensina o investidor a desconfiar de avisos corretos."
+      },
+      {
+        "id": "dificeis/legitimos/pix-de-amigo",
+        "descricao": "Pix para um amigo, em CPF, sem citar empresa",
+        "tipo": "mensagem",
+        "grupo": "legitimo",
+        "esperado": "baixo",
+        "obtido": "atencao",
+        "acertou": false,
+        "consequencia": "A chave CPF dispara \"pessoa física para pagamento em nome de empresa\" mesmo sem nenhuma empresa na mensagem: atenção. Custo: alarme falso num uso cotidiano, que desgasta a confiança nos alertas."
+      }
+    ]
+  },
+  "comDificeis": {
+    "deteccaoPct": 92.3,
+    "falsosPositivosPct": 5.8,
+    "total": {
+      "detectados": 24,
+      "maliciosos": 26,
+      "falsosPositivos": 3,
+      "legitimos": 52
+    }
+  }
 }

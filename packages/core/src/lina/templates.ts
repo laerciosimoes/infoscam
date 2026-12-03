@@ -22,6 +22,8 @@ export interface LinaInput {
   situacao: Situacao;
   /** Regra 1 fired: the text asks for a seed phrase or wallet password. */
   pedeSeed: boolean;
+  /** The text asks for a password or a verification/SMS code (account takeover). */
+  pedeCodigo?: boolean;
   /** Most relevant reason, already in Portuguese; inserted as plain text. */
   motivoPrincipal?: string;
   /**
@@ -51,6 +53,10 @@ export function linaMessage(i: LinaInput): string {
   if (i.pedeSeed) {
     const quemNuncaPede = i.empresa ? `a ${i.empresa} nunca pede isso` : 'nenhuma empresa séria pede isso';
     return `Pare um instante: esta mensagem pede suas palavras de recuperação ou a senha da carteira, e ${quemNuncaPede}. Não responda e confirme pelo canal oficial.`;
+  }
+
+  if (i.pedeCodigo) {
+    return 'Pare um instante: esta mensagem pede uma senha ou o código de verificação que chegou para você, e com ele outra pessoa entra na sua conta. Não passe esse código para ninguém, nem se o link da mensagem for oficial, e confirme pelo canal oficial.';
   }
 
   if (i.situacao === 'nao_confirmado') {

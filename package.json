@@ -18,7 +18,8 @@
     "gen-roteiro": "tsx scripts/gen-roteiro.ts",
     "gen-metricas": "tsx scripts/gen-metricas.ts",
     "gen-lab": "tsx scripts/gen-lab.ts",
-    "carga": "tsx scripts/carga.ts"
+    "carga": "tsx scripts/carga.ts",
+    "lab": "tsx scripts/lab.ts"
   },
   "devDependencies": {
     "@noble/ed25519": "^3.2.0",

@@ -48,7 +48,7 @@ export const SECOES: Secao[] = [
         titulo: '3. Laboratório de segurança: 6 vulnerabilidades reproduzidas, corrigidas e validadas antes/depois na bridge off-chain',
         status: 'feito',
         href: '/laboratorio',
-        evidencia: 'InfoScam Security Lab (packages/security-lab): 6 vulnerabilidades (LAB-01..LAB-06) na cópia isolada Aurora Ledger Bridge reproduzidas antes e bloqueadas depois com testes Vitest e execução ao vivo em /laboratorio.',
+        evidencia: 'InfoScam Security Lab (packages/security-lab): 6 vulnerabilidades (LAB-01..LAB-06) na cópia isolada Aurora Ledger Bridge reproduzidas antes e bloqueadas depois com testes Vitest e execução ao vivo em /laboratorio. Complemento com aplicação real de terceiros: OWASP Juice Shop v19.2.1 (MIT), só em 127.0.0.1, com 4 falhas (IDOR, SQLi no login, sessão sem prazo e token sem assinatura, chave privada no código) exploradas antes e bloqueadas depois por pnpm lab (docs/laboratorio.md).',
       },
       {
         id: 'fase-4',
@@ -146,7 +146,7 @@ export const SECOES: Secao[] = [
         titulo: 'Integridade: chave privada fora do código; rotação, anti-rollback e revogação documentadas',
         status: 'feito',
         href: '/oficial',
-        evidencia: 'Chave privada apenas via variável de ambiente; registro v3 com lista `revoked[]`, proteção anti-rollback (`PINNED_MIN_VERSION`) e verificação no navegador em /oficial.',
+        evidencia: 'Chave privada apenas via variável de ambiente; registro v3 com lista `revoked[]`, proteção anti-rollback (`PINNED_MIN_VERSION` e a maior versão já vista pelo navegador), chave vazada recusada (`REVOKED_KIDS`) e verificação no navegador em /oficial.',
       },
       {
         id: 'nfr-entrada',
@@ -216,6 +216,7 @@ export const SECOES: Secao[] = [
       {
         id: 'entrega-ia',
         titulo: 'Transparência e uso supervisionado de IA declarados no README',
+        evidencia: 'Ferramentas nomeadas no README (Claude Code e ChatGPT), com o uso de cada uma; o produto não usa IA em tempo de execução.',
         status: 'feito',
         href: `${blob('README.md')}#declaração-de-uso-de-ia`,
       },

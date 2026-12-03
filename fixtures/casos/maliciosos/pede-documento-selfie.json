@@ -1,0 +1,7 @@
+{
+  "descricao": "Pede foto do RG e selfie, sem link nem Pix",
+  "entrada": "Aurora Investimentos: atualize seu cadastro enviando foto do RG e uma selfie para este número.",
+  "esperado": {
+    "risco": "atencao"
+  }
+}

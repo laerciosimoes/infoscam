@@ -22,10 +22,12 @@ O fluxo de defesa é estruturado em três momentos operacionais e cinco módulos
   - Registro oficial schema `v3` assinado em Ed25519 (`kid: is-demo-2026-12`), com chave pública e versão mínima fixadas no código (`PINNED_MIN_VERSION = 3`) para impedir ataques de rollback.
   - Lista de revogação explícita (`revoked[]`) que invalida imediatamente domínios, chaves Pix, carteiras ou comunicados descomissionados (`NAO_RECONHECIDO` com classificação `perigo`).
   - Distribuição via `/api/registro` com cabeçalho `Cache-Control: no-store, max-age=0, must-revalidate`, evitando propagação de estado revogado em cache, além de simulador de falhas criptográficas no navegador (`/oficial`).
+  - Chave de assinatura vazada: registros assinados por um `kid` listado em `REVOKED_KIDS` são recusados (`revoked_key`) antes mesmo da conferência da assinatura. O `kid` `pf-demo-2026-10-vazada` é fictício e existe só para demonstração e testes. `/oficial` também memoriza no navegador a maior versão já conferida e recusa versões anteriores (cache desatualizado ou reenvio de registro anterior a uma revogação).
 - **InfoScam Shield (`/verificar`, `/investigacao`, `/protocolo`, `/assessor`):**
   - Motor determinístico de verificação de links, domínios (detecção de homóglifos e imitação de marca), CNPJ, chaves Pix, BR Code EMV, carteiras e comunicados oficiais (`IS-C-*`), além de cruzamento entre CNPJ declarado e favorecido real do Pix (`/investigacao`) com emissão de laudo verificável por SHA-256 canônico.
   - Fluxo de abertura de incidente pelo investidor (`POST /api/denunciar`) a partir de `/verificar`, `/investigacao` e `/carteira`, com geração de protocolo `DEN-*`, mascaramento de PII (LGPD) e registro no Sentinel.
   - Geração e conferência de códigos temporários TOTP (`IS-XXXXXX`) em `/assessor` para mitigação de golpes de engenharia social e voz clonada.
+  - "Não reconhecido neste registro" não equivale a golpe comprovado: o verificador orienta a confirmar pelo canal oficial e exibe a versão e a validade do registro conferido. `/metricas` publica à parte os casos em que o motor ainda erra (`fixtures/casos/dificeis/`), com a consequência de cada erro para o usuário, e `/protocolo` aponta para os fascículos da Cartilha de Segurança do CERT.br.
 - **InfoScam Guardian (`packages/core/src/lina`):**
   - Camada de explicabilidade determinística (**Lina**), que traduz vereditos técnicos e simulações de risco para português claro com base em templates fixos e verificáveis.
 - **InfoScam SafeSign (`/carteira`, `POST /api/transacao/decodificar`):**
@@ -34,6 +36,7 @@ O fluxo de defesa é estruturado em três momentos operacionais e cinco módulos
   - Rate limiting por IP e global por rota, trilha de auditoria encadeada por `SHA-256` com mascaramento automático de dados pessoais, isolamento de eventos de simulação em buffer dedicado e roteiro interativo de resposta a incidentes nos primeiros 30 minutos (`/incidente`).
 - **InfoScam Security Lab (`/laboratorio`, `packages/security-lab`):**
   - Suíte isolada em memória que modela a API off-chain **Aurora Ledger Bridge** nas variantes **vulnerável** e **corrigida (`hardened`)**, cobrindo 6 classes de falha mapeadas a CWE e OWASP ASVS 5.0 (`LAB-01` a `LAB-06`: IDOR/BOLA, injeção em filtro de consulta, segredo hardcoded + hash fraco + ausência de MFA admin, aceitação de sessão expirada/revogada, ausência de rate limit em login e vazamento de credenciais/PII em logs mutáveis).
+  - Complemento com aplicação real de terceiros (`lab/`, `pnpm lab`): **OWASP Juice Shop v19.2.1** (MIT), executado apenas em `127.0.0.1` com digest de imagem fixado. Quatro falhas exploradas na versão original e bloqueadas na corrigida (`lab/patches/`): acesso à cesta de outro usuário (IDOR), SQL injection no login, sessão sem expiração com aceitação de token sem assinatura (`alg: none`) e chave privada do JWT no código. O mesmo teste roda antes (porta 3001) e depois (porta 3002), sem quebrar o uso legítimo. Metodologia em [`docs/laboratorio.md`](docs/laboratorio.md) e último resultado em [`docs/laboratorio-resultados.md`](docs/laboratorio-resultados.md).
 
 ## Estrutura do repositório
 
@@ -67,6 +70,7 @@ pnpm test          # executa as suítes Vitest (packages/core e packages/securit
 pnpm typecheck     # verificação estrita TypeScript em todo o monorepo
 pnpm build         # build de produção Next.js
 pnpm dev           # servidor local em http://localhost:3000
+pnpm lab           # laboratório OWASP Juice Shop (requer Docker): antes em :3001, depois em :3002
 ```
 
 ### Controle de acesso e perfis operacionais
@@ -86,9 +90,16 @@ pnpm gen-keypair
 pnpm sign-registry
 ```
 
+**Em caso de vazamento da chave privada** (roteiro também em `/incidente`):
+
+1. Gere um novo par com `pnpm gen-keypair`, atualize `PINNED_KID` e `PINNED_PUBLIC_KEY_HEX` em `packages/core/src/registry/public-key.ts` e mova o `kid` antigo para `REVOKED_KIDS`.
+2. Incremente `version` (e `PINNED_MIN_VERSION`), ajuste `issued_at`/`valid_until`, reassine com a nova chave e publique.
+3. A partir daí, qualquer registro assinado com a chave vazada, inclusive um forjado, resulta em `revoked_key` → `NAO_FOI_POSSIVEL_CONFIRMAR`, nunca `OFICIAL`.
+
 ## Documentação técnica complementar
 
 - [Relatório Técnico do Laboratório de Segurança (`InfoScam Security Lab`)](docs/relatorio-laboratorio.md)
+- [Laboratório com OWASP Juice Shop](docs/laboratorio.md) e [último resultado antes/depois](docs/laboratorio-resultados.md)
 - [Roteiro Operacional de Resposta a Incidentes (30 minutos)](docs/roteiro-30-min.md)
 - [Resultados e Metodologia do Teste de Carga (`InfoScam Sentinel`)](docs/carga.md)
 
@@ -99,4 +110,7 @@ Este projeto é distribuído sob a licença **MIT** ([`LICENSE`](LICENSE)). Toda
 ## Declaração de uso de IA
 
 - **Zero dependência de IA em tempo de execução:** Nenhuma verificação de autenticidade, pontuação de risco, simulação de transação ou mensagem explicativa do InfoScam utiliza chamadas a LLMs em runtime. Todos os vereditos são produzidos de forma determinística a partir de validação criptográfica Ed25519, regras explícitas e templates auditáveis.
-- **Uso supervisionado no desenvolvimento:** Ferramentas de inteligência artificial foram utilizadas de forma supervisionada pela equipe durante o ciclo de engenharia para revisão de erros de código, inspeção estática, ampliação de cobertura de testes e revisão redacional da documentação técnica. Todas as decisões de arquitetura, modelagem de ameaças, controles criptográficos e validações finais foram revisadas, executadas e aprovadas diretamente pela equipe responsável pelo projeto.
+- **Ferramentas de IA usadas no desenvolvimento:**
+  - **Claude Code (Anthropic):** apoio na escrita de código, testes e documentação (motor de análise, registro assinado, decodificador de transações, Sentinel, interface e laboratório com OWASP Juice Shop).
+  - **ChatGPT (OpenAI):** pesquisa inicial sobre o desafio e auditoria estática do projeto.
+- **Supervisão humana:** todo o uso foi supervisionado pela equipe. As decisões de arquitetura, a modelagem de ameaças, os controles criptográficos e as validações finais foram revisadas, executadas e aprovadas pela equipe.

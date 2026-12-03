@@ -55,6 +55,8 @@ export const SIGNALS = {
   // Message content
   texto_pede_seed: { grupo: 'conteudo', peso: 25, decisivo: 'perigo' }, // Regra 1
   texto_pede_senha_carteira: { grupo: 'conteudo', peso: 25, decisivo: 'perigo' }, // Regra 1
+  texto_pede_codigo: { grupo: 'conteudo', peso: 25, decisivo: 'perigo' }, // account takeover, like Regra 1
+  texto_pede_documento: { grupo: 'conteudo', peso: 15, decisivo: 'atencao' },
   texto_taxa_liberacao: { grupo: 'conteudo', peso: 15, decisivo: 'atencao' },
   texto_urgencia: { grupo: 'conteudo', peso: 10 },
   texto_ganho_garantido: { grupo: 'conteudo', peso: 10 },

@@ -139,6 +139,50 @@ export default function MetricasPage() {
         </table>
       </div>
 
+      <h2>Onde o motor erra</h2>
+      <p>
+        Os números acima valem para o conjunto de calibração. Estes são casos que o motor <strong>erra hoje</strong>,
+        mantidos de propósito para mostrar o limite do InfoScam e o custo de cada erro para quem usa. Eles ficam fora
+        da meta do briefing (um teste obriga a mover para o conjunto principal o caso que passar a acertar). Somando-os
+        ao conjunto, a detecção cai para <strong>{pct(m.comDificeis.deteccaoPct)}</strong> (
+        {m.comDificeis.total.detectados}/{m.comDificeis.total.maliciosos}) e os falsos positivos sobem para{' '}
+        <strong>{pct(m.comDificeis.falsosPositivosPct)}</strong> ({m.comDificeis.total.falsosPositivos}/
+        {m.comDificeis.total.legitimos}).
+      </p>
+      <div className="card table-wrap" style={{ padding: 0 }}>
+        <table className="sim">
+          <thead>
+            <tr>
+              <th>Caso</th>
+              <th>Tipo de erro</th>
+              <th>Esperado</th>
+              <th>Obtido</th>
+              <th>Consequência para o usuário</th>
+            </tr>
+          </thead>
+          <tbody>
+            {m.dificeis.casos.map((c) => (
+              <tr key={c.id}>
+                <td>{c.descricao}</td>
+                <td>{c.grupo === 'malicioso' ? 'golpe não detectado' : 'falso positivo'}</td>
+                <td>
+                  <span className={`chip risk ${c.esperado}`}>{FAIXA[c.esperado] ?? c.esperado}</span>
+                </td>
+                <td>
+                  <span className={`chip risk ${c.obtido}`}>{FAIXA[c.obtido] ?? c.obtido}</span>
+                </td>
+                <td>{c.consequencia}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted">
+        Por isso a Lina sempre lembra que só é oficial o que consta no registro assinado, e que risco baixo não é selo de
+        segurança: o verificador confere correspondência com o registro e sinais conhecidos, não a intenção de quem
+        escreveu.
+      </p>
+
       <h2>Latência</h2>
       <p>
         Tempo de resposta (p50/p95) sob carga, medido na cópia própria com <span className="mono">pnpm carga</span>:{' '}

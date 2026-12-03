@@ -50,3 +50,17 @@ describe('case set', () => {
     expect((100 * total.falsosPositivos) / total.legitimos).toBeLessThanOrEqual(META.falsosPositivosMaxPct);
   });
 });
+
+describe('casos difíceis (erros conhecidos, publicados em /metricas)', () => {
+  it('every hard case explains the consequence of the error', async () => {
+    const { metricas } = await computeMetricas();
+    expect(metricas.dificeis.casos.length).toBeGreaterThanOrEqual(4);
+    for (const c of metricas.dificeis.casos) expect(c.consequencia.length, c.id).toBeGreaterThan(40);
+  });
+
+  it('a hard case the engine starts getting right must move to the main set', async () => {
+    const { metricas } = await computeMetricas();
+    const acertos = metricas.dificeis.casos.filter((c) => c.acertou).map((c) => c.id);
+    expect(acertos, 'move these to fixtures/casos/{legitimos,maliciosos}').toEqual([]);
+  });
+});

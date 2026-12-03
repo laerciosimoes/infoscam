@@ -303,6 +303,36 @@ describe('text analyzer', () => {
     expect(ids(textSignals('confirme a senha da sua carteira'))).toContain('texto_pede_senha_carteira');
   });
 
+  it('asking for a password or an SMS/verification code is decisive (account takeover)', () => {
+    for (const t of [
+      'Acesse https://www.aurora-investimentos.example e me passe o código que chegou por SMS para eu concluir seu resgate.',
+      'Informe o código de verificação que enviamos para o seu celular',
+      'Para liberar, digite sua senha do banco aqui',
+      'Confirme sua senha respondendo esta mensagem',
+      'me envie o código que chegou no WhatsApp',
+    ]) {
+      expect(textSignals(t).find((s) => s.id === 'texto_pede_codigo')?.decisivo, t).toBe('perigo');
+    }
+  });
+
+  it('the assessor session code and safety advice are not code requests', () => {
+    for (const t of [
+      'Seu assessor vai confirmar o código IS-482913 durante a ligação.',
+      'Meu assessor confirmou o código IS-482913 após acessar https://aurora-ri.example.',
+      'Nunca informe o código que chegou por SMS a ninguém.',
+      'A Aurora não pede sua senha.',
+      'O código de verificação chegou por SMS.',
+    ]) {
+      expect(ids(textSignals(t)), t).not.toContain('texto_pede_codigo');
+    }
+  });
+
+  it('asking for an ID photo or a selfie is at least atenção', () => {
+    const s = textSignals('Atualize seu cadastro enviando foto do RG e uma selfie para este número.');
+    expect(s.find((x) => x.id === 'texto_pede_documento')?.decisivo).toBe('atencao');
+    expect(ids(textSignals('Nunca envie selfie ou foto do documento por mensagem.'))).not.toContain('texto_pede_documento');
+  });
+
   it('ignores warnings that negate the request', () => {
     for (const t of [
       'A Aurora nunca pede suas 12 palavras de recuperação.',

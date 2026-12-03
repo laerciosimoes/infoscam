@@ -1,0 +1,27 @@
+# Laboratório PegaFraude (Hacklab GLINA D-10): OWASP Juice Shop v19.2.1 com as 4 correções.
+# Base = exatamente a mesma imagem da versão vulnerável (digest fixado).
+ARG BASE=bkimminich/juice-shop@sha256:b3450d951d98b607805b21a4b9b4da7451b334c804ad93a79fcee490b3a7c5ad
+
+FROM ${BASE} AS base
+
+FROM node:24-bookworm-slim AS patch
+RUN apt-get update && apt-get install -y --no-install-recommends patch && rm -rf /var/lib/apt/lists/*
+RUN npm install -g typescript@5.9.3
+COPY --from=base /juice-shop /juice-shop
+COPY patches/ /patches/
+COPY transpilar.cjs /transpilar.cjs
+WORKDIR /juice-shop
+# F4, passo 1: a chave privada publicada é trocada por um marcador antes dos patches, para que nenhum arquivo
+# deste repositório precise conter a chave (nem como linha removida de um patch).
+RUN sed -i "s|^const privateKey = '-----BEGIN RSA PRIVATE KEY-----[^']*'\$|const privateKey = '<CHAVE_PUBLICADA_REMOVIDA>'|" lib/insecurity.ts \
+ && grep -q "<CHAVE_PUBLICADA_REMOVIDA>" lib/insecurity.ts
+RUN for p in /patches/*.patch; do echo "aplicando $p"; patch -p1 --forward --fuzz=0 --no-backup-if-mismatch < "$p" || exit 1; done
+RUN NODE_PATH=$(npm root -g) node /transpilar.cjs lib/insecurity.ts routes/basket.ts routes/login.ts routes/chatbot.ts
+# Confere que a chave publicada não ficou em nenhum lugar do código servido.
+RUN ! grep -rl "BEGIN RSA PRIVATE KEY" lib routes build/lib build/routes
+
+FROM ${BASE}
+COPY --from=patch --chown=65532:0 /juice-shop/build/lib /juice-shop/build/lib
+COPY --from=patch --chown=65532:0 /juice-shop/build/routes /juice-shop/build/routes
+COPY --from=patch --chown=65532:0 /juice-shop/lib /juice-shop/lib
+COPY --from=patch --chown=65532:0 /juice-shop/routes /juice-shop/routes
