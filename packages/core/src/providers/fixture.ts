@@ -35,6 +35,7 @@ export interface FixtureProviderOptions {
 }
 
 const DAY_MS = 86_400_000;
+export const FONTE_DEMO = 'mundo de demonstração (dados fictícios)';
 
 function wait(ms: number, signal?: AbortSignal): Promise<void> {
   if (ms <= 0) return Promise.resolve();
@@ -66,7 +67,7 @@ export function createFixtureProvider(opts: FixtureProviderOptions = {}): WorldP
       await settle(signal);
       const f = Object.hasOwn(DOMAINS, host) ? DOMAINS[host] : undefined;
       if (!f) return null;
-      const info: DomainInfo = { registeredAt: ago(f.registered_days_ago), certIssuedAt: ago(f.cert_days_ago), dmarc: f.dmarc };
+      const info: DomainInfo = { registeredAt: ago(f.registered_days_ago), certIssuedAt: ago(f.cert_days_ago), dmarc: f.dmarc, fonte: FONTE_DEMO };
       return info;
     },
     async cnpjInfo(cnpj, signal) {
@@ -80,6 +81,7 @@ export function createFixtureProvider(opts: FixtureProviderOptions = {}): WorldP
         situacao: f.situacao,
         abertura: ago(f.opened_days_ago) ?? '',
         cnae: f.cnae,
+        fonte: FONTE_DEMO,
       };
       return info;
     },

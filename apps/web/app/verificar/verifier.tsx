@@ -8,6 +8,7 @@ import { ReportButton } from '../report-button';
 const MAX_CHARS = 5000;
 const FAIL_CLOSED = 'Não foi possível confirmar agora. Não pague nada e procure o canal oficial.';
 
+/** The fictional demo company (Aurora Investimentos S.A.): its signed registry and demo world. */
 const EXAMPLES: { label: string; value: string }[] = [
   { label: 'Link oficial', value: 'https://www.aurora-investimentos.example/resgate' },
   { label: 'Link imitação', value: 'https://aurora-investimentos-resgate.example' },
@@ -45,6 +46,25 @@ const EXAMPLES: { label: string; value: string }[] = [
   { label: 'Sem nada', value: 'olá, tudo bem?' },
 ];
 
+/** Real brands, domains and CNPJs: answered live by RDAP and the Receita Federal (BrasilAPI). */
+const REAL_EXAMPLES: { label: string; value: string }[] = [
+  { label: 'Site real do Nubank', value: 'https://www.nubank.com.br' },
+  { label: 'CNPJ real (Nubank)', value: '18.236.120/0001-58' },
+  { label: 'Link imitando o Itaú', value: 'https://itau-regulariza.xyz/login' },
+  {
+    label: 'Golpe com marca real',
+    value:
+      'Nubank: seu cartão foi bloqueado por segurança. Regularize hoje em https://nubank-desbloqueio.com e pague a taxa ' +
+      'de R$ 89,90 para o CNPJ 18.236.120/0001-58.',
+  },
+];
+
+const horaFmt = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'medium', timeZone: 'America/Sao_Paulo' });
+
+type Consulta = { fonte: string; resumo: string };
+const isConsulta = (c: unknown): c is Consulta =>
+  typeof c === 'object' && c !== null && typeof (c as Consulta).fonte === 'string' && typeof (c as Consulta).resumo === 'string';
+
 const RISK_LABEL: Record<Risco, string> = {
   baixo: 'risco baixo',
   atencao: 'atenção',
@@ -79,11 +99,25 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PublicAnalysis | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [feito, setFeito] = useState<{ em: Date; ms: number } | null>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+
+  function pickExample(value: string) {
+    // Fill only: the check runs when the person presses Verificar, like with their own text.
+    setEntrada(value);
+    setResult(null);
+    setErro(null);
+    setFeito(null);
+    // After the re-render: the button is disabled while the field is empty.
+    requestAnimationFrame(() => submitRef.current?.focus());
+  }
 
   async function verify(text: string) {
     setLoading(true);
     setErro(null);
     setResult(null);
+    setFeito(null);
+    const t0 = performance.now();
     try {
       const res = await fetch('/api/verificar', {
         method: 'POST',
@@ -105,6 +139,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
         return;
       }
       setResult(data as PublicAnalysis);
+      setFeito({ em: new Date(), ms: Math.round(performance.now() - t0) });
     } catch {
       setErro(FAIL_CLOSED);
     } finally {
@@ -143,24 +178,35 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
         />
         <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
           <span className="muted" style={{ fontSize: '0.85rem' }}>{entrada.length}/{MAX_CHARS}</span>
-          <button className="primary" type="submit" disabled={loading || !entrada.trim()}>
+          <button ref={submitRef} className="primary" type="submit" disabled={loading || !entrada.trim()}>
             {loading ? 'Verificando…' : 'Verificar'}
           </button>
         </div>
       </form>
 
       <h2>Teste um exemplo</h2>
+      <p className="muted" style={{ margin: '0 0 8px', fontSize: '0.9rem' }}>
+        O exemplo só preenche o campo; a verificação roda quando você clica em <strong>Verificar</strong>.
+      </p>
+      <h3 className="card-title" style={{ marginTop: 16 }}>Dados reais, consultados na hora</h3>
+      <p className="muted" style={{ margin: '0 0 8px', fontSize: '0.85rem' }}>
+        Marcas, domínios e CNPJs de verdade: a idade do domínio vem do RDAP e os dados da empresa, da Receita Federal.
+      </p>
+      <div className="row examples">
+        {REAL_EXAMPLES.map((ex) => (
+          <button key={ex.label} type="button" disabled={loading} onClick={() => pickExample(ex.value)}>
+            {ex.label}
+          </button>
+        ))}
+      </div>
+      <h3 className="card-title" style={{ marginTop: 16 }}>Empresa fictícia da demo (Aurora Investimentos S.A.)</h3>
+      <p className="muted" style={{ margin: '0 0 8px', fontSize: '0.85rem' }}>
+        Conferidos contra o registro oficial assinado da Aurora. Os domínios <span className="mono">.example</span> são
+        reservados e não existem na internet: a idade e os dados deles vêm do mundo de demonstração.
+      </p>
       <div className="row examples">
         {EXAMPLES.map((ex) => (
-          <button
-            key={ex.label}
-            type="button"
-            disabled={loading}
-            onClick={() => {
-              setEntrada(ex.value);
-              void verify(ex.value);
-            }}
-          >
+          <button key={ex.label} type="button" disabled={loading} onClick={() => pickExample(ex.value)}>
             {ex.label}
           </button>
         ))}
@@ -213,6 +259,11 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                     <li key={m}>{m}</li>
                   ))}
                 </ul>
+                {isConsulta(item.consulta) && (
+                  <p className="consulta">
+                    <span className="consulta-fonte">Consultado em {item.consulta.fonte}:</span> {item.consulta.resumo}
+                  </p>
+                )}
                 {item.veredito === 'NAO_RECONHECIDO' && !item.revogado && (
                   <p className="muted" style={{ fontSize: '0.85rem', margin: '6px 0 0' }}>
                     Não reconhecido neste registro; confirme pelo canal oficial. Isso não prova que é golpe.
@@ -221,6 +272,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               </div>
             ))}
             <p className="muted" style={{ fontSize: '0.85rem' }}>
+              {feito && <>Verificado às {horaFmt.format(feito.em)} ({feito.ms} ms). </>}
               Registro oficial v{result.registro.versao ?? '?'} ·{' '}
               {result.registro.assinatura_valida ? 'assinatura válida' : 'assinatura NÃO confere'}
               {result.registro.assinatura_valida && !result.registro.dentro_da_validade ? ' · fora da validade' : ''}

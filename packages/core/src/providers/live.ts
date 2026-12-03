@@ -98,6 +98,8 @@ export function parseOpenCnpj(cnpj: string, body: unknown): CnpjInfo | null {
   });
 }
 
+const withFonte = (info: CnpjInfo | null, fonte: string): CnpjInfo | null => (info ? { ...info, fonte } : null);
+
 class TtlCache<T> {
   private readonly m = new Map<string, { at: number; v: T }>();
   constructor(
@@ -144,7 +146,8 @@ export function createLiveProvider(opts: LiveProviderOptions = {}): WorldProvide
       const hit = domains.get(host);
       if (hit) return hit.v;
       const { status, body } = await getJson(url, signal);
-      const info = parseRdap(body);
+      const parsed = parseRdap(body);
+      const info = parsed && { ...parsed, fonte: host.endsWith('.br') ? 'RDAP do registro.br' : 'RDAP (rdap.org)' };
       // Cache definite answers only (found, or 404 = not registered); transient errors retry next time.
       if (info || status === 404) domains.set(host, info);
       return info;
@@ -156,12 +159,12 @@ export function createLiveProvider(opts: LiveProviderOptions = {}): WorldProvide
       const hit = cnpjs.get(cnpj);
       if (hit) return hit.v;
       const first = await getJson(url, signal).catch(() => ({ status: 0, body: null }));
-      let info = parseBrasilApi(cnpj, first.body);
+      let info = withFonte(parseBrasilApi(cnpj, first.body), 'Receita Federal via BrasilAPI');
       let notFound = first.status === 404;
       if (!info && !notFound) {
         // BrasilAPI down or rate-limited: ask the second source.
         const second = await getJson(url2, signal);
-        info = parseOpenCnpj(cnpj, second.body);
+        info = withFonte(parseOpenCnpj(cnpj, second.body), 'Receita Federal via OpenCNPJ');
         notFound = second.status === 404;
       }
       if (info || notFound) cnpjs.set(cnpj, info);
