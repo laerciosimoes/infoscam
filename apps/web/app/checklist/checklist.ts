@@ -22,7 +22,7 @@ export interface Secao {
 }
 
 export const DEMO = 'https://infoscam.vercel.app';
-export const REPO = 'https://github.com/laerciosimoes/pegafraude';
+export const REPO = 'https://github.com/laerciosimoes/infoscam';
 const blob = (path: string) => `${REPO}/blob/main/${path}`;
 
 export const SECOES: Secao[] = [
