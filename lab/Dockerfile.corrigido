@@ -1,4 +1,4 @@
-# Laboratório PegaFraude (Hacklab GLINA D-10): OWASP Juice Shop v19.2.1 com as 4 correções.
+# Laboratório InfoScam (Hacklab GLINA D-10): OWASP Juice Shop v19.2.1 com as 4 correções.
 # Base = exatamente a mesma imagem da versão vulnerável (digest fixado).
 ARG BASE=bkimminich/juice-shop@sha256:b3450d951d98b607805b21a4b9b4da7451b334c804ad93a79fcee490b3a7c5ad
 

@@ -25,10 +25,10 @@ const LAB = join(ROOT, 'lab');
 const SEGREDOS = join(LAB, '.segredos');
 const IMAGEM_ANTES =
   'bkimminich/juice-shop@sha256:b3450d951d98b607805b21a4b9b4da7451b334c804ad93a79fcee490b3a7c5ad';
-const IMAGEM_DEPOIS = 'pegafraude-lab:corrigido';
+const IMAGEM_DEPOIS = 'infoscam-lab:corrigido';
 const ALVOS = {
-  antes: { nome: 'pf-lab-antes', url: 'http://127.0.0.1:3001', porta: 3001 },
-  depois: { nome: 'pf-lab-depois', url: 'http://127.0.0.1:3002', porta: 3002 },
+  antes: { nome: 'is-lab-antes', url: 'http://127.0.0.1:3001', porta: 3001 },
+  depois: { nome: 'is-lab-depois', url: 'http://127.0.0.1:3002', porta: 3002 },
 } as const;
 type Versao = keyof typeof ALVOS;
 
@@ -254,7 +254,7 @@ function relatorio(res: Record<Versao, Caso[]>, ok: boolean) {
   linhas.push(`- Aplicação de treino: OWASP Juice Shop **v19.2.1** (MIT), commit \`8d112d6\`, imagem \`${IMAGEM_ANTES}\`.`);
   linhas.push(`- Versão corrigida: imagem local \`${IMAGEM_DEPOIS}\` (\`${v.imagemDepois.slice(0, 19)}\`), de \`lab/Dockerfile.corrigido\` sobre o mesmo digest.`);
   linhas.push(`- Patches: ${v.patches.map((p) => `\`${p.f}\` (sha256 \`${p.sha}\`)`).join(', ')}.`);
-  linhas.push(`- PegaFraude: commit \`${v.commit}\`${v.sujo ? ' (com alterações locais em lab/ ou scripts/lab.ts)' : ''}.`);
+  linhas.push(`- InfoScam: commit \`${v.commit}\`${v.sujo ? ' (com alterações locais em lab/ ou scripts/lab.ts)' : ''}.`);
   linhas.push(`- Alvos: \`${ALVOS.antes.url}\` (antes) e \`${ALVOS.depois.url}\` (depois), só na máquina local.`, '');
   linhas.push('## Resultados', '');
   linhas.push('| Falha | Teste | Tipo | Antes | Depois |', '|---|---|---|---|---|');

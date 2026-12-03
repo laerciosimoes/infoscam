@@ -8,7 +8,7 @@ index d6494cf..a1d96d7 100644
  
 -export const publicKey = fs ? fs.readFileSync('encryptionkeys/jwt.pub', 'utf8') : 'placeholder-public-key'
 -const privateKey = '<CHAVE_PUBLICADA_REMOVIDA>'
-+// PegaFraude lab F4 (segredo exposto): o par de chaves do JWT nao fica mais no codigo.
++// InfoScam lab F4 (segredo exposto): o par de chaves do JWT nao fica mais no codigo.
 +// Os arquivos vem de fora da imagem (JUICE_JWT_PRIVATE_KEY_FILE / JUICE_JWT_PUBLIC_KEY_FILE).
 +// Sem eles o servidor nao sobe (fail-closed), em vez de voltar para a chave publicada.
 +const readKeyFile = (envName: string): string => {

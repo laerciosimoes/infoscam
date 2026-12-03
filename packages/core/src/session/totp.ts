@@ -7,7 +7,7 @@ import type { Assessor } from '../registry/types';
 /**
  * Live session codes for the assessor's official app (TOTP-style, stateless).
  * code = "IS-" + 6 digits from HMAC-SHA256(secret, "is-sessao:v1:<assessorId>:<window>"),
- * with 300 s windows. Also verifies legacy "PF-" codes using "pf-sessao:v1:...".
+ * with 300 s windows.
  */
 
 export const SESSION_WINDOW_SECONDS = 300;
@@ -27,7 +27,7 @@ export function windowStart(window: number): Date {
 }
 
 /**
- * Parses INFOSCAM_SESSION_SECRET / PEGAFRAUDE_SESSION_SECRET (hex, >= 32 bytes).
+ * Parses INFOSCAM_SESSION_SECRET (hex, >= 32 bytes).
  * Missing or invalid -> null (fail-closed).
  */
 export function parseSessionSecret(hex: string | undefined | null): Uint8Array | null {
@@ -46,7 +46,7 @@ function assertSecret(secret: Uint8Array): void {
   }
 }
 
-function formatTruncated(secret: Uint8Array, prefix: 'IS' | 'PF', domain: string, assessorId: string, window: number): string {
+function formatTruncated(secret: Uint8Array, prefix: 'IS', domain: string, assessorId: string, window: number): string {
   assertSecret(secret);
   if (!Number.isSafeInteger(window) || window < 0) throw new Error('invalid window');
   const mac = hmac(sha256, secret, utf8ToBytes(`${domain}:${assessorId}:${window}`));
@@ -95,8 +95,7 @@ export function verifyLiveCode(
   for (const assessor of assessores) {
     for (const win of [w, w - 1, w + 1]) {
       const hitIs = constantTimeEqual(formatTruncated(secret, 'IS', 'is-sessao:v1', assessor.id, win), c);
-      const hitPf = constantTimeEqual(formatTruncated(secret, 'PF', 'pf-sessao:v1', assessor.id, win), c);
-      if ((hitIs || hitPf) && !match) match = { assessor, validoAte: windowStart(win + 2) };
+      if (hitIs && !match) match = { assessor, validoAte: windowStart(win + 2) };
     }
   }
   return match;

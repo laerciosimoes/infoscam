@@ -166,8 +166,8 @@ export const SECOES: Secao[] = [
         id: 'acesso-contas',
         titulo: 'Acesso imediato de demonstração + Perfis operacionais 1-clique e RBAC',
         status: 'feito',
-        href: '/entrar',
-        evidencia: 'Demonstração aberta direto no navegador sem login obrigatório, com troca de papel em 1 clique no cabeçalho (Investidor / Assessor / Analista SOC) e autenticação Clerk opcional.',
+        href: '/',
+        evidencia: 'Demonstração aberta em aba anônima sem login obrigatório, com alternância em 1 clique no cabeçalho (Modo Investidor / Modo SOC) e autenticação Clerk opcional.',
       },
       {
         id: 'nfr-privacidade',

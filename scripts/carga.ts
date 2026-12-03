@@ -46,7 +46,7 @@ if (!target) {
 }
 const check = checkLoadTarget(
   target,
-  parseExtraHosts(process.env.INFOSCAM_CARGA_HOSTS ?? process.env.PEGAFRAUDE_CARGA_HOSTS),
+  parseExtraHosts(process.env.INFOSCAM_CARGA_HOSTS),
 );
 if (!check.ok) {
   console.error(`carga: recusado. ${check.motivo}`);
@@ -209,7 +209,7 @@ async function main() {
     '# Teste de carga (InfoScam Sentinel)',
     '',
     'Gerado por `pnpm carga <alvo>` (`scripts/carga.ts`, autocannon, MIT). O script recusa qualquer alvo que não seja',
-    '`localhost`/`127.0.0.1`, `infoscam.vercel.app`/`pegafraude.vercel.app`, seus previews ou um host',
+    '`localhost`/`127.0.0.1`, `infoscam.vercel.app`, seus previews ou um host',
     'listado exatamente em `INFOSCAM_CARGA_HOSTS`.',
     '',
     'Contas: por padrão as rotas de `/api/*` funcionam em modo aberto; quando `INFOSCAM_REQUIRE_LOGIN=1` estiver ativo,',

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { walletView } from '@infoscam/core';
-import compraOficial from '../../../../fixtures/casos/transacoes/legitimas/compra-oficial.json';
+import mintCota from '../../../../fixtures/casos/transacoes/legitimas/mint-cota-oficial.json';
 import revogar from '../../../../fixtures/casos/transacoes/legitimas/revogar-permissao.json';
 import aprovacaoIlimitada from '../../../../fixtures/casos/transacoes/maliciosas/aprovacao-ilimitada.json';
 import funcaoDesconhecida from '../../../../fixtures/casos/transacoes/maliciosas/funcao-desconhecida.json';
@@ -9,23 +9,22 @@ import permit from '../../../../fixtures/casos/transacoes/maliciosas/permit-ilim
 import transferencia from '../../../../fixtures/casos/transacoes/maliciosas/transferencia-desconhecida.json';
 import { WalletChecker, type Example } from './checker';
 
-export const metadata: Metadata = { title: 'InfoScam SafeSign · Antes de assinar' };
+export const metadata: Metadata = { title: 'InfoScam · Aba 2: Tradutor & Simulador Web3 (Lina)' };
 
-/** Example buttons reuse the case-set fixtures, so the demo and the tests show the same transactions. */
-const EXAMPLES: Example[] = [
-  { label: 'Compra oficial', body: compraOficial.entrada },
-  { label: 'Aprovação ilimitada', body: aprovacaoIlimitada.entrada },
-  { label: 'Operador de NFT', body: operadorNft.entrada },
-  { label: 'Assinatura permit', body: permit.entrada },
-  { label: 'Envio para desconhecido', body: transferencia.entrada },
-  { label: 'Função desconhecida', body: funcaoDesconhecida.entrada },
-  { label: 'Revogar permissão', body: revogar.entrada },
+export interface WalletExample extends Example {
+  slug: string;
+}
+
+const EXAMPLES: WalletExample[] = [
+  { slug: 'mint-cota', label: 'Compra de Cota Oficial (mintQuota)', body: mintCota.entrada },
+  { slug: 'aprovacao-ilimitada', label: 'Phishing: Aprovação Ilimitada', body: aprovacaoIlimitada.entrada },
+  { slug: 'transferencia', label: 'Transferência para Desconhecida', body: transferencia.entrada },
+  { slug: 'operador-nft', label: 'Operador de NFT (setApprovalForAll)', body: operadorNft.entrada },
+  { slug: 'permit', label: 'Assinatura Permit Off-Chain', body: permit.entrada },
+  { slug: 'funcao-desconhecida', label: 'Função Desconhecida', body: funcaoDesconhecida.entrada },
+  { slug: 'revogar', label: 'Revogar Permissão', body: revogar.entrada },
 ];
 
-/**
- * Real-chain examples: USDC on Ethereum, from a public exchange hot wallet (an organization's
- * address, public on any block explorer), to an address that is not in the registry.
- */
 const CARTEIRA_PUBLICA = '0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43';
 const USDC_ETHEREUM = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
 const LIVE_EXAMPLES: Example[] = [
@@ -49,18 +48,27 @@ const LIVE_EXAMPLES: Example[] = [
   },
 ];
 
-export default function CarteiraPage() {
+export default async function CarteiraPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { cenario } = await searchParams;
+  const inicialCenario = typeof cenario === 'string' ? cenario : undefined;
+
   return (
-    <>
-      <p className="module-tag">InfoScam SafeSign · Antes de autorizar</p>
-      <h1>Antes de assinar</h1>
+    <div className="wide">
+      <p className="module-tag">Aba 2 · InfoScam SafeSign &amp; Guardian · Firewall Cognitivo Pré-Assinatura</p>
+      <h1>Tradutor &amp; Simulador Web3 com a Lina</h1>
       <p className="muted">
-        A carteira mostra hexadecimal; aqui você vê o que a transação faria de verdade: o que sai da carteira, para
-        quem e que permissão fica concedida. Use a carteira de teste fictícia ou cole o endereço público da sua
-        carteira: aí os saldos e permissões são lidos da rede de verdade (Ethereum, Base, Polygon, Arbitrum ou
-        Sepolia). Em nenhum caso algo é conectado, assinado ou enviado.
+        Intercepta o payload hexadecimal ou assinatura EIP-712 antes da assinatura, decodifica a ABI (
+        <span className="mono">approve</span>, <span className="mono">transfer</span>,{' '}
+        <span className="mono">setApprovalForAll</span>, <span className="mono">permit</span>,{' '}
+        <span className="mono">Permit2</span> e <span className="mono">mintQuota</span>), cruza o destinatário com o
+        Manifesto Ed25519 e simula o <strong>Antes vs. Depois</strong> de saldos e permissões.
       </p>
-      <WalletChecker wallet={walletView()} examples={EXAMPLES} liveExamples={LIVE_EXAMPLES} />
-    </>
+      <WalletChecker
+        wallet={walletView()}
+        examples={EXAMPLES}
+        liveExamples={LIVE_EXAMPLES}
+        inicialCenario={inicialCenario}
+      />
+    </div>
   );
 }

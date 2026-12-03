@@ -7,7 +7,7 @@ index a1d96d7..9c6d0eb 100644
  }
  export const denyAll = () => expressJwt({ secret: '' + Math.random() } as any)
 -export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })
-+// PegaFraude lab F3: o jsonwebtoken 0.4.0 ignora `expiresIn` (so entende `expiresInMinutes`), entao todo token
++// InfoScam lab F3: o jsonwebtoken 0.4.0 ignora `expiresIn` (so entende `expiresInMinutes`), entao todo token
 +// saia sem `exp` e nunca vencia. Agora a sessao vence em 60 minutos, e verifyStrict exige `exp`.
 +export const SESSION_MINUTES = 60
 +export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresInMinutes: SESSION_MINUTES, algorithm: 'RS256' } as any)

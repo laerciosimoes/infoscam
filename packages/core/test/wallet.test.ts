@@ -31,6 +31,7 @@ const abi = parseAbi([
   'function setApprovalForAll(address operator, bool approved)',
   'function safeTransferFrom(address from, address to, uint256 tokenId)',
   'function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes data)',
+  'function mintQuota(uint256 amount)',
 ]);
 const permit2Abi = parseAbi(['function approve(address token, address spender, uint160 amount, uint48 expiration)']);
 
@@ -656,5 +657,18 @@ describe('review fixes', () => {
     const p = parseTxRequest(JSON.stringify({ para: ADDR.USDC, data: '0x', x: 'y'.repeat(70_000) }));
     expect(p.ok).toBe(false);
     if (!p.ok) expect(p.erro).toBe(MSG_BODY_TOO_LARGE);
+  });
+
+  it('mintQuota on official contract → baixo and adds balance; on unknown contract → atencao', () => {
+    const off = call(ADDR.AURX, encodeFunctionData({ abi, functionName: 'mintQuota', args: [aurx('100')] }));
+    expect(off.kind).toBe('emissao_cota');
+    expect(off.risco).toBe('baixo');
+    expect(off.efeitos).toEqual([{ ativo: 'AURX', tipo: 'saldo', antes: '300 AURX', depois: '400 AURX' }]);
+    expect(off.lina).toContain('sem conceder permissão de gasto a terceiros');
+
+    const unk = call(ADDR.UNKNOWN, encodeFunctionData({ abi, functionName: 'mintQuota', args: [aurx('100')] }));
+    expect(unk.kind).toBe('emissao_cota');
+    expect(unk.risco).toBe('atencao');
+    expect(unk.lina).toContain('não consta no registro oficial');
   });
 });

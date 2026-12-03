@@ -1,0 +1,11 @@
+{
+  "descricao": "Compra de cota oficial (mintQuota de 100 AURX) no contrato assinado",
+  "entrada": {
+    "rede": "sepolia",
+    "para": "0xc7d81f45db45ff1d48152320809bf3cedf2f58cb",
+    "data": "0xbf6a54500000000000000000000000000000000000000000000000056bc75e2d63100000"
+  },
+  "esperado": {
+    "risco": "baixo"
+  }
+}

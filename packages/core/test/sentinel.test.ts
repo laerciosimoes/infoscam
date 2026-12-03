@@ -340,15 +340,15 @@ describe('load-test target guard', () => {
     for (const u of [
       'http://localhost:3000',
       'http://127.0.0.1:3000/',
-      'https://pegafraude.vercel.app',
-      'https://pegafraude-git-feat-x-laerciosimoes-projects.vercel.app',
-      'https://pegafraude-abc123-laerciosimoes-projects.vercel.app',
+      'https://infoscam.vercel.app',
+      'https://infoscam-git-feat-x-laerciosimoes-projects.vercel.app',
+      'https://infoscam-abc123-laerciosimoes-projects.vercel.app',
     ]) {
       expect(checkLoadTarget(u).ok, u).toBe(true);
     }
   });
 
-  it('accepts exact extra hosts from PEGAFRAUDE_CARGA_HOSTS only', async () => {
+  it('accepts exact extra hosts from INFOSCAM_CARGA_HOSTS only', async () => {
     const { checkLoadTarget, parseExtraHosts } = await import('../src/index');
     const extra = parseExtraHosts(' lab.nosso.example , outro.example ');
     expect(checkLoadTarget('https://lab.nosso.example', extra).ok).toBe(true);
@@ -361,13 +361,13 @@ describe('load-test target guard', () => {
     for (const u of [
       'https://example.com',
       'https://outro-projeto.vercel.app',
-      'https://pegafraude-qualquer.vercel.app',
-      'https://pegafraude-x-outra-conta.vercel.app',
-      'https://pegafraude--laerciosimoes-projects.vercel.app',
+      'https://infoscam-qualquer.vercel.app',
+      'https://infoscam-x-outra-conta.vercel.app',
+      'https://infoscam--laerciosimoes-projects.vercel.app',
       'https://outro-laerciosimoes-projects.vercel.app',
-      'https://pegafraude.vercel.app.evil.com',
-      'http://pegafraude.vercel.app',
-      'https://user:pw@pegafraude.vercel.app',
+      'https://infoscam.vercel.app.evil.com',
+      'http://infoscam.vercel.app',
+      'https://user:pw@infoscam.vercel.app',
       'https://localhost.evil.com',
       'ftp://localhost',
       'não é url',
@@ -531,7 +531,7 @@ describe('sentinelObservation (from analyzeInput)', () => {
   const SECRET = parseSessionSecret('00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff')!;
   const world = createFixtureProvider({ now: () => NOW });
   const run = (t: string) => analyzeInput(t, loadSigned(), NOW, world, { sessionSecret: SECRET });
-  const wrong = (n: number) => Array.from({ length: n }, (_, i) => `PF-${String(100001 + i * 7919).padStart(6, '0')}`).join(' ');
+  const wrong = (n: number) => Array.from({ length: n }, (_, i) => `IS-${String(100001 + i * 7919).padStart(6, '0')}`).join(' ');
 
   it('2 wrong codes → 2 failures', async () => {
     const o = sentinelObservation(await run(wrong(2)));
@@ -560,5 +560,24 @@ describe('sentinelObservation (from analyzeInput)', () => {
     signed.payload.company.name = 'Outra';
     const r = await analyzeInput('https://x.example', signed, NOW, world);
     expect(sentinelObservation(r)).toEqual({ tipo: 'registro_nao_confiavel', motivo: 'assinatura inválida' });
+  });
+});
+
+describe('CircuitBreaker (Web2 <-> Web3)', () => {
+  it('blocks burst requests with 429, revokes IS-482913, creates 30-min steps, and resets cleanly', async () => {
+    const { CircuitBreaker, CODIGO_CONTINGENCIA_PADRAO } = await import('../src/index');
+    const cb = new CircuitBreaker();
+    expect(cb.snapshot().ativo).toBe(false);
+
+    const snap = cb.triggerDdosBurst(IP_A, T0, 60, 20);
+    expect(snap.ativo).toBe(true);
+    expect(snap.ultimaRajada).toMatchObject({ totalRequisicoes: 60, aceitas200: 20, bloqueadas429: 40 });
+    expect(snap.canalRevogado).toMatchObject({ kind: 'session_code', value: CODIGO_CONTINGENCIA_PADRAO });
+    expect(snap.etapas30Min).toHaveLength(3);
+
+    const clean = cb.reset();
+    expect(clean.ativo).toBe(false);
+    expect(clean.canalRevogado).toBeNull();
+    expect(clean.etapas30Min).toEqual([]);
   });
 });

@@ -18,7 +18,7 @@ Fase 3 do Desafio 10 ("Não caia no golpe nem deixe invadir"). Resultados da úl
   A chave "vazada" usada no teste F4 não fica neste repositório: o script a lê da imagem original do Juice Shop.
 - **Versão examinada.** Imagem `bkimminich/juice-shop@sha256:b3450d95…c5ad` (v19.2.1, commit `8d112d6`). A versão
   corrigida (`lab/Dockerfile.corrigido`) parte **do mesmo digest** e só troca os arquivos tocados pelos patches de
-  `lab/patches/`. O relatório registra o sha256 de cada patch e o commit do InfoScam (repositório pegafraude).
+  `lab/patches/`. O relatório registra o sha256 de cada patch e o commit do InfoScam.
 
 ## Como rodar
 

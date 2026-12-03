@@ -113,6 +113,7 @@ export const LIMITES = {
   '/api/demo': { rota: '/api/demo', porIp: 30, global: LIMITE_GLOBAL_POR_ROTA },
   '/api/denunciar': { rota: '/api/denunciar', porIp: 10, global: LIMITE_GLOBAL_POR_ROTA },
   '/api/laboratorio/executar': { rota: '/api/laboratorio/executar', porIp: 20, global: LIMITE_GLOBAL_POR_ROTA },
+  '/api/circuit-breaker': { rota: '/api/circuit-breaker', porIp: 30, global: LIMITE_GLOBAL_POR_ROTA },
 } as const satisfies Record<string, LimiteRota>;
 
 /** Routes with a rate limit. `guard()` only accepts these, so a typo fails to compile. */

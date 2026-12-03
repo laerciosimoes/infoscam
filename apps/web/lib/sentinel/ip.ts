@@ -8,7 +8,7 @@ export { IP_DESCONHECIDO } from '@infoscam/core';
 export function clientIp(headers: Headers): string {
   return clientIpFrom((n) => headers.get(n), {
     vercel: process.env.VERCEL === '1',
-    trustProxy: (process.env.INFOSCAM_TRUST_PROXY ?? process.env.PEGAFRAUDE_TRUST_PROXY) === '1',
+    trustProxy: process.env.INFOSCAM_TRUST_PROXY === '1',
   });
 }
 
@@ -23,7 +23,7 @@ function warnOnce(level: 'warn' | 'error', msg: string): void {
 }
 
 function hashKey(): Uint8Array {
-  const salt = process.env.INFOSCAM_SENTINEL_SALT ?? process.env.PEGAFRAUDE_SENTINEL_SALT;
+  const salt = process.env.INFOSCAM_SENTINEL_SALT;
   if (salt && salt.length >= MIN_SALT_CHARS) return Buffer.from(salt, 'utf8');
   if (salt) warnOnce('warn', `INFOSCAM_SENTINEL_SALT is shorter than ${MIN_SALT_CHARS} characters and was ignored`);
   const secret = getSessionSecret();
