@@ -256,3 +256,25 @@ describe('fonte na visão do analista', () => {
     expect(achados.some((a) => a.fonte === 'mundo fictício da demo')).toBe(false);
   });
 });
+
+describe('aviso de dados fictícios', () => {
+  const vazio = (async () => new Response('{}', { status: 404 })) as unknown as typeof fetch;
+  const world = () => createLayeredProvider(createFixtureProvider({ now: () => NOW }), createLiveProvider({ fetch: vazio }));
+
+  it.each([
+    'https://www.aurora-investimentos.example/resgate',
+    'CNPJ 12.345.678/0001-95',
+    'IS-C-2026-001',
+    'Aqui é a Aurora Investimentos, pague hoje',
+    'CNPJ 44.555.666/0001-81',
+  ])('marca %s como dado fictício', async (texto) => {
+    expect((await analyzeInput(texto, loadSigned(), NOW, world())).ficticio).toBe(true);
+  });
+
+  it.each(['https://www.nubank.com.br', 'CNPJ 18.236.120/0001-58', 'https://itau-regulariza.xyz/login', 'olá, tudo bem?'])(
+    'não marca %s',
+    async (texto) => {
+      expect((await analyzeInput(texto, loadSigned(), NOW, world())).ficticio).toBeUndefined();
+    },
+  );
+});

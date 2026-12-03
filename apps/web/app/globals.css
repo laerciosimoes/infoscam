@@ -433,3 +433,10 @@ table.inv-table th { white-space: nowrap; }
 /* Verificar: which outside source answered for a link or CNPJ */
 .consulta { margin: 6px 0 0; font-size: 0.85rem; overflow-wrap: anywhere; }
 .consulta-fonte { color: var(--primary-text); font-weight: 600; }
+/* Results that rest on the fictional demo world say so (AnalysisResult.ficticio). */
+.aviso-ficticio {
+  margin: 12px 0; padding: 10px 14px; font-size: 0.88rem; border-radius: var(--radius);
+  border: 1px dashed color-mix(in oklab, var(--warning) 60%, var(--border)); background: color-mix(in oklab, var(--warning) 8%, var(--card));
+}
+.aviso-ficticio strong { color: var(--warning); }
+.inv-cenario.tom-real { border-color: color-mix(in oklab, var(--primary) 50%, var(--border)); border-left-color: var(--primary-text); }

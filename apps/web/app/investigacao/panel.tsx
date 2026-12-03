@@ -46,7 +46,7 @@ import { ReportButton } from '../report-button';
 export interface Cenario {
   titulo: string;
   descricao: string;
-  tom: Risco;
+  tom: Risco | 'real';
   entrada: InvestigacaoEntrada;
 }
 
@@ -480,6 +480,14 @@ function Resultado({ r, onNova }: { r: Investigacao; onNova: () => void }) {
           </button>
         </div>
       </div>
+
+      {r.ficticio && (
+        <p className="aviso-ficticio" role="note">
+          <strong>Dados fictícios da demo.</strong> Parte deste resultado vem da Aurora Investimentos, empresa fictícia
+          criada para a demonstração, ou de um endereço <span className="mono">.example</span>, que não existe na internet.
+          Para uma consulta ao vivo no RDAP e na Receita, use o cenário “Empresa real” ou digite um site ou CNPJ de verdade.
+        </p>
+      )}
 
       <div className="inv-grid">
         <section className={`inv-card inv-verdict ${VEREDITO_CLASS[r.veredito.estado]}`} aria-labelledby="veredito-titulo">
