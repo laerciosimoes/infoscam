@@ -19,8 +19,9 @@
   --destructive-text: oklch(72% .17 25);
   /* Dark text on the primary fill: 4.8:1 (white would be 3.8:1). */
   --primary-foreground: oklch(16% .02 260);
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* System stacks: no web-font download, no extra font licence in the bundle. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* Legacy names used across the existing pages, remapped to the tokens above. */
   --bg: var(--background);
@@ -35,6 +36,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+/* In-page anchors (e.g. home #trust) clear the sticky header. */
+html { scroll-padding-top: 176px; }
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -210,6 +213,9 @@ header.site .auth-slot a.auth-cta:hover { color: var(--primary-foreground); back
 .auth-demo { width: 100%; max-width: 400px; }
 .auth-ou { width: 100%; max-width: 400px; margin: 20px 0; }
 @media (max-width: 640px) {
+  /* On phones the wrapped header is ~200px tall: let it scroll away instead of covering a quarter of the screen. */
+  header.site { position: static; }
+  html { scroll-padding-top: 16px; }
   header.site .brand { flex-basis: 100%; margin-right: 0; }
   header.site .auth-slot { font-size: 0.88rem; }
   header.site nav { gap: 4px 14px; font-size: 0.88rem; }
