@@ -11,6 +11,8 @@ export interface DomainInfo {
   certIssuedAt: string | null;
   /** Whether a DMARC policy is published; null when unknown. */
   dmarc: boolean | null;
+  /** Who answered (shown to the user), e.g. "RDAP do registro.br" or "mundo de demonstração". */
+  fonte?: string;
 }
 
 export type SituacaoCadastral = 'ATIVA' | 'BAIXADA' | 'INAPTA' | 'SUSPENSA' | 'NULA';
@@ -24,6 +26,8 @@ export interface CnpjInfo {
   /** ISO date the company was opened. */
   abertura: string;
   cnae: { codigo: string; descricao: string };
+  /** Who answered (shown to the user), e.g. "Receita Federal via BrasilAPI". */
+  fonte?: string;
 }
 
 export interface WorldProvider {

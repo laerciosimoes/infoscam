@@ -16,6 +16,8 @@ import { maxRisco, MIXED_MESSAGE, scoreItem, summarize, UNCONFIRMED, type Risco 
 export interface AnalyzedItem extends ResultItem {
   /** Heuristic band for items that are not OFICIAL (Regra 3: OFICIAL items carry none). */
   risco?: Risco;
+  /** What an outside source said about this link or CNPJ, and which source answered. */
+  consulta?: { fonte: string; resumo: string };
 }
 
 export interface AnalysisResult {
@@ -178,7 +180,8 @@ export async function analyzeInput(
     const s = scoreItem(item.veredito, signals);
     const risco = maxRisco(s.risco, floor);
     const motivos = dedupe([...item.motivos, ...extra, ...signals.map((x) => x.motivo), ...s.motivos]);
-    return { item: { ...item, motivos, risco }, signals, score: s.score, risco, combos: s.motivos };
+    const consulta = describeLookup(facts[i] ?? {});
+    return { item: { ...item, motivos, risco, ...(consulta ? { consulta } : {}) }, signals, score: s.score, risco, combos: s.motivos };
   });
 
   const txt = textSignals(text);
@@ -230,6 +233,27 @@ export async function analyzeInput(
   };
   if (oracle.mensagem) result.mensagem = oracle.mensagem;
   return result;
+}
+
+/** dd/mm/aaaa from an ISO date (UTC, as stored). */
+const dataBR = (iso: string): string => {
+  const [y, m, d] = iso.slice(0, 10).split('-');
+  return `${d}/${m}/${y}`;
+};
+
+/** One-line, user-facing summary of a lookup that answered; null when nothing was found. */
+function describeLookup(f: { domain?: DomainInfo | null; cnpj?: CnpjInfo | null }): AnalyzedItem['consulta'] | null {
+  if (f.domain?.registeredAt) {
+    return { fonte: f.domain.fonte ?? 'consulta externa', resumo: `domínio registrado em ${dataBR(f.domain.registeredAt)}` };
+  }
+  if (f.cnpj) {
+    const nome = f.cnpj.nomeFantasia ? `${f.cnpj.razaoSocial} (${f.cnpj.nomeFantasia})` : f.cnpj.razaoSocial;
+    return {
+      fonte: f.cnpj.fonte ?? 'consulta externa',
+      resumo: `${nome} · ${f.cnpj.situacao} · aberta em ${dataBR(f.cnpj.abertura)}`,
+    };
+  }
+  return null;
 }
 
 /** What the public API may send: everything except the numeric score and the weighted signals. */

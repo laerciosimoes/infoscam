@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { analyzeInput } from '../src/analyze';
 import { deriveBrand } from '../src/analyzers/brand';
 import { domainSignals } from '../src/analyzers/domain';
 import { findKnownBrandImitation } from '../src/analyzers/known-brands';
@@ -150,5 +151,39 @@ describe('consultas reais (RDAP e BrasilAPI)', () => {
     ]);
     expect(vistos.every((v) => v.ua?.startsWith('InfoScam/'))).toBe(true);
     expect(parseOpenCnpj('18236120000158', null)).toBeNull();
+  });
+});
+
+describe('origem da consulta no resultado', () => {
+  it('mostra quem respondeu e o que disse sobre o link e o CNPJ reais', async () => {
+    const fakeFetch = (async (url: string) => {
+      if (url.includes('rdap')) {
+        return new Response(JSON.stringify({ events: [{ eventAction: 'registration', eventDate: '2013-11-20T17:48:34Z' }] }), { status: 200 });
+      }
+      return new Response(
+        JSON.stringify({
+          razao_social: 'NU PAGAMENTOS S.A.',
+          nome_fantasia: '',
+          descricao_situacao_cadastral: 'ATIVA',
+          data_inicio_atividade: '2013-06-04',
+          cnae_fiscal: 6619399,
+          cnae_fiscal_descricao: 'Serviços financeiros',
+        }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+    const provider = createLayeredProvider(createFixtureProvider(), createLiveProvider({ fetch: fakeFetch }));
+    const r = await analyzeInput('https://www.nubank.com.br CNPJ 18.236.120/0001-58', loadSigned(), NOW, provider);
+    const link = r.itens.find((i) => i.tipo === 'link');
+    const cnpj = r.itens.find((i) => i.tipo === 'cnpj');
+    expect(link?.consulta).toEqual({ fonte: 'RDAP do registro.br', resumo: 'domínio registrado em 20/11/2013' });
+    expect(cnpj?.consulta).toEqual({ fonte: 'Receita Federal via BrasilAPI', resumo: 'NU PAGAMENTOS S.A. · ATIVA · aberta em 04/06/2013' });
+  });
+
+  it('marca o que veio do mundo de demonstração', async () => {
+    const r = await analyzeInput('CNPJ 12.345.678/0001-00 https://aurora-investimentos-resgate.example', loadSigned(), NOW, createFixtureProvider({ now: () => NOW }));
+    const fontes = r.itens.map((i) => i.consulta?.fonte).filter(Boolean);
+    expect(fontes.length).toBeGreaterThan(0);
+    expect(fontes.every((f) => f === 'mundo de demonstração (dados fictícios)')).toBe(true);
   });
 });
