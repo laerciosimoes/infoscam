@@ -5,20 +5,20 @@ import { Checklist, ModeloCard } from './checklist';
 import { AJUDA, ETAPAS, EVIDENCIAS, MODELOS, PAPEIS } from './roteiro';
 import { SimuladorCrise } from './simulador-crise';
 
-export const metadata: Metadata = { title: 'InfoScam · Aba 4: Resposta 30 min & SOC' };
+export const metadata: Metadata = { title: 'InfoScam · Resposta 30 min & SOC' };
 
 export default function IncidentePage() {
   return (
     <div className="wide">
-      <p className="module-tag">Aba 4 · InfoScam Sentinel · Resposta a Incidentes</p>
+      <p className="module-tag">Resposta a incidentes · 0 a 30 minutos</p>
       <div className="hero">
         <LinaPose pose="alerta" />
         <h1>Golpe ou invasão em andamento: os primeiros 30 minutos</h1>
       </div>
-      <p className="muted">
-        Simulador automatizado conectado ao Circuit Breaker e roteiro passo a passo da equipe (quem assume, como
-        preservar evidências na cadeia SHA-256, como revogar o manifesto assinado e como avisar investidores em até 30
-        minutos). Versão em texto:{' '}
+      <p className="muted" style={{ maxWidth: '68ch' }}>
+        Simulador automatizado conectado ao Circuit Breaker e roteiro passo a passo da equipe: quem assume cada frente,
+        como preservar evidências em cadeia SHA-256, como revogar o manifesto assinado e como avisar investidores em até
+        30 minutos. Versão em texto:{' '}
         <a href="https://github.com/laerciosimoes/infoscam/blob/main/docs/roteiro-30-min.md">docs/roteiro-30-min.md</a>.
       </p>
 
@@ -29,7 +29,7 @@ export default function IncidentePage() {
         {PAPEIS.map((p) => (
           <div className="card" key={p.nome} style={{ margin: 0 }}>
             <strong>{p.nome}</strong>
-            <p style={{ margin: '4px 0 0' }}>{p.faz}</p>
+            <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>{p.faz}</p>
           </div>
         ))}
       </div>
@@ -38,38 +38,42 @@ export default function IncidentePage() {
       <Checklist etapas={ETAPAS} />
 
       <h2>Modelos prontos de comunicação e derrubada</h2>
-      <p className="muted">Troque o que está entre colchetes. Use só os canais oficiais para enviar.</p>
+      <p className="muted">Troque o que está entre colchetes e envie apenas pelos canais oficiais verificados.</p>
       {MODELOS.map((m) => (
         <ModeloCard key={m.id} modelo={m} />
       ))}
 
       <h2>Preservar evidências</h2>
-      <ul className="card plain">
-        {EVIDENCIAS.map((e) => (
-          <li key={e}>{e}</li>
-        ))}
-      </ul>
+      <div className="card">
+        <ul className="plain" style={{ margin: 0 }}>
+          {EVIDENCIAS.map((e) => (
+            <li key={e}>{e}</li>
+          ))}
+        </ul>
+      </div>
 
-      <h2>Como o InfoScam ajuda em cada passo</h2>
-      <div className="table-wrap card">
-        <table className="sim">
+      <h2>Como o InfoScam apoia cada etapa</h2>
+      <div className="card table-wrap" style={{ padding: 0 }}>
+        <table className="sim table-stack-mobile">
           <thead>
             <tr>
-              <th>Passo</th>
-              <th>Como</th>
+              <th>Etapa</th>
+              <th>Como o sistema atua</th>
             </tr>
           </thead>
           <tbody>
             {AJUDA.map((a) => (
               <tr key={a.passo}>
-                <td>{a.passo}</td>
-                <td>{a.como}</td>
+                <td className="nowrap-cell" data-label="Etapa" style={{ fontWeight: 600 }}>
+                  {a.passo}
+                </td>
+                <td className="stack-full" data-label="Como">{a.como}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p>
+      <p style={{ marginTop: 18 }}>
         Veja também: <Link href="/sentinel">Monitoramento Sentinel SOC</Link>,{' '}
         <Link href="/protocolo">protocolo “Isto é oficial?”</Link>,{' '}
         <Link href="/comunicados">comunicados oficiais</Link> e <Link href="/assessor">app do assessor</Link>.

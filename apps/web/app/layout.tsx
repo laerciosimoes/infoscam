@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
+import { GeistSans } from 'geist/font/sans';
+import { GeistMono } from 'geist/font/mono';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { ClerkProvider } from '@clerk/nextjs';
 import { ptBR } from '@clerk/localizations';
-import { Radar, ShieldCheck } from 'lucide-react';
 import { DEMO_ROLE_COOKIE, parsePapelDemo } from '@infoscam/core/acesso';
-import { CLERK_CLIENT_ENABLED, CLERK_PROXIED, CLERK_PROXY_PATH, SIGN_IN_URL, SIGN_UP_URL } from '../lib/clerk-config';
-import { AuthSlot } from './auth-slot';
+import { CLERK_PROXIED, CLERK_PROXY_PATH, REQUIRE_LOGIN, SIGN_IN_URL, SIGN_UP_URL } from '../lib/clerk-config';
+import { BrandMark } from './brand-mark';
+import { HeaderBar } from './header-bar';
 import { ABAS_PRINCIPAIS, ENTREGA, PROPOSITO } from './modulos';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'InfoScam · Sistema Imunológico Bidirecional Web2 ↔ Web3',
-  description: `${PROPOSITO}. Manifesto Ed25519, tradutor pré-assinatura Web3 com a Lina, laboratório CVSS Antes/Depois e Circuit Breaker autônomo.`,
+  title: 'InfoScam · Verificação Criptográfica Web2 e Pré-Assinatura Web3',
+  description: `${PROPOSITO}. Manifesto assinado Ed25519, simulador pré-assinatura Web3 com a Lina, laboratório CVSS Antes/Depois e Circuit Breaker autônomo.`,
 };
 
 const clerkAppearance = {
@@ -43,48 +45,52 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   const shell = (
     <>
-      <header className="site no-print">
-        <div className="bar">
-          <Link href="/" className="brand" aria-label="InfoScam, página inicial">
-            <span className="brand-tile" aria-hidden="true">
-              <ShieldCheck size={24} />
-              <Radar size={16} className="radar" />
-            </span>
-            <span className="brand-text">
-              <span className="brand-name">INFOSCAM</span>
-              <span className="brand-purpose">{PROPOSITO}</span>
-            </span>
-          </Link>
-          <nav className="tab-nav" aria-label="Abas principais do InfoScam">
-            {ABAS_PRINCIPAIS.map((aba) => (
-              <Link key={aba.href} href={aba.href} className="tab-pill" title={aba.sub}>
-                <span className="tab-num" aria-hidden="true">{aba.num}</span>
-                <span>{aba.label}</span>
-              </Link>
-            ))}
-          </nav>
-          <AuthSlot papelAtual={papelAtual} clerkEnabled={CLERK_CLIENT_ENABLED} />
-        </div>
-      </header>
-      <main>{children}</main>
+      <a className="skip-link" href="#conteudo-principal">
+        Pular para o conteúdo
+      </a>
+      <HeaderBar papelAtual={papelAtual} />
+      <main id="conteudo-principal">{children}</main>
       <footer className="site no-print">
-        <nav aria-label="Evidências e rotas técnicas">
-          <span>InfoScam · Desafio D-10 · Zero dependência de LLM em runtime · Licenças MIT/Apache</span>
-          {ENTREGA.map((l) => (
-            <Link key={l.href} href={l.href}>
-              {l.label}
-            </Link>
-          ))}
-          <a href="https://github.com/laerciosimoes/infoscam">GitHub</a>
-        </nav>
+        <div className="wrap footer-grid">
+          <div className="footer-brand">
+            <BrandMark size={26} />
+            <p className="muted footer-note">
+              Desafio D-10 · Verificação determinística em tempo real, zero dependência de LLM em runtime e código sob
+              licenças MIT / Apache-2.0.
+            </p>
+          </div>
+          <nav className="footer-col" aria-label="Fluxos principais">
+            <h2>Fluxos</h2>
+            <ul>
+              {ABAS_PRINCIPAIS.map((aba) => (
+                <li key={aba.href}>
+                  <Link href={aba.href}>{aba.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav className="footer-col" aria-label="Evidências e rotas técnicas">
+            <h2>Evidências e auditoria</h2>
+            <ul>
+              {ENTREGA.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.label}</Link>
+                </li>
+              ))}
+              <li>
+                <a href="https://github.com/laerciosimoes/infoscam">Repositório GitHub</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
       </footer>
     </>
   );
 
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
-        {CLERK_CLIENT_ENABLED ? (
+        {REQUIRE_LOGIN ? (
           <ClerkProvider
             localization={ptBR}
             appearance={clerkAppearance}

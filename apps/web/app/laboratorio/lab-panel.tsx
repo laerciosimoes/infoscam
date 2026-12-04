@@ -96,28 +96,28 @@ export function LabPanel({ initial }: { initial: LabReport }) {
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <div>
             <span className={`chip ${report.regressaoAprovada ? 'ok' : 'fail'}`}>
-              {report.regressaoAprovada ? '6/6 FALHAS REPRODUZIDAS E CORRIGIDAS' : 'PENDÊNCIA NA REGRESSÃO'}
+              {report.regressaoAprovada ? '6/6 falhas reproduzidas e corrigidas' : 'Pendência na regressão'}
             </span>
-            <p style={{ margin: '8px 0 0' }}>
+            <p style={{ margin: '10px 0 0' }}>
               <strong>Alvo isolado:</strong> {report.alvo}
             </p>
-            <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.88rem' }}>
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.86rem' }}>
               Executado em <span className="mono">{report.geradoEm}</span>
               {ultimaExecucao ? ` (atualizado às ${ultimaExecucao})` : ' (referência gerada por pnpm gen-lab)'}
             </p>
           </div>
           <button type="button" onClick={() => void executarBateria()} disabled={busy !== null}>
-            {busy === 'suite' ? 'Executando 6/6…' : 'Executar Bateria Completa (6/6)'}
+            {busy === 'suite' ? 'Executando 6/6…' : 'Executar bateria completa (6/6)'}
           </button>
         </div>
         {erro && <p className="error" style={{ marginBottom: 0 }}>{erro}</p>}
       </div>
 
-      <h2>Auditoria Interativa por Falha (Ordenadas por CVSS)</h2>
+      <h2>Auditoria interativa por falha (ordenadas por CVSS)</h2>
       <div className="split-screen">
         <div>
           <p className="muted" style={{ marginTop: 0, fontSize: '0.88rem' }}>
-            1. Selecione uma vulnerabilidade e dispare o ataque no <strong>Modo Vulnerável</strong> vs.{' '}
+            1. Selecione uma vulnerabilidade e execute no <strong>Modo Vulnerável</strong> vs.{' '}
             <strong>Modo Blindado</strong>:
           </p>
           <div className="fields">
@@ -134,11 +134,11 @@ export function LabPanel({ initial }: { initial: LabReport }) {
                   }}
                 >
                   <div className="row" style={{ justifyContent: 'space-between', width: '100%' }}>
-                    <span className="row" style={{ gap: 6 }}>
+                    <span className="row" style={{ gap: 8 }}>
                       <strong className="mono">{c.spec.id}</strong>
                       <span className={`cvss-badge${c.spec.cvss < 8 ? ' med' : ''}`}>CVSS {c.spec.cvss.toFixed(1)}</span>
                     </span>
-                    <span className="mono muted" style={{ fontSize: '0.75rem' }}>{c.spec.cwe}</span>
+                    <span className="mono muted" style={{ fontSize: '0.76rem' }}>{c.spec.cwe}</span>
                   </div>
                   <span style={{ fontWeight: 600 }}>{c.spec.titulo}</span>
                   <span className="muted" style={{ fontSize: '0.8rem' }}>{c.spec.asvs}</span>
@@ -151,7 +151,7 @@ export function LabPanel({ initial }: { initial: LabReport }) {
         <div aria-live="polite">
           <div className="card" style={{ marginTop: 0 }}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span className="row" style={{ gap: 6 }}>
+              <span className="row" style={{ gap: 8 }}>
                 <strong className="mono">{selecionado.spec.id}</strong>
                 <span className={`cvss-badge${selecionado.spec.cvss < 8 ? ' med' : ''}`}>
                   CVSS {selecionado.spec.cvss.toFixed(1)}
@@ -159,8 +159,8 @@ export function LabPanel({ initial }: { initial: LabReport }) {
               </span>
               <span className="mono muted">{selecionado.spec.cwe} · {selecionado.spec.asvs}</span>
             </div>
-            <h3 className="card-title" style={{ marginTop: 8 }}>{selecionado.spec.titulo}</h3>
-            <p className="muted" style={{ margin: '0 0 10px', fontSize: '0.88rem' }}>
+            <h3 className="card-title" style={{ marginTop: 10 }}>{selecionado.spec.titulo}</h3>
+            <p className="muted" style={{ margin: '0 0 12px', fontSize: '0.88rem' }}>
               <strong>Causa raiz:</strong> {selecionado.spec.causaRaiz}
             </p>
             <div className="row examples">
@@ -169,7 +169,7 @@ export function LabPanel({ initial }: { initial: LabReport }) {
                 disabled={busy !== null}
                 onClick={() => void executarCenario(selecionado.spec.id, 'vulnerable')}
               >
-                {busy === `${selecionado.spec.id}-vulnerable` ? 'Atacando…' : 'Executar Exploit no Modo Vulnerável'}
+                {busy === `${selecionado.spec.id}-vulnerable` ? 'Atacando…' : 'Executar no modo vulnerável'}
               </button>
               <button
                 type="button"
@@ -177,7 +177,7 @@ export function LabPanel({ initial }: { initial: LabReport }) {
                 disabled={busy !== null}
                 onClick={() => void executarCenario(selecionado.spec.id, 'hardened')}
               >
-                {busy === `${selecionado.spec.id}-hardened` ? 'Testando Blindagem…' : 'Executar no Modo Blindado (Hardened)'}
+                {busy === `${selecionado.spec.id}-hardened` ? 'Testando blindagem…' : 'Executar no modo blindado'}
               </button>
             </div>
           </div>
@@ -186,22 +186,22 @@ export function LabPanel({ initial }: { initial: LabReport }) {
             <div className="card">
               <div className="row">
                 <span className={`chip ${singleResult.modo === 'vulnerable' ? 'fail' : 'ok'}`}>
-                  {singleResult.modo === 'vulnerable' ? 'MODO VULNERÁVEL' : 'MODO BLINDADO'}
+                  {singleResult.modo === 'vulnerable' ? 'Modo vulnerável' : 'Modo blindado'}
                 </span>
                 <span className={`chip ${singleResult.explorado ? 'fail' : 'ok'}`}>
-                  {singleResult.explorado ? `EXPLORADO (HTTP ${singleResult.httpStatus})` : `BLOQUEADO (HTTP ${singleResult.httpStatus})`}
+                  {singleResult.explorado ? `Explorado (HTTP ${singleResult.httpStatus})` : `Bloqueado (HTTP ${singleResult.httpStatus})`}
                 </span>
                 {singleResult.usoLegitimoPreservado && (
                   <span className="chip ok">Uso legítimo preservado</span>
                 )}
               </div>
-              <p className="mono" style={{ margin: '8px 0 4px' }}>{singleResult.payloadEnviado}</p>
+              <p className="mono" style={{ margin: '10px 0 6px' }}>{singleResult.payloadEnviado}</p>
               <p style={{ margin: '0 0 10px' }}>{singleResult.resumo}</p>
 
               <strong>
-                Console de Logs OWASP ({singleResult.integridadeCadeia ? 'cadeia SHA-256 íntegra' : 'SEM cadeia SHA-256 / vazamento'}):
+                Logs sanitizados OWASP ({singleResult.integridadeCadeia ? 'cadeia SHA-256 íntegra' : 'sem cadeia SHA-256 / vazamento'}):
               </strong>
-              <pre className="modelo-texto" style={{ maxHeight: 210, overflowY: 'auto' }}>
+              <pre className="modelo-texto" style={{ maxHeight: 220, overflowY: 'auto' }}>
                 {singleResult.logs.length === 0
                   ? '(nenhum evento de auditoria registrado)'
                   : singleResult.logs
@@ -213,8 +213,8 @@ export function LabPanel({ initial }: { initial: LabReport }) {
           ) : (
             <div className="card">
               <p className="muted" style={{ marginTop: 0 }}>
-                Clique em um dos botões acima para executar <strong>{selecionado.spec.id}</strong> ao vivo e inspecionar os
-                logs sanitizados.
+                Execute <strong>{selecionado.spec.id}</strong> acima para ver a resposta HTTP e os logs de auditoria em
+                tempo real.
               </p>
               <pre className="modelo-texto" style={{ marginBottom: 0 }}>
                 {`// ANTES (vulnerável)\n${selecionado.spec.trechoVulneravel}\n\n// DEPOIS (corrigida)\n${selecionado.spec.trechoCorrigido}`}
@@ -224,16 +224,16 @@ export function LabPanel({ initial }: { initial: LabReport }) {
         </div>
       </div>
 
-      <h2 id="circuit-breaker">Defesa Ativa Autônoma: Disjuntor (Circuit Breaker) Web2 ↔ Web3</h2>
+      <h2 id="circuit-breaker">Defesa ativa autônoma: Disjuntor (Circuit Breaker) Web2 ↔ Web3</h2>
       <div className="card">
         <div className="row" style={{ justifyContent: 'space-between' }}>
-          <div>
+          <div style={{ maxWidth: '64ch' }}>
             <span className={`chip ${cb?.ativo ? 'fail' : 'ok'}`}>
-              {cb?.ativo ? 'DISJUNTOR ACIONADO · MODO DE CONTINGÊNCIA' : 'OPERAÇÃO NORMAL · PRONTO PARA TESTE'}
+              {cb?.ativo ? 'Disjuntor acionado · Modo de contingência' : 'Operação normal · Pronto para teste'}
             </span>
-            <p style={{ margin: '8px 0 0' }}>
-              Conecta o rate limiting off-chain (Web2) ao Manifesto assinado (Web3) e ao Playbook de 30 minutos:
-              uma rajada anômala barra o IP (HTTP 429), revoga preventivamente o código de sessão{' '}
+            <p style={{ margin: '10px 0 0' }}>
+              Conecta o rate limiting off-chain (Web2) ao manifesto assinado (Web3) e ao roteiro de 30 minutos: uma
+              rajada anômala barra o IP (HTTP 429), revoga preventivamente o código de sessão{' '}
               <span className="mono">IS-482913</span> e abre incidente no Sentinel.
             </p>
           </div>
@@ -244,18 +244,18 @@ export function LabPanel({ initial }: { initial: LabReport }) {
               disabled={busy !== null}
               onClick={() => void acionarDisjuntor('disparar_ddos')}
             >
-              {busy === 'disparar_ddos' ? 'Disparando rajada…' : 'Simular Ataque DDoS / Rajada (60 req)'}
+              {busy === 'disparar_ddos' ? 'Disparando rajada…' : 'Simular ataque DDoS (60 req)'}
             </button>
             {cb?.ativo && (
               <button type="button" disabled={busy !== null} onClick={() => void acionarDisjuntor('restaurar')}>
-                Restaurar Estado Normal
+                Restaurar estado normal
               </button>
             )}
           </div>
         </div>
 
         {cb?.ativo && cb.ultimaRajada && (
-          <div style={{ marginTop: 14 }}>
+          <div style={{ marginTop: 16 }}>
             <div className="grid-cards">
               <div className="card" style={{ margin: 0 }}>
                 <strong>1. Contenção Web2 (HTTP 429)</strong>
@@ -266,18 +266,18 @@ export function LabPanel({ initial }: { initial: LabReport }) {
                 </p>
               </div>
               <div className="card" style={{ margin: 0 }}>
-                <strong>2. Revogação no Manifesto</strong>
+                <strong>2. Revogação no manifesto</strong>
                 <p style={{ margin: '6px 0 6px' }}>
                   Código <span className="mono">{cb.canalRevogado?.value}</span> suspenso automaticamente.
                 </p>
                 <Link href="/verificar?q=IS-482913">Conferir IS-482913 no Verificador →</Link>
               </div>
               <div className="card" style={{ margin: 0 }}>
-                <strong>3. Protocolo de 30 Minutos</strong>
+                <strong>3. Protocolo de 30 minutos</strong>
                 <p style={{ margin: '6px 0 6px' }}>
                   Incidente <span className="mono">{cb.incidenteId ?? 'CB-CONTINGENCIA'}</span> aberto no Sentinel.
                 </p>
-                <Link href="/incidente">Abrir Linha do Tempo (30 min) →</Link>
+                <Link href="/incidente">Abrir linha do tempo (30 min) →</Link>
               </div>
             </div>
           </div>
@@ -286,34 +286,34 @@ export function LabPanel({ initial }: { initial: LabReport }) {
 
       <h2>Matriz de ameaças e resultados completos (6/6)</h2>
       <div className="card table-wrap" style={{ padding: 0 }}>
-        <table className="sim">
+        <table className="sim table-stack-mobile">
           <thead>
             <tr>
               <th>ID</th>
               <th>CVSS</th>
               <th>Vulnerabilidade</th>
               <th>CWE / ASVS</th>
-              <th>Antes (Vulnerável)</th>
-              <th>Depois (Corrigida)</th>
+              <th>Antes</th>
+              <th>Depois</th>
             </tr>
           </thead>
           <tbody>
             {report.cenarios.map((c) => (
               <tr key={c.spec.id}>
-                <td className="mono">{c.spec.id}</td>
-                <td className="mono">{c.spec.cvss.toFixed(1)}</td>
-                <td>{c.spec.titulo}</td>
-                <td className="mono">
+                <td className="mono nowrap-cell" data-label="ID">{c.spec.id}</td>
+                <td className="mono nowrap-cell" data-label="CVSS">{c.spec.cvss.toFixed(1)}</td>
+                <td className="stack-full" data-label="Vulnerabilidade">{c.spec.titulo}</td>
+                <td className="mono stack-full" data-label="CWE / ASVS">
                   {c.spec.cwe} · {c.spec.asvs}
                 </td>
-                <td>
+                <td className="nowrap-cell" data-label="Antes">
                   <span className={`chip ${c.antesVulneravel.explorado ? 'fail' : 'ok'}`}>
-                    {c.antesVulneravel.explorado ? 'EXPLORADA' : 'NÃO EXPLORADA'}
+                    {c.antesVulneravel.explorado ? 'Explorada' : 'Não explorada'}
                   </span>
                 </td>
-                <td>
+                <td className="nowrap-cell" data-label="Depois">
                   <span className={`chip ${c.depoisCorrigido.bloqueado && c.depoisCorrigido.usoLegitimoPreservado ? 'ok' : 'fail'}`}>
-                    {c.depoisCorrigido.bloqueado && c.depoisCorrigido.usoLegitimoPreservado ? 'BLOQUEADA + OK' : 'FALHOU'}
+                    {c.depoisCorrigido.bloqueado && c.depoisCorrigido.usoLegitimoPreservado ? 'Bloqueada · OK' : 'Falhou'}
                   </span>
                 </td>
               </tr>

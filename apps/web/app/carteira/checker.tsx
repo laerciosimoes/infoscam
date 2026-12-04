@@ -16,7 +16,6 @@ type Mode = 'chamada' | 'assinatura';
 type Fonte = 'demo' | 'rede';
 type NivelLina = 'iniciante' | 'avancado';
 
-/** Networks the API can read (same list as REDES_REAIS in @infoscam/core). */
 const REDES: { id: string; nome: string }[] = [
   { id: 'ethereum', nome: 'Ethereum' },
   { id: 'base', nome: 'Base' },
@@ -29,9 +28,9 @@ const REDE_NOME: Record<string, string> = Object.fromEntries(REDES.map((r) => [r
 const FAIL_CLOSED = 'Não foi possível analisar agora. Não assine nada e confirme pelo canal oficial.';
 
 const RISK_LABEL: Record<Risco, string> = {
-  baixo: 'RISCO BAIXO',
-  atencao: 'ATENÇÃO',
-  perigo: 'PERIGO',
+  baixo: 'Risco baixo',
+  atencao: 'Atenção',
+  perigo: 'Perigo',
 };
 
 const ROW_LABEL = { saldo: 'saldo', permissao: 'permissão', operador: 'operador' } as const;
@@ -88,6 +87,7 @@ export function WalletChecker({
   const [data, setData] = useState('');
   const [valor, setValor] = useState('');
   const [typed, setTyped] = useState('');
+  const [selectedSlug, setSelectedSlug] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PublicTxAssessment | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -154,36 +154,27 @@ export function WalletChecker({
     return b;
   }
 
+  const featuredSlugs = ['mint-cota', 'aprovacao-ilimitada', 'permit'];
+  const featured = [
+    ...examples.filter((e) => e.slug && featuredSlugs.includes(e.slug)),
+    ...liveExamples.slice(0, 1),
+  ];
+  const allScenarios = [...examples, ...liveExamples];
+
   const semCarteira = fonte === 'rede' && !carteira.trim();
   const selectorHex = mode === 'chamada' && data.trim().startsWith('0x') && data.trim().length >= 10 ? data.trim().slice(0, 10) : null;
 
   return (
     <>
-      <h2>Cenários prontos (1 clique)</h2>
-      <div className="row examples" style={{ marginBottom: 10 }}>
-        {examples.map((ex) => (
-          <button
-            key={ex.label}
-            type="button"
-            disabled={loading}
-            onClick={() => {
-              fill(ex.body);
-              void submit(ex.body);
-            }}
-          >
-            {ex.label}
-          </button>
-        ))}
-      </div>
-      {liveExamples.length > 0 && (
-        <div className="row examples" style={{ marginBottom: 16 }}>
-          <span className="muted" style={{ fontSize: '0.85rem' }}>Rede real (somente leitura):</span>
-          {liveExamples.map((ex) => (
+      <div className="quick-toolbar" aria-label="Cenários rápidos de transação Web3">
+        <div className="quick-toolbar-buttons">
+          {featured.map((ex) => (
             <button
               key={ex.label}
               type="button"
               disabled={loading}
               onClick={() => {
+                setSelectedSlug(ex.slug ?? '');
                 fill(ex.body);
                 void submit(ex.body);
               }}
@@ -192,24 +183,68 @@ export function WalletChecker({
             </button>
           ))}
         </div>
-      )}
+
+        <select
+          aria-label="Selecionar cenário de transação"
+          className="exemplo-select"
+          value={selectedSlug}
+          disabled={loading}
+          onChange={(e) => {
+            const slug = e.target.value;
+            setSelectedSlug(slug);
+            const found = allScenarios.find((ex) => (ex.slug ?? ex.label) === slug);
+            if (!found) return;
+            fill(found.body);
+            void submit(found.body);
+          }}
+        >
+          <option value="">Todos os cenários ({allScenarios.length})</option>
+          <optgroup label="Carteira de demonstração (Aurora)">
+            {examples.map((ex) => (
+              <option key={ex.slug ?? ex.label} value={ex.slug ?? ex.label}>
+                {ex.label}
+              </option>
+            ))}
+          </optgroup>
+          {liveExamples.length > 0 && (
+            <optgroup label="Redes EVM reais (somente leitura)">
+              {liveExamples.map((ex) => (
+                <option key={ex.slug ?? ex.label} value={ex.slug ?? ex.label}>
+                  {ex.label}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+      </div>
 
       <div className="split-screen">
         <div>
-          <h2 style={{ marginTop: 0 }}>Lado Esquerdo · Payload Hexadecimal Bruto</h2>
-          <div className="row" role="group" aria-label="Qual carteira analisar" style={{ marginBottom: 8 }}>
-            <button type="button" aria-pressed={fonte === 'demo'} className={fonte === 'demo' ? 'tab active' : 'tab'} onClick={() => setFonte('demo')}>
+          <h2 style={{ marginTop: 0 }}>Pedido de transação ou assinatura</h2>
+          <div className="row" role="group" aria-label="Qual carteira analisar" style={{ marginBottom: 10 }}>
+            <button
+              type="button"
+              aria-pressed={fonte === 'demo'}
+              className={fonte === 'demo' ? 'tab active' : 'tab'}
+              onClick={() => setFonte('demo')}
+            >
               Carteira de teste (fictícia)
             </button>
-            <button type="button" aria-pressed={fonte === 'rede'} className={fonte === 'rede' ? 'tab active' : 'tab'} onClick={() => setFonte('rede')}>
-              Carteira real (só leitura)
+            <button
+              type="button"
+              aria-pressed={fonte === 'rede'}
+              className={fonte === 'rede' ? 'tab active' : 'tab'}
+              onClick={() => setFonte('rede')}
+            >
+              Carteira real (somente leitura)
             </button>
           </div>
+
           {fonte === 'rede' ? (
             <div className="card">
               <p className="muted" style={{ marginTop: 0, fontSize: '0.88rem' }}>
-                Cole o endereço público da carteira: saldos e permissões são lidos via <span className="mono">eth_call</span>.
-                Nada é conectado ou assinado.
+                Informe o endereço público da carteira: saldos e permissões são lidos via <span className="mono">eth_call</span>,
+                sem conexão de carteira nem assinatura.
               </p>
               <div className="fields">
                 <label>
@@ -217,7 +252,7 @@ export function WalletChecker({
                   <input value={carteira} onChange={(e) => setCarteira(e.target.value)} placeholder="0x…" spellCheck={false} maxLength={64} className="mono" />
                 </label>
                 <label>
-                  <span className="muted">Rede</span>
+                  <span className="muted">Rede EVM</span>
                   <select value={rede} onChange={(e) => setRede(e.target.value)}>
                     {REDES.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -230,11 +265,13 @@ export function WalletChecker({
             </div>
           ) : (
             <div className="card">
-              <div className="row">
+              <div className="row" style={{ justifyContent: 'space-between' }}>
                 <strong>{wallet.rotulo}</strong>
                 <span className="chip pending">rede de teste {wallet.rede}</span>
               </div>
-              <p className="mono" style={{ margin: '6px 0' }}>{wallet.endereco}</p>
+              <p style={{ margin: '10px 0' }}>
+                <span className="addr-hex">{wallet.endereco}</span>
+              </p>
               <dl className="kv">
                 {wallet.saldos.map((s) => (
                   <div key={s.ativo} style={{ display: 'contents' }}>
@@ -246,15 +283,26 @@ export function WalletChecker({
             </div>
           )}
 
-          <div className="row" role="group" aria-label="Tipo de pedido" style={{ marginBottom: 8 }}>
-            <button type="button" aria-pressed={mode === 'chamada'} className={mode === 'chamada' ? 'tab active' : 'tab'} onClick={() => setMode('chamada')}>
+          <div className="row" role="group" aria-label="Tipo de pedido" style={{ marginBottom: 10 }}>
+            <button
+              type="button"
+              aria-pressed={mode === 'chamada'}
+              className={mode === 'chamada' ? 'tab active' : 'tab'}
+              onClick={() => setMode('chamada')}
+            >
               Transação (para / data / valor)
             </button>
-            <button type="button" aria-pressed={mode === 'assinatura'} className={mode === 'assinatura' ? 'tab active' : 'tab'} onClick={() => setMode('assinatura')}>
-              Assinatura (typed data EIP-712)
+            <button
+              type="button"
+              aria-pressed={mode === 'assinatura'}
+              className={mode === 'assinatura' ? 'tab active' : 'tab'}
+              onClick={() => setMode('assinatura')}
+            >
+              Assinatura EIP-712
             </button>
           </div>
           <form
+            className="card"
             onSubmit={(e) => {
               e.preventDefault();
               void submit(manualBody());
@@ -281,46 +329,63 @@ export function WalletChecker({
                 <textarea value={typed} onChange={(e) => setTyped(e.target.value)} placeholder='{"primaryType": "Permit", ...}' spellCheck={false} maxLength={MAX_CHARS} className="mono" style={{ minHeight: 200 }} />
               </label>
             )}
-            <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
-              <button className="primary" type="submit" disabled={loading || semCarteira || (mode === 'chamada' ? !para.trim() : !typed.trim())}>
-                {loading ? 'Decodificando…' : 'Simular Antes de Assinar'}
+            <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
+              <button
+                className="primary"
+                type="submit"
+                disabled={loading || semCarteira || (mode === 'chamada' ? !para.trim() : !typed.trim())}
+              >
+                {loading ? 'Decodificando…' : 'Simular antes de assinar'}
               </button>
             </div>
           </form>
         </div>
 
         <section aria-live="polite">
-          <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
-            <h2 style={{ margin: 0 }}>Lado Direito · Firewall Cognitivo (Lina)</h2>
+          <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+            <h2 style={{ margin: 0 }}>Inspeção pré-assinatura</h2>
             <div className="row" role="group" aria-label="Nível de explicação da Lina" style={{ gap: 6 }}>
               <button
                 type="button"
                 className={nivelLina === 'iniciante' ? 'tab active' : 'tab'}
                 onClick={() => setNivelLina('iniciante')}
               >
-                Investidor Iniciante
+                Iniciante
               </button>
               <button
                 type="button"
                 className={nivelLina === 'avancado' ? 'tab active' : 'tab'}
                 onClick={() => setNivelLina('avancado')}
               >
-                Investidor Avançado
+                Avançado (ABI)
               </button>
             </div>
           </div>
 
           {!result && !erro && (
-            <div className="card lina with-pose idle" style={{ marginTop: 0 }}>
-              <LinaPose pose="explicando" />
-              <div>
-                <span className="module-tag inline">Lina · InfoScam Guardian</span>
-                <p className="lina-text">
-                  Escolha um cenário acima ou cole o pedido hexadecimal: eu traduzo a função, simulo o impacto no seu
-                  saldo e cruzo o contrato com o Manifesto assinado.
-                </p>
+            <>
+              <div className="card lina with-pose idle" style={{ marginTop: 0 }}>
+                <LinaPose pose="explicando" />
+                <div>
+                  <span className="module-tag inline">Lina · InfoScam Guardian</span>
+                  <p className="lina-text">
+                    Selecione um cenário acima ou cole o payload hexadecimal: eu decodifico a função, simulo os efeitos
+                    no saldo e cruzo o destinatário com o manifesto Ed25519.
+                  </p>
+                </div>
               </div>
-            </div>
+              <div className="card">
+                <h3 className="card-title">O que é checado antes da assinatura</h3>
+                <dl className="kv" style={{ marginTop: 10 }}>
+                  <dt>Decodificação ABI</dt>
+                  <dd className="mono">approve, transfer, setApprovalForAll, permit, Permit2, mintQuota</dd>
+                  <dt>Registro Ed25519</dt>
+                  <dd>Conferência de endereço oficial, status de revogação e prazo (TTL)</dd>
+                  <dt>Impacto em saldo</dt>
+                  <dd>Comparação direta Antes vs. Depois em tokens e permissões de gasto</dd>
+                </dl>
+              </div>
+            </>
           )}
           {erro && <p className="error">{erro}</p>}
           {result && (
@@ -331,7 +396,7 @@ export function WalletChecker({
                   <div className="row">
                     <strong>Lina</strong>
                     <span className="module-tag inline">
-                      {nivelLina === 'iniciante' ? 'Linguagem Clara' : 'Auditoria Técnica'}
+                      {nivelLina === 'iniciante' ? 'Linguagem clara' : 'Auditoria técnica'}
                     </span>
                     <span className={`chip risk ${result.risco}`}>{RISK_LABEL[result.risco]}</span>
                   </div>
@@ -390,21 +455,24 @@ export function WalletChecker({
               {(nivelLina === 'avancado' || result.contrato) && (
                 <div className="card">
                   <h3 className="card-title">
-                    {nivelLina === 'avancado' ? 'Inspeção Técnica ABI & Manifesto' : 'Contrato / Destino'}
+                    {nivelLina === 'avancado' ? 'Inspeção técnica ABI & Manifesto' : 'Contrato / Destino'}
                   </h3>
                   <p className="mono" style={{ margin: '4px 0 8px' }}>
                     {result.funcao ?? KIND_FALLBACK[result.kind] ?? 'função não reconhecida'}
                     {nivelLina === 'avancado' && selectorHex ? ` · seletor ${selectorHex}` : ''}
                   </p>
                   {result.contrato && (
-                    <p style={{ margin: '0 0 8px' }}>
-                      Contrato: <strong>{result.contrato.nome}</strong>{' '}
-                      <span className={`chip ${result.contrato.oficial ? 'OFICIAL' : 'NAO_RECONHECIDO'}`}>
-                        {result.contrato.oficial ? 'STATUS: OFICIAL' : 'NÃO CONSTA NO REGISTRO'}
-                      </span>
-                      <br />
-                      <span className="mono">{result.contrato.endereco}</span>
-                    </p>
+                    <div style={{ display: 'grid', gap: 6, marginBottom: 8 }}>
+                      <div className="row">
+                        <span>
+                          Contrato: <strong>{result.contrato.nome}</strong>
+                        </span>
+                        <span className={`chip ${result.contrato.oficial ? 'OFICIAL' : 'NAO_RECONHECIDO'}`}>
+                          {result.contrato.oficial ? 'Oficial' : 'Não consta no registro'}
+                        </span>
+                      </div>
+                      <span className="addr-hex">{result.contrato.endereco}</span>
+                    </div>
                   )}
                   {nivelLina === 'avancado' && result.parametros.length > 0 && (
                     <dl className="kv">

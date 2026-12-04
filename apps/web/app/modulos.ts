@@ -1,6 +1,6 @@
-/** The product narrative: bidirectional Web2 <-> Web3 immune system for Hackathon D-10. */
+/** Product narrative and primary flows for InfoScam (Hackathon D-10). */
 
-export const PROPOSITO = 'Defesa ativa bidirecional Web2 ↔ Web3';
+export const PROPOSITO = 'Verificação criptográfica de canais e transações Web3';
 
 export interface AbaPrincipal {
   href: string;
@@ -10,10 +10,10 @@ export interface AbaPrincipal {
 }
 
 export const ABAS_PRINCIPAIS: readonly AbaPrincipal[] = [
-  { href: '/verificar', num: '1', label: 'Isto é Oficial?', sub: 'Manifesto Ed25519 + Matriz' },
-  { href: '/carteira', num: '2', label: 'Tradutor Web3 (Lina)', sub: 'Simulador Pré-Assinatura' },
-  { href: '/laboratorio', num: '3', label: 'Laboratório & Disjuntor', sub: 'CVSS Antes/Depois + DDoS' },
-  { href: '/incidente', num: '4', label: 'Resposta 30 min & SOC', sub: 'Playbook + Sentinel' },
+  { href: '/verificar', num: '01', label: 'Verificar', sub: 'Manifesto Ed25519 + matriz de acurácia' },
+  { href: '/carteira', num: '02', label: 'Assinatura Web3', sub: 'Decodificador ABI/EIP-712 + simulação com a Lina' },
+  { href: '/laboratorio', num: '03', label: 'Laboratório', sub: 'Bateria CVSS Antes/Depois + Circuit Breaker' },
+  { href: '/incidente', num: '04', label: 'Resposta 30 min', sub: 'Roteiro de contenção, evidências e Sentinel' },
 ];
 
 export type ModuloId = 'trust' | 'shield' | 'guardian' | 'safesign' | 'sentinel';
@@ -38,19 +38,19 @@ export const MOMENTOS: Momento[] = [
   {
     id: 'confiar',
     titulo: 'Antes de confiar',
-    pergunta: 'A mensagem, o link ou a carteira são reconhecidos no manifesto assinado? Há sinais de phishing?',
+    pergunta: 'A mensagem, o link ou a carteira constam no manifesto assinado? Há sinais de phishing?',
     modulos: ['trust', 'shield', 'guardian'],
   },
   {
     id: 'autorizar',
     titulo: 'Antes de autorizar',
-    pergunta: 'O que acontece com meu saldo e permissões se eu assinar esta transação Web3?',
+    pergunta: 'O que muda nos saldos e permissões se esta transação Web3 for assinada?',
     modulos: ['safesign', 'guardian'],
   },
   {
     id: 'registrar',
     titulo: 'Antes de registrar',
-    pergunta: 'A API off-chain bloqueia exploits clássicos e dispara o disjuntor se sofrer ataque?',
+    pergunta: 'A API off-chain bloqueia explorações conhecidas e aciona o disjuntor em caso de rajada?',
     modulos: ['sentinel'],
   },
 ];
@@ -60,9 +60,9 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     id: 'trust',
     nome: 'InfoScam Trust',
     curto: 'Trust',
-    papel: 'Identidade criptográfica descentralizada (Ed25519)',
+    papel: 'Identidade criptográfica em Ed25519',
     descricao:
-      'Manifesto JSON assinado em Ed25519 com TTL, proteção anti-rollback e revogação instantânea de domínios, carteiras, chaves Pix e códigos de sessão. Implementa Incerteza Honesta (fail-closed).',
+      'Manifesto JSON assinado com TTL, proteção anti-rollback e revogação imediata de domínios, carteiras, chaves Pix e códigos de sessão em modo fail-closed.',
     links: [
       { href: '/oficial', label: 'Registro oficial' },
       { href: '/comunicados', label: 'Comunicados' },
@@ -72,9 +72,9 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     id: 'shield',
     nome: 'InfoScam Shield',
     curto: 'Shield',
-    papel: 'Verificador em 10 segundos e análise de risco',
+    papel: 'Extração e verificação de canais e mensagens',
     descricao:
-      'Extrai links, carteiras, códigos, CNPJs e chaves Pix de mensagens inteiras, confere contra o manifesto assinado e cruza indícios de homóglifos, imitação de marca e engenharia social.',
+      'Extrai links, carteiras, códigos, CNPJs e chaves Pix de textos inteiros, confere no manifesto assinado e aponta homóglifos e imitação de marca.',
     links: [
       { href: '/verificar', label: 'Verificar' },
       { href: '/investigacao', label: 'Investigação' },
@@ -86,9 +86,9 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     id: 'guardian',
     nome: 'InfoScam Guardian',
     curto: 'Guardian',
-    papel: 'Firewall cognitivo determinístico (a Lina)',
+    papel: 'Explicação determinística de riscos (Lina)',
     descricao:
-      'A Lina traduz riscos e simulações Web3 para português claro (Modo Iniciante ou Avançado) com templates fixos e auditáveis — zero alucinação de LLM em runtime.',
+      'Traduz riscos e efeitos de transações Web3 para português direto (modo iniciante ou avançado) usando regras fixas e auditáveis, sem LLM em runtime.',
     links: [],
   },
   safesign: {
@@ -97,7 +97,7 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     curto: 'SafeSign',
     papel: 'Decodificador e simulador pré-assinatura Web3',
     descricao:
-      'Decodifica approve, transfer, setApprovalForAll, permit, Permit2 e mintQuota, simulando saldos e permissões Antes vs. Depois em tela dividida antes da assinatura.',
+      'Decodifica approve, transfer, setApprovalForAll, permit, Permit2 e mintQuota, exibindo saldos e permissões Antes vs. Depois antes da assinatura.',
     links: [{ href: '/carteira', label: 'Tradutor Web3' }],
   },
   sentinel: {
@@ -106,7 +106,7 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     curto: 'Sentinel',
     papel: 'Defesa ativa, Circuit Breaker e resposta em 30 min',
     descricao:
-      'Laboratório interativo Antes/Depois ordenado por CVSS, logs sanitizados OWASP em cadeia SHA-256 e Disjuntor (Circuit Breaker) que revoga credenciais e aciona o roteiro de 30 min.',
+      'Laboratório Antes/Depois ordenado por CVSS, trilha de auditoria sanitizada OWASP em cadeia SHA-256 e disjuntor conectado ao roteiro de 30 minutos.',
     links: [
       { href: '/laboratorio', label: 'Laboratório' },
       { href: '/incidente', label: 'Resposta 30 min' },

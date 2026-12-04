@@ -11,66 +11,86 @@ const MAX_CHARS = 5000;
 const FAIL_CLOSED = 'Não foi possível confirmar agora. Não pague nada e procure o canal oficial.';
 
 interface QuickExample {
+  id: string;
   label: string;
   value: string;
   simularRegistro?: 'expirado' | 'adulterado';
 }
 
-const PRIMARY_EXAMPLES: QuickExample[] = [
-  { label: 'Link Oficial (.example)', value: 'https://www.aurora-investimentos.example/resgate' },
-  { label: 'Link Parecido (Incerteza Honesta)', value: 'https://glina-investimentos.example' },
-  { label: 'Golpe Phishing + Imitação', value: 'https://aurora-investimentos-resgate.example' },
-  { label: 'Carteira Oficial', value: '0xE4B5A0590002BC1C9D0E5F4FD98749FFD51D5451' },
-  { label: 'Domínio Revogado', value: 'https://portal-antigo-aurora.example/resgate' },
-  { label: 'Código de Sessão (IS-482913)', value: 'IS-482913' },
-  { label: 'Manifesto Vencido (Simular)', value: 'https://www.aurora-investimentos.example/resgate', simularRegistro: 'expirado' },
-  { label: 'Assinatura Adulterada (Simular)', value: 'https://www.aurora-investimentos.example/resgate', simularRegistro: 'adulterado' },
+const FEATURED_EXAMPLES: QuickExample[] = [
+  { id: 'oficial', label: 'Link oficial (.example)', value: 'https://www.aurora-investimentos.example/resgate' },
+  { id: 'phishing', label: 'Golpe phishing (imitação)', value: 'https://aurora-investimentos-resgate.example' },
+  { id: 'revogado', label: 'Domínio revogado', value: 'https://portal-antigo-aurora.example/resgate' },
+  {
+    id: 'adulterado',
+    label: 'Assinatura adulterada',
+    value: 'https://www.aurora-investimentos.example/resgate',
+    simularRegistro: 'adulterado',
+  },
 ];
 
-const EXTRA_EXAMPLES: QuickExample[] = [
-  { label: 'CNPJ oficial', value: '12.345.678/0001-95' },
-  { label: 'CNPJ inválido', value: '12.345.678/0001-00' },
-  { label: 'Pix oficial', value: 'pix@aurora-investimentos.example' },
-  { label: 'Código expirado', value: 'IS-105377' },
-  { label: 'Comunicado oficial', value: 'IS-C-2026-001' },
-  { label: 'Comunicado falso', value: 'IS-C-2026-999' },
+const MANIFESTO_MORE_EXAMPLES: QuickExample[] = [
+  { id: 'incerteza', label: 'Link parecido (Incerteza Honesta)', value: 'https://glina-investimentos.example' },
+  { id: 'carteira-oficial', label: 'Carteira oficial', value: '0xE4B5A0590002BC1C9D0E5F4FD98749FFD51D5451' },
+  { id: 'sessao', label: 'Código de sessão (IS-482913)', value: 'IS-482913' },
+  { id: 'sessao-expirada', label: 'Código de sessão expirado (IS-105377)', value: 'IS-105377' },
+  { id: 'comunicado-oficial', label: 'Comunicado oficial (IS-C-2026-001)', value: 'IS-C-2026-001' },
+  { id: 'comunicado-falso', label: 'Comunicado falso (IS-C-2026-999)', value: 'IS-C-2026-999' },
   {
-    label: 'Mensagem de golpe completa',
+    id: 'manifesto-vencido',
+    label: 'Manifesto vencido (simulação TTL)',
+    value: 'https://www.aurora-investimentos.example/resgate',
+    simularRegistro: 'expirado',
+  },
+  { id: 'cnpj-oficial', label: 'CNPJ oficial (.example)', value: '12.345.678/0001-95' },
+  { id: 'cnpj-invalido', label: 'CNPJ inválido', value: '12.345.678/0001-00' },
+  { id: 'pix-oficial', label: 'Chave Pix oficial', value: 'pix@aurora-investimentos.example' },
+];
+
+/** Real brands, domains and CNPJs: answered live by RDAP and the Receita Federal (BrasilAPI / OpenCNPJ). */
+const REAL_EXAMPLES: QuickExample[] = [
+  { id: 'real-nubank-site', label: 'Site real do Nubank', value: 'https://www.nubank.com.br' },
+  { id: 'real-nubank-cnpj', label: 'CNPJ real (Nubank)', value: '18.236.120/0001-58' },
+  { id: 'real-itau-phish', label: 'Link imitando o Itaú', value: 'https://itau-regulariza.xyz/login' },
+  {
+    id: 'real-nubank-golpe',
+    label: 'Golpe usando marca real',
+    value:
+      'Nubank: seu cartão foi bloqueado por segurança. Regularize hoje em https://nubank-desbloqueio.com e pague a taxa ' +
+      'de R$ 89,90 para o CNPJ 18.236.120/0001-58.',
+  },
+];
+
+const EXTRA_MESSAGES: QuickExample[] = [
+  {
+    id: 'msg-golpe',
+    label: 'Mensagem completa de golpe',
     value:
       'Olá! Aqui é o suporte da Aurora Investimentos. Seu resgate foi bloqueado. Para liberar, acesse ' +
       'https://aurora-investimentos-resgate.example/liberar e pague a taxa de R$ 297,00 para o CNPJ ' +
       '12.345.678/0001-95 pelo Pix suporte@aurora-resgate.example. Prazo: hoje!',
   },
   {
+    id: 'msg-seed',
     label: 'Pedido de seed phrase',
     value:
       'Aurora Investimentos: detectamos acesso suspeito. Para proteger seus tokens, informe suas 12 palavras de ' +
       'recuperação respondendo esta mensagem.',
   },
   {
-    label: 'Pix copia-e-cola',
+    id: 'msg-pix-copia',
+    label: 'Pix copia-e-cola com taxa',
     value:
       'Para desbloquear o saque, pague a taxa de liberação com este Pix copia e cola: ' +
       '00020126360014br.gov.bcb.pix0114+55119123456785204000053039865406297.005802BR5912JOAO P SILVA' +
       '6009SAO PAULO62070503***63047FB7',
   },
-  { label: 'Pix em CPF', value: 'Pague a taxa de desbloqueio no Pix 123.456.789-09 e receba hoje.' },
-  { label: 'Link com letra trocada (homóglifo)', value: 'https://аurora-investimentos.example/cadastro' },
-  { label: 'Sem nada', value: 'olá, tudo bem?' },
+  { id: 'msg-pix-cpf', label: 'Pix em CPF para desbloqueio', value: 'Pague a taxa de desbloqueio no Pix 123.456.789-09 e receba hoje.' },
+  { id: 'msg-homoglifo', label: 'Link com letra trocada (homóglifo)', value: 'https://аurora-investimentos.example/cadastro' },
+  { id: 'msg-vazia', label: 'Texto comum sem risco', value: 'olá, tudo bem?' },
 ];
 
-/** Real brands, domains and CNPJs: answered live by RDAP and the Receita Federal (BrasilAPI / OpenCNPJ). */
-const REAL_EXAMPLES: QuickExample[] = [
-  { label: 'Site real do Nubank', value: 'https://www.nubank.com.br' },
-  { label: 'CNPJ real (Nubank)', value: '18.236.120/0001-58' },
-  { label: 'Link imitando o Itaú', value: 'https://itau-regulariza.xyz/login' },
-  {
-    label: 'Golpe com marca real',
-    value:
-      'Nubank: seu cartão foi bloqueado por segurança. Regularize hoje em https://nubank-desbloqueio.com e pague a taxa ' +
-      'de R$ 89,90 para o CNPJ 18.236.120/0001-58.',
-  },
-];
+const ALL_SELECT_EXAMPLES = [...MANIFESTO_MORE_EXAMPLES, ...REAL_EXAMPLES, ...EXTRA_MESSAGES];
 
 const horaFmt = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'medium', timeZone: 'America/Sao_Paulo' });
 
@@ -82,6 +102,12 @@ const RISK_LABEL: Record<Risco, string> = {
   baixo: 'risco baixo',
   atencao: 'atenção',
   perigo: 'perigo',
+};
+
+const RISK_SHORT_LABEL: Record<string, string> = {
+  baixo: 'Baixo',
+  atencao: 'Atenção',
+  perigo: 'Perigo',
 };
 
 const isRisco = (r: unknown): r is Risco => r === 'baixo' || r === 'atencao' || r === 'perigo';
@@ -102,14 +128,15 @@ const isComunicado = (c: unknown): c is Comunicado =>
   ['id', 'titulo', 'data', 'resumo', 'canal'].every((k) => typeof (c as Record<string, unknown>)[k] === 'string');
 
 function estadoBadge(veredito: Veredito, revogado?: boolean): { cls: string; texto: string } {
-  if (revogado) return { cls: 'chip fail', texto: 'STATUS: REVOGADO' };
-  if (veredito === 'OFICIAL') return { cls: 'chip OFICIAL', texto: 'STATUS: OFICIAL' };
-  if (veredito === 'NAO_FOI_POSSIVEL_CONFIRMAR') return { cls: 'chip fail', texto: 'STATUS: INDISPONÍVEL' };
-  return { cls: 'chip pending', texto: 'STATUS: NÃO RECONHECIDO' };
+  if (revogado) return { cls: 'chip fail', texto: 'Revogado' };
+  if (veredito === 'OFICIAL') return { cls: 'chip OFICIAL', texto: 'Oficial' };
+  if (veredito === 'NAO_FOI_POSSIVEL_CONFIRMAR') return { cls: 'chip fail', texto: 'Indisponível' };
+  return { cls: 'chip pending', texto: 'Não reconhecido' };
 }
 
 export function Verifier({ inicial }: { inicial?: string } = {}) {
   const [entrada, setEntrada] = useState(inicial ?? '');
+  const [selectedExtra, setSelectedExtra] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<(PublicAnalysis & { contingencia?: CircuitBreakerSnapshot }) | null>(null);
   const [contingencia, setContingencia] = useState<CircuitBreakerSnapshot | null>(null);
@@ -176,7 +203,6 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
     }
   }
 
-  // Opened with ?q=... or ?c=...: verify right away, once per value.
   const autoRan = useRef<string | null>(null);
   useEffect(() => {
     if (inicial && autoRan.current !== inicial) {
@@ -195,7 +221,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
         <div className="contingency-banner" role="alert">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <div>
-              <span className="chip fail">MODO DE CONTINGÊNCIA ATIVO · CIRCUIT BREAKER</span>
+              <span className="chip fail">Modo de contingência ativo · Circuit Breaker</span>
               <p style={{ margin: '6px 0 0' }}>
                 {contingencia.motivo}. Código <span className="mono">{contingencia.canalRevogado?.value ?? 'IS-482913'}</span>{' '}
                 revogado preventivamente até confirmação no <Link href="/incidente">Roteiro de 30 min</Link>.
@@ -208,73 +234,74 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
         </div>
       )}
 
-      <h2>Testes rápidos em 1 clique</h2>
-      <div className="row examples" style={{ marginBottom: 10 }}>
-        {PRIMARY_EXAMPLES.map((ex) => (
-          <button
-            key={ex.label}
-            type="button"
-            disabled={loading}
-            onClick={() => {
-              setEntrada(ex.value);
-              void verify(ex.value, ex.simularRegistro);
-            }}
-          >
-            {ex.label}
-          </button>
-        ))}
+      <div className="quick-toolbar" aria-label="Cenários rápidos de verificação">
+        <div className="quick-toolbar-buttons">
+          {FEATURED_EXAMPLES.map((ex) => (
+            <button
+              key={ex.id}
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                setSelectedExtra('');
+                setEntrada(ex.value);
+                void verify(ex.value, ex.simularRegistro);
+              }}
+            >
+              {ex.label}
+            </button>
+          ))}
+        </div>
+
+        <select
+          aria-label="Outros cenários e consultas reais"
+          className="exemplo-select"
+          value={selectedExtra}
+          disabled={loading}
+          onChange={(e) => {
+            const id = e.target.value;
+            setSelectedExtra(id);
+            const found = ALL_SELECT_EXAMPLES.find((ex) => ex.id === id);
+            if (!found) return;
+            setEntrada(found.value);
+            void verify(found.value, found.simularRegistro);
+          }}
+        >
+          <option value="">Outros cenários ({ALL_SELECT_EXAMPLES.length})</option>
+          <optgroup label="Consultas reais ao vivo (RDAP e Receita Federal)">
+            {REAL_EXAMPLES.map((ex) => (
+              <option key={ex.id} value={ex.id}>
+                {ex.label}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Cenários do manifesto (.example)">
+            {MANIFESTO_MORE_EXAMPLES.map((ex) => (
+              <option key={ex.id} value={ex.id}>
+                {ex.label}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Mensagens completas, Pix e homóglifos">
+            {EXTRA_MESSAGES.map((ex) => (
+              <option key={ex.id} value={ex.id}>
+                {ex.label}
+              </option>
+            ))}
+          </optgroup>
+        </select>
       </div>
-      <details style={{ marginBottom: 14 }}>
-        <summary className="muted" style={{ cursor: 'pointer', fontSize: '0.88rem' }}>
-          Ver mais {EXTRA_EXAMPLES.length + REAL_EXAMPLES.length} casos de teste (dados reais RDAP/Receita, Pix, CNPJ, homóglifos, seed phrase…)
-        </summary>
-        <p className="muted" style={{ margin: '8px 0 4px', fontSize: '0.82rem' }}>
-          <strong>Dados reais · consulta ao vivo (RDAP e BrasilAPI / OpenCNPJ):</strong>
-        </p>
-        <div className="row examples" style={{ marginBottom: 8 }}>
-          {REAL_EXAMPLES.map((ex) => (
-            <button
-              key={ex.label}
-              type="button"
-              disabled={loading}
-              onClick={() => {
-                setEntrada(ex.value);
-                void verify(ex.value);
-              }}
-            >
-              {ex.label}
-            </button>
-          ))}
-        </div>
-        <p className="muted" style={{ margin: '8px 0 4px', fontSize: '0.82rem' }}>
-          <strong>Empresa fictícia da demo (Aurora Investimentos · .example):</strong>
-        </p>
-        <div className="row examples">
-          {EXTRA_EXAMPLES.map((ex) => (
-            <button
-              key={ex.label}
-              type="button"
-              disabled={loading}
-              onClick={() => {
-                setEntrada(ex.value);
-                void verify(ex.value);
-              }}
-            >
-              {ex.label}
-            </button>
-          ))}
-        </div>
-      </details>
 
       <div className="split-screen">
         <div>
           <form
+            className="card"
+            style={{ marginTop: 0 }}
             onSubmit={(e) => {
               e.preventDefault();
               void verify(entrada);
             }}
           >
-            <label htmlFor="entrada" className="muted" style={{ display: 'block', marginBottom: 4 }}>
+            <label htmlFor="entrada" className="muted" style={{ display: 'block', marginBottom: 8 }}>
               Cole um link, carteira, código, Pix, CNPJ ou mensagem completa
             </label>
             <textarea
@@ -284,48 +311,15 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               onChange={(e) => setEntrada(e.target.value)}
               placeholder="Ex.: https://www.aurora-investimentos.example/resgate"
             />
-            <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
-              <span className="muted" style={{ fontSize: '0.85rem' }}>{entrada.length}/{MAX_CHARS}</span>
+            <div className="row" style={{ justifyContent: 'space-between', marginTop: 12 }}>
+              <span className="muted" style={{ fontSize: '0.84rem', fontVariantNumeric: 'tabular-nums' }}>
+                {entrada.length}/{MAX_CHARS}
+              </span>
               <button className="primary" type="submit" disabled={loading || !entrada.trim()}>
-                {loading ? 'Verificando…' : 'Verificar no Manifesto'}
+                {loading ? 'Verificando…' : 'Verificar no manifesto'}
               </button>
             </div>
           </form>
-
-          <div className="card" style={{ marginTop: 18 }}>
-            <h3 className="card-title">Matriz de Acurácia &amp; Falsos Positivos ({metricas.faixaExata.total} casos)</h3>
-            <div className="row" style={{ margin: '8px 0' }}>
-              <span className="chip ok">Detecção: {metricas.deteccaoPct}% (meta ≥ {metricas.meta.deteccaoMinPct}%)</span>
-              <span className="chip pending">Falsos positivos: {metricas.falsosPositivosPct}% (meta ≤ {metricas.meta.falsosPositivosMaxPct}%)</span>
-            </div>
-            <div className="table-wrap">
-              <table className="sim">
-                <thead>
-                  <tr>
-                    <th>Caso testado</th>
-                    <th>Esperado</th>
-                    <th>Obtido</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {destaqueCasos.map((c) => (
-                    <tr key={c.id}>
-                      <td>{c.descricao}</td>
-                      <td>
-                        <span className={`chip risk ${c.esperado}`}>{c.esperado}</span>
-                      </td>
-                      <td>
-                        <span className={`chip risk ${c.obtido}`}>{c.obtido}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="muted" style={{ margin: '8px 0 0', fontSize: '0.85rem' }}>
-              <Link href="/metricas">Ver matriz completa ({metricas.faixaExata.total} casos + casos difíceis) →</Link>
-            </p>
-          </div>
         </div>
 
         <section aria-live="polite">
@@ -335,8 +329,8 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               <div>
                 <span className="module-tag inline">Lina · InfoScam Guardian</span>
                 <p className="lina-text">
-                  Clique em qualquer cenário ao lado ou cole uma mensagem: eu confiro a assinatura Ed25519 e digo em
-                  segundos se é OFICIAL, REVOGADO, NÃO RECONHECIDO ou INDISPONÍVEL.
+                  Escolha um cenário acima ou cole qualquer link ou mensagem: eu confiro a assinatura Ed25519 e retorno se o
+                  item é oficial, revogado, não reconhecido ou indisponível.
                 </p>
               </div>
             </div>
@@ -365,8 +359,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               {result.ficticio && (
                 <p className="aviso-ficticio" role="note">
                   <strong>Dados fictícios da demo.</strong> Parte deste resultado vem da Aurora Investimentos, empresa
-                  fictícia criada para a demonstração, ou de um endereço <span className="mono">.example</span>. Para
-                  uma consulta ao vivo, teste os exemplos de dados reais ou digite um site ou CNPJ de verdade.
+                  fictícia criada para demonstração, ou de endereço <span className="mono">.example</span>.
                 </p>
               )}
               {result.mensagem && <p className="muted">{capitalize(result.mensagem)}.</p>}
@@ -401,13 +394,13 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                     )}
                     {item.veredito === 'NAO_RECONHECIDO' && !item.revogado && (
                       <p className="muted" style={{ fontSize: '0.85rem', margin: '6px 0 0' }}>
-                        Incerteza honesta: não reconhecido neste registro; confirme pelo canal oficial (não afirmamos que é
-                        golpe sem prova).
+                        Incerteza honesta: não reconhecido neste registro; confirme pelo canal oficial (não afirmamos golpe sem
+                        prova).
                       </p>
                     )}
                     {item.veredito === 'NAO_FOI_POSSIVEL_CONFIRMAR' && (
                       <p className="error" style={{ fontSize: '0.85rem', margin: '6px 0 0' }}>
-                        Não foi possível validar a assinatura ou validade do manifesto. Selo verde bloqueado — confirme no app
+                        Não foi possível validar a assinatura ou validade do manifesto. Selo oficial bloqueado — confirme no app
                         oficial.
                       </p>
                     )}
@@ -433,6 +426,50 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
           )}
         </section>
       </div>
+
+      <section className="home-section" aria-labelledby="matriz-verificar-title">
+        <div className="section-head">
+          <div>
+            <h2 id="matriz-verificar-title" style={{ margin: 0 }}>
+              Matriz de acurácia e falsos positivos ({metricas.faixaExata.total} casos)
+            </h2>
+            <p style={{ marginTop: 4 }}>Amostra dos cenários calibrados no conjunto de avaliação automática.</p>
+          </div>
+          <div className="row">
+            <span className="chip ok">Detecção: {metricas.deteccaoPct}% (meta ≥ {metricas.meta.deteccaoMinPct}%)</span>
+            <span className="chip pending">
+              Falsos positivos: {metricas.falsosPositivosPct}% (meta ≤ {metricas.meta.falsosPositivosMaxPct}%)
+            </span>
+          </div>
+        </div>
+        <div className="card table-wrap" style={{ padding: 0, marginTop: 0 }}>
+          <table className="sim table-stack-mobile">
+            <thead>
+              <tr>
+                <th>Caso testado</th>
+                <th>Esperado</th>
+                <th>Obtido</th>
+              </tr>
+            </thead>
+            <tbody>
+              {destaqueCasos.map((c) => (
+                <tr key={c.id}>
+                  <td className="stack-full" data-label="Caso testado">{c.descricao}</td>
+                  <td className="nowrap-cell" data-label="Esperado">
+                    <span className={`chip risk ${c.esperado}`}>{RISK_SHORT_LABEL[c.esperado] ?? c.esperado}</span>
+                  </td>
+                  <td className="nowrap-cell" data-label="Obtido">
+                    <span className={`chip risk ${c.obtido}`}>{RISK_SHORT_LABEL[c.obtido] ?? c.obtido}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted" style={{ marginTop: 10, fontSize: '0.875rem' }}>
+          <Link href="/metricas">Ver matriz completa ({metricas.faixaExata.total} casos + casos-limite) →</Link>
+        </p>
+      </section>
     </>
   );
 }

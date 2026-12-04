@@ -5,19 +5,19 @@ import type { PapelDemo } from '@infoscam/core/acesso';
 
 interface Props {
   papelAtual: PapelDemo;
-  clerkEnabled?: boolean;
+  onSelect?: () => void;
 }
 
 const MODOS: { papel: PapelDemo; label: string }[] = [
-  { papel: 'investidor', label: 'Modo Investidor' },
-  { papel: 'analista', label: 'Modo SOC / Eng.' },
+  { papel: 'investidor', label: 'Investidor' },
+  { papel: 'analista', label: 'SOC / Eng.' },
 ];
 
 /**
- * Header mode switcher: lets evaluators switch instantly between Investidor and SOC/Engenharia
- * in 1 click without login screens or leaving the current tab.
+ * Compact header mode switcher: switches immediately between Investidor and SOC/Engenharia
+ * in 1 click without leaving the active tab.
  */
-export function AuthSlot({ papelAtual }: Props) {
+export function AuthSlot({ papelAtual, onSelect }: Props) {
   const pathname = usePathname() || '/';
   const qsFor = (papel: PapelDemo) => {
     const p = new URLSearchParams({ papel });
@@ -26,33 +26,22 @@ export function AuthSlot({ papelAtual }: Props) {
   };
 
   return (
-    <div className="auth-slot" aria-label="Modo de visualização">
-      <span className="row" style={{ gap: 6 }}>
-        {MODOS.map((m) => {
-          const ativo = papelAtual === m.papel || (m.papel === 'investidor' && papelAtual === 'assessor');
-          return (
-            <a
-              key={m.papel}
-              href={qsFor(m.papel)}
-              rel="nofollow"
-              className={ativo ? 'auth-cta' : undefined}
-              aria-current={ativo ? 'true' : undefined}
-              style={
-                !ativo
-                  ? {
-                      fontSize: '0.82rem',
-                      padding: '4px 10px',
-                      border: '1px solid var(--border)',
-                      borderRadius: 'var(--radius)',
-                    }
-                  : { fontSize: '0.82rem' }
-              }
-            >
-              {m.label}
-            </a>
-          );
-        })}
-      </span>
+    <div className="mode-switch" role="group" aria-label="Modo de visualização">
+      {MODOS.map((m) => {
+        const ativo = papelAtual === m.papel || (m.papel === 'investidor' && papelAtual === 'assessor');
+        return (
+          <a
+            key={m.papel}
+            href={qsFor(m.papel)}
+            rel="nofollow"
+            onClick={onSelect}
+            className={`mode-switch-item${ativo ? ' is-active' : ''}`}
+            aria-current={ativo ? 'true' : undefined}
+          >
+            {m.label}
+          </a>
+        );
+      })}
     </div>
   );
 }

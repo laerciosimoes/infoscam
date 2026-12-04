@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { SignIn } from '@clerk/nextjs';
-import { CLERK_CLIENT_ENABLED, SIGN_IN_URL, SIGN_UP_URL } from '../../../lib/clerk-config';
+import { REQUIRE_LOGIN, SIGN_IN_URL, SIGN_UP_URL } from '../../../lib/clerk-config';
 import { DemoButton } from '../../demo-button';
 
 export const metadata: Metadata = { title: 'InfoScam · Entrar' };
@@ -23,7 +23,7 @@ export default async function EntrarPage({ searchParams }: Props) {
         <DemoButton papel="investidor" destino="/verificar" rotulo="Entrar como Investidor demo (1 clique)" />
         <DemoButton papel="assessor" destino="/assessor" rotulo="Entrar como Assessor demo (1 clique)" />
       </div>
-      {CLERK_CLIENT_ENABLED && (
+      {REQUIRE_LOGIN && (
         <>
           <div className="landing-ou auth-ou" aria-hidden="true">ou com sua conta Clerk</div>
           <div className="auth-widget">
