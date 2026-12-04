@@ -17,7 +17,7 @@ TELA: slide 3
 FALA: O InfoScam coloca uma verificação antes de cada decisão. Antes de confiar, conferir se o canal é oficial. Antes de autorizar, entender o que a transação faz. E, na instituição, impedir que a API aceite abuso.
 
 ## 0:40–1:05 · Demo: Isto é oficial?
-TELA: infoscam.vercel.app/verificar. Escolha "Golpe com marca e CNPJ reais" e clique em Verificar no Manifesto. Mostre o resultado e a linha "Consultado em…".
+TELA: infoscam.vercel.app/verificar. Escolha "Golpe com marca e CNPJ reais" e clique em Verificar. Mostre o resultado e a linha "Consultado em…".
 FALA: A base é um registro oficial assinado com Ed25519, com revogação e proteção contra versões antigas. Aqui, um site usa o nome do Nubank num domínio que não é dele. O motor confere no registro, consulta o domínio no RDAP e o CNPJ na Receita ao vivo, e mostra a fonte de cada achado. O que não está no registro é "não reconhecido", nunca "golpe" sem prova.
 
 ## 1:05–1:25 · Demo: Tradutor Web3
