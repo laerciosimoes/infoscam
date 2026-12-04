@@ -312,10 +312,10 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                     <tr key={c.id}>
                       <td>{c.descricao}</td>
                       <td>
-                        <span className={`chip risk ${c.esperado}`}>{c.esperado}</span>
+                        <span className={`chip risk ${c.esperado}`}>{RISK_LABEL[c.esperado as Risco] ?? c.esperado}</span>
                       </td>
                       <td>
-                        <span className={`chip risk ${c.obtido}`}>{c.obtido}</span>
+                        <span className={`chip risk ${c.obtido}`}>{RISK_LABEL[c.obtido as Risco] ?? c.obtido}</span>
                       </td>
                     </tr>
                   ))}

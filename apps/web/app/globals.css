@@ -85,6 +85,7 @@ dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; ma
 dl.kv dt { color: var(--muted-foreground); }
 dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 .error { color: var(--warn-fg); }
+.chip.risk { white-space: nowrap; }
 .chip.risk.baixo { background: var(--ok-bg); color: var(--ok-fg); }
 .chip.risk.atencao { background: var(--unk-bg); color: var(--unk-fg); }
 .chip.risk.perigo { background: var(--warn-bg); color: var(--warn-fg); }
