@@ -121,7 +121,7 @@ describe('I/O matrix', () => {
     expect(r.efeitos).toEqual([{ ativo: 'USDC → 0x9f3a…30c1', antes: 'nenhuma', depois: 'ilimitado', tipo: 'permissao' }]);
     expect(r.risco).toBe('perigo');
     expect(r.lina).toContain('acesso a TODO o seu saldo de USDC');
-    expect(r.lina).toContain('para sempre');
+    expect(r.lina).toContain('até ser revogada');
     expect(r.lina).toContain('A Aurora Investimentos nunca pede isso');
     expect(r.lina.split(/(?<=\.)\s/).length).toBeLessThanOrEqual(2);
   });
@@ -139,7 +139,7 @@ describe('I/O matrix', () => {
     expect(r.efeitos).toEqual([
       { ativo: 'Coleção Arte Digital (teste): operador 0xbad0…ca42', antes: 'sem acesso', depois: 'pode mover TODOS os seus 3 itens', tipo: 'operador' },
     ]);
-    expect(r.lina).toContain('mover TODOS os seus 3 itens da Coleção Arte Digital (teste), para sempre');
+    expect(r.lina).toContain('mover TODOS os seus 3 itens da Coleção Arte Digital (teste), até você revogar');
   });
 
   it('revoke: approve(x, 0) and setApprovalForAll(x, false) → baixo, shown as removing permission', () => {
@@ -383,7 +383,7 @@ describe('addresses, amounts and output', () => {
 
   it('linaTransacao stays within 1–2 sentences for every action', () => {
     const acoes = [
-      { tipo: 'acesso_total', quem: '0x9f3a…30c1', ativo: 'USDC', prazo: 'para sempre' },
+      { tipo: 'acesso_total', quem: '0x9f3a…30c1', ativo: 'USDC', prazo: 'até ser revogada' },
       { tipo: 'acesso_total_oficial', quem: 'Resgates Aurora', ativo: 'AURX' },
       { tipo: 'operador', quem: '0xbad0…ca42', colecao: 'Coleção X', itens: 3 },
       { tipo: 'operador_oficial', quem: 'Resgates Aurora', colecao: 'Coleção X' },
@@ -584,7 +584,7 @@ describe('review fixes', () => {
     expect(formatDate(1_893_456_000n)).toBe('01/01/2030');
     const r = run({ typedData: daiTyped(ADDR.RESGATES, true, '9000000000000') });
     expect(JSON.stringify(r)).not.toContain('data inválida');
-    expect(r.parametros.find((p) => p.nome === 'expiry')?.valor).toBe('assinatura vale para sempre');
+    expect(r.parametros.find((p) => p.nome === 'expiry')?.valor).toBe('sem prazo de vencimento (vale até ser revogada)');
   });
 
   it('expired deadline: note, permission not shown as granted', () => {

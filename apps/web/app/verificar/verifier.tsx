@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, HelpCircle, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, HelpCircle, ShieldAlert } from 'lucide-react';
 import type { CircuitBreakerSnapshot, Comunicado, EntityType, PublicAnalysis, Risco, Veredito } from '@infoscam/core';
 import { CopyButton } from '../copy-button';
 import { LinaPose, type Pose } from '../lina-pose';
@@ -18,76 +18,103 @@ interface QuickExample {
   id: string;
   label: string;
   value: string;
+  origem: 'aurora' | 'real';
   simularRegistro?: 'expirado' | 'adulterado';
 }
 
 const FEATURED_EXAMPLES: QuickExample[] = [
-  { id: 'oficial', label: 'Link oficial', value: 'https://www.aurora-investimentos.example/resgate' },
-  { id: 'parecido', label: 'Domínio parecido', value: 'https://aurora-investimentos-resgate.example' },
-  { id: 'carteira-oficial', label: 'Carteira oficial', value: '0xE4B5A0590002BC1C9D0E5F4FD98749FFD51D5451' },
-  { id: 'revogado', label: 'Canal revogado', value: 'https://portal-antigo-aurora.example/resgate' },
+  {
+    id: 'oficial',
+    label: 'Link de resgate oficial',
+    value: 'https://www.aurora-investimentos.example/resgate',
+    origem: 'aurora',
+  },
+  {
+    id: 'parecido',
+    label: 'Link de resgate recebido por mensagem',
+    value: 'https://aurora-investimentos-resgate.example',
+    origem: 'aurora',
+  },
+  {
+    id: 'carteira-oficial',
+    label: 'Carteira de tesouraria',
+    value: '0xE4B5A0590002BC1C9D0E5F4FD98749FFD51D5451',
+    origem: 'aurora',
+  },
+  {
+    id: 'revogado',
+    label: 'Link de portal desativado',
+    value: 'https://portal-antigo-aurora.example/resgate',
+    origem: 'aurora',
+  },
   {
     id: 'vencido',
-    label: 'Registro vencido',
+    label: 'Consulta com registro vencido (simulação)',
     value: 'https://www.aurora-investimentos.example/resgate',
+    origem: 'aurora',
     simularRegistro: 'expirado',
   },
 ];
 
 const EXTRA_MANIFESTO: QuickExample[] = [
-  { id: 'sessao', label: 'Código de sessão (IS-482913)', value: 'IS-482913' },
-  { id: 'sessao-expirada', label: 'Código de sessão expirado (IS-105377)', value: 'IS-105377' },
-  { id: 'comunicado-oficial', label: 'Comunicado oficial (IS-C-2026-001)', value: 'IS-C-2026-001' },
-  { id: 'comunicado-falso', label: 'Comunicado falso (IS-C-2026-999)', value: 'IS-C-2026-999' },
+  { id: 'sessao', label: 'Código de sessão de assessor (IS-482913)', value: 'IS-482913', origem: 'aurora' },
+  { id: 'sessao-expirada', label: 'Código de sessão anterior (IS-105377)', value: 'IS-105377', origem: 'aurora' },
+  { id: 'comunicado-oficial', label: 'Comunicado numerado (IS-C-2026-001)', value: 'IS-C-2026-001', origem: 'aurora' },
+  { id: 'comunicado-falso', label: 'Comunicado sem registro (IS-C-2026-999)', value: 'IS-C-2026-999', origem: 'aurora' },
   {
     id: 'adulterado',
     label: 'Assinatura do registro adulterada (simulação)',
     value: 'https://www.aurora-investimentos.example/resgate',
+    origem: 'aurora',
     simularRegistro: 'adulterado',
   },
-  { id: 'incerteza', label: 'Outro domínio desconhecido (glina-investimentos.example)', value: 'https://glina-investimentos.example' },
-  { id: 'cnpj-oficial', label: 'CNPJ oficial da Aurora', value: '12.345.678/0001-95' },
-  { id: 'pix-oficial', label: 'Chave Pix oficial', value: 'pix@aurora-investimentos.example' },
+  { id: 'incerteza', label: 'Domínio externo sem registro (glina-investimentos.example)', value: 'https://glina-investimentos.example', origem: 'aurora' },
+  { id: 'cnpj-oficial', label: 'CNPJ da Aurora (12.345.678/0001-95)', value: '12.345.678/0001-95', origem: 'aurora' },
+  { id: 'pix-oficial', label: 'Chave Pix da Aurora', value: 'pix@aurora-investimentos.example', origem: 'aurora' },
 ];
 
 const REAL_EXAMPLES: QuickExample[] = [
-  { id: 'real-nubank-site', label: 'Site real do Nubank (RDAP ao vivo)', value: 'https://www.nubank.com.br' },
-  { id: 'real-nubank-cnpj', label: 'CNPJ real do Nubank (Receita ao vivo)', value: '18.236.120/0001-58' },
-  { id: 'real-itau-phish', label: 'Link imitando o Itaú (.xyz)', value: 'https://itau-regulariza.xyz/login' },
+  { id: 'real-nubank-site', label: 'Site real do Nubank (consulta RDAP ao vivo)', value: 'https://www.nubank.com.br', origem: 'real' },
+  { id: 'real-nubank-cnpj', label: 'CNPJ real do Nubank (Receita ao vivo)', value: '18.236.120/0001-58', origem: 'real' },
+  { id: 'real-itau-phish', label: 'Link em domínio .xyz citando Itaú', value: 'https://itau-regulariza.xyz/login', origem: 'real' },
   {
     id: 'real-nubank-golpe',
-    label: 'Golpe com marca e CNPJ reais',
+    label: 'Mensagem citando marca e CNPJ reais com link externo',
     value:
       'Nubank: seu cartão foi bloqueado por segurança. Regularize hoje em https://nubank-desbloqueio.com e pague a taxa ' +
       'de R$ 89,90 para o CNPJ 18.236.120/0001-58.',
+    origem: 'real',
   },
 ];
 
 const EXTRA_MESSAGES: QuickExample[] = [
   {
     id: 'msg-canal-oficial-pedido-suspeito',
-    label: 'Link oficial com pedido suspeito de senha',
+    label: 'Mensagem com link oficial pedindo palavras de recuperação',
     value:
       'Aurora Investimentos: acesse https://www.aurora-investimentos.example/resgate e responda aqui com suas 12 palavras de recuperação.',
+    origem: 'aurora',
   },
   {
     id: 'msg-golpe',
-    label: 'Mensagem completa de golpe com taxa e Pix',
+    label: 'Mensagem de resgate com taxa e Pix externo',
     value:
       'Olá! Aqui é o suporte da Aurora Investimentos. Seu resgate foi bloqueado. Para liberar, acesse ' +
       'https://aurora-investimentos-resgate.example/liberar e pague a taxa de R$ 297,00 para o CNPJ ' +
       '12.345.678/0001-95 pelo Pix suporte@aurora-resgate.example. Prazo: hoje!',
+    origem: 'aurora',
   },
   {
     id: 'msg-pix-copia',
-    label: 'Pix copia-e-cola com taxa de liberação',
+    label: 'Pix copia-e-cola com pedido de taxa de liberação',
     value:
       'Para desbloquear o saque, pague a taxa de liberação com este Pix copia e cola: ' +
       '00020126360014br.gov.bcb.pix0114+55119123456785204000053039865406297.005802BR5912JOAO P SILVA' +
       '6009SAO PAULO62070503***63047FB7',
+    origem: 'aurora',
   },
-  { id: 'msg-homoglifo', label: 'Link com letra trocada (homóglifo)', value: 'https://аurora-investimentos.example/cadastro' },
-  { id: 'msg-vazia', label: 'Texto comum sem risco', value: 'olá, tudo bem?' },
+  { id: 'msg-homoglifo', label: 'Link com caractere parecido (homóglifo)', value: 'https://аurora-investimentos.example/cadastro', origem: 'aurora' },
+  { id: 'msg-vazia', label: 'Texto comum sem link ou pedido', value: 'olá, tudo bem?', origem: 'aurora' },
 ];
 
 const ALL_SELECT_EXAMPLES = [...EXTRA_MANIFESTO, ...REAL_EXAMPLES, ...EXTRA_MESSAGES];
@@ -133,6 +160,62 @@ function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/**
+ * Splits `received` into normal and highlighted segments compared against the official host,
+ * so differences like `-resgate`, swapped TLDs, or Cyrillic homoglyphs stand out cleanly.
+ */
+function highlightHostDiff(received: string, officialHost: string): { text: string; diff: boolean }[] {
+  const lower = received.toLowerCase();
+  const offLower = officialHost.toLowerCase();
+  const hostMatch = lower.match(/^(https?:\/\/)?([^/?#]+)(.*)$/i);
+  if (!hostMatch) return [{ text: received, diff: false }];
+  const prefix = received.slice(0, hostMatch[1]?.length ?? 0);
+  const host = received.slice(prefix.length, prefix.length + hostMatch[2]!.length);
+  const rest = received.slice(prefix.length + host.length);
+
+  const normHost = host.toLowerCase().replace(/^www\./, '');
+  if (normHost === offLower) return [{ text: received, diff: false }];
+
+  // Compare host characters with officialHost (after optional www.) using longest common prefix/suffix.
+  const hostCmp = host.startsWith('www.') ? host.slice(4) : host;
+  const hostPrefix = host.startsWith('www.') ? 'www.' : '';
+  let start = 0;
+  while (
+    start < hostCmp.length &&
+    start < offLower.length &&
+    hostCmp.charAt(start).toLowerCase() === offLower.charAt(start) &&
+    hostCmp.codePointAt(start) === offLower.codePointAt(start)
+  ) {
+    start++;
+  }
+  let endRec = hostCmp.length;
+  let endOff = offLower.length;
+  while (
+    endRec > start &&
+    endOff > start &&
+    hostCmp.charAt(endRec - 1).toLowerCase() === offLower.charAt(endOff - 1) &&
+    hostCmp.codePointAt(endRec - 1) === offLower.codePointAt(endOff - 1)
+  ) {
+    endRec--;
+    endOff--;
+  }
+
+  const parts: { text: string; diff: boolean }[] = [];
+  if (prefix + hostPrefix) parts.push({ text: prefix + hostPrefix, diff: false });
+  if (start > 0) parts.push({ text: hostCmp.slice(0, start), diff: false });
+  if (endRec > start) parts.push({ text: hostCmp.slice(start, endRec), diff: true });
+  else if (hostCmp !== offLower) {
+    return [
+      ...(prefix + hostPrefix ? [{ text: prefix + hostPrefix, diff: false }] : []),
+      { text: hostCmp, diff: true },
+      ...(rest ? [{ text: rest, diff: false }] : []),
+    ];
+  }
+  if (endRec < hostCmp.length) parts.push({ text: hostCmp.slice(endRec), diff: false });
+  if (rest) parts.push({ text: rest, diff: false });
+  return parts;
+}
+
 interface VerifierGuidance {
   pose: Pose;
   tone: 'baixo' | 'atencao' | 'perigo';
@@ -144,13 +227,17 @@ interface VerifierGuidance {
   imitationLink?: string;
 }
 
-function buildGuidance(result: PublicAnalysis): VerifierGuidance {
+function buildGuidance(result: PublicAnalysis, isSoc: boolean): VerifierGuidance {
   const temRevogado = result.itens.some((i) => i.revogado);
   const temIndisponivel = result.itens.some((i) => !i.revogado && i.veredito === 'NAO_FOI_POSSIVEL_CONFIRMAR');
   const temOficial = result.itens.some((i) => !i.revogado && i.veredito === 'OFICIAL');
   const temNaoReconhecido = result.itens.some((i) => !i.revogado && i.veredito === 'NAO_RECONHECIDO');
   const imitation = result.itens.find(
-    (i) => i.tipo === 'link' && !i.revogado && i.veredito !== 'OFICIAL' && i.motivos.some((m) => m.toLowerCase().includes('imita')),
+    (i) =>
+      i.tipo === 'link' &&
+      !i.revogado &&
+      i.veredito !== 'OFICIAL' &&
+      i.motivos.some((m) => m.toLowerCase().includes('imita') || m.toLowerCase().includes('parecid') || m.toLowerCase().includes('homóglifo')),
   );
 
   const versaoTxt = result.registro.versao != null ? `v${result.registro.versao}` : 'atual';
@@ -158,9 +245,13 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
 
   let causaIndisponivel = 'o registro não respondeu ou não pôde validar o item agora.';
   if (!result.registro.assinatura_valida) {
-    causaIndisponivel = 'a assinatura Ed25519 do manifesto não confere.';
+    causaIndisponivel = isSoc
+      ? 'a assinatura Ed25519 do manifesto não confere.'
+      : 'a assinatura digital do registro oficial não pôde ser validada.';
   } else if (!result.registro.dentro_da_validade) {
-    causaIndisponivel = 'o prazo de validade (TTL) do manifesto assinado venceu.';
+    causaIndisponivel = isSoc
+      ? 'o prazo de validade (TTL) do manifesto assinado venceu.'
+      : 'a lista oficial está fora do prazo de validade.';
   }
 
   // Prioridade máxima para canal revogado ou risco de perigo, mesmo que outro item da mensagem seja oficial.
@@ -170,7 +261,9 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       tone: 'perigo',
       canalResumo: 'Canal revogado',
       tituloEstado: 'A Aurora revogou este canal. Consulte os canais ativos.',
-      observado: 'Este item consta na lista de revogações do manifesto assinado.',
+      observado: isSoc
+        ? 'Este item consta na lista de revogações do manifesto assinado.'
+        : 'Este endereço ou código foi desativado no registro oficial da Aurora.',
       significado:
         result.itens.some((i) => i.motivos.length > 0)
           ? capitalize(result.itens.flatMap((i) => i.motivos).join('; ')) + '.'
@@ -185,15 +278,19 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       ? 'Um endereço citado pertence ao registro oficial, mas a mensagem traz sinais fortes de golpe.'
       : temIndisponivel
         ? `Não foi possível confirmar o canal (${causaIndisponivel})`
-        : 'Este endereço não consta no registro da Aurora e há indícios concretos de risco.';
+        : imitation
+          ? 'O link recebido se parece com o canal da Aurora e está fora do registro.'
+          : 'Este endereço não consta no registro da Aurora e há indícios concretos de risco.';
 
     return {
       pose: 'alerta',
       tone: 'perigo',
-      canalResumo: temOficial ? 'Canal oficial na mensagem · Risco alto' : 'Alerta de risco · Não confirmado',
+      canalResumo: temOficial ? 'Canal oficial na mensagem · Pedido suspeito' : 'Mensagem suspeita · Fora do registro',
       tituloEstado: temOficial
-        ? 'Atenção: mesmo citando um canal oficial, esta mensagem contém indícios de golpe.'
-        : 'Este endereço não consta no registro e apresenta sinais de risco.',
+        ? 'Atenção: mesmo citando um canal oficial, esta mensagem contém pedido suspeito.'
+        : imitation
+          ? 'Confirme o endereço antes de continuar. O link recebido se parece com o canal da Aurora e está fora do registro.'
+          : 'Este endereço não consta no registro e apresenta sinais de risco.',
       observado: canalTxt,
       significado:
         result.geral.motivos.length > 0
@@ -208,10 +305,12 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
     return {
       pose: 'pensando',
       tone: 'atencao',
-      canalResumo: 'Consulta indisponível',
+      canalResumo: 'Registro indisponível',
       tituloEstado: 'Não foi possível confirmar este canal agora.',
-      observado: `Falha de verificação: ${causaIndisponivel}`,
-      significado: 'Em modo de segurança (fail-closed), o selo oficial fica bloqueado sempre que a assinatura ou validade falhar.',
+      observado: `Motivo: ${causaIndisponivel}`,
+      significado: isSoc
+        ? 'Em modo fail-closed, o selo oficial fica bloqueado sempre que a assinatura Ed25519 ou o TTL falhar.'
+        : 'Quando a verificação do registro falha ou vence, nenhum canal recebe confirmação oficial.',
       proximoPasso: 'Não realize transferências com base nesta consulta. Confirme diretamente pelo aplicativo ou telefone oficial.',
     };
   }
@@ -221,10 +320,14 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       pose: 'pensando',
       tone: 'atencao',
       canalResumo: 'Não reconhecido no registro',
-      tituloEstado: 'Este endereço não consta no registro. Confirme pelo canal oficial antes de continuar.',
+      tituloEstado: imitation
+        ? 'Confirme o endereço antes de continuar. O link recebido se parece com o canal da Aurora e está fora do registro.'
+        : 'Este endereço não consta no registro. Confirme pelo canal oficial antes de continuar.',
       observado: imitation
-        ? 'O endereço informado não está assinado pela Aurora e se parece com o domínio oficial.'
-        : 'O conteúdo analisado não foi encontrado na lista oficial assinada em Ed25519.',
+        ? 'O endereço informado não está no registro da Aurora e imita o domínio oficial.'
+        : isSoc
+          ? 'O conteúdo analisado não foi encontrado no manifesto assinado em Ed25519.'
+          : 'O conteúdo analisado não foi encontrado na lista oficial da empresa.',
       significado:
         result.geral.motivos.length > 0
           ? capitalize(result.geral.motivos.join('; ')) + '.'
@@ -240,9 +343,9 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       return {
         pose: 'alerta',
         tone: 'atencao',
-        canalResumo: 'Canal oficial · Risco na mensagem',
-        tituloEstado: 'O endereço é oficial, mas há alertas no restante da mensagem.',
-        observado: `Canal presente no manifesto ${versaoTxt} (válido até ${validadeTxt}).`,
+        canalResumo: 'Canal oficial · Pedido suspeito na mensagem',
+        tituloEstado: 'O endereço consta no registro, mas há alertas no restante da mensagem.',
+        observado: `Canal presente no registro ${versaoTxt} (válido até ${validadeTxt}).`,
         significado: capitalize(result.geral.motivos.join('; ') || result.geral.lina) + '.',
         proximoPasso: 'Valide o pedido diretamente dentro da área autenticada oficial antes de agir.',
       };
@@ -251,11 +354,13 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
     return {
       pose: 'explicando',
       tone: 'baixo',
-      canalResumo: `Oficial · Manifesto ${versaoTxt}`,
+      canalResumo: isSoc ? `Canal reconhecido · Manifesto ${versaoTxt}` : `Canal reconhecido (${versaoTxt})`,
       tituloEstado: 'Este canal consta no registro assinado da Aurora.',
-      observado: `Confirmação válida apenas para o item consultado (manifesto ${versaoTxt}, válido até ${validadeTxt}).`,
-      significado: 'Assinatura Ed25519 conferida sem alertas de golpe no conteúdo informado.',
-      proximoPasso: 'Mesmo em canais oficiais, nunca compartilhe senha nem palavras de recuperação.',
+      observado: `Confirmação válida apenas para o item consultado (registro ${versaoTxt}, válido até ${validadeTxt}).`,
+      significado: isSoc
+        ? 'Assinatura Ed25519 conferida sem alertas de golpe no conteúdo informado.'
+        : 'Assinatura digital conferida e nenhum sinal de pedido suspeito encontrado.',
+      proximoPasso: 'Mesmo em canais reconhecidos, nunca compartilhe senha nem palavras de recuperação.',
     };
   }
 
@@ -280,11 +385,19 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
   const { isSoc } = useViewMode();
   const [entrada, setEntrada] = useState(inicial ?? '');
   const [selectedExtra, setSelectedExtra] = useState('');
+  const [simularRegistro, setSimularRegistro] = useState<'expirado' | 'adulterado' | undefined>(undefined);
+  const [origemExemplo, setOrigemExemplo] = useState<'aurora' | 'real' | null>(
+    inicial ? (inicial.startsWith('IS-') ? 'aurora' : null) : null,
+  );
+  const [examplesOpen, setExamplesOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<(PublicAnalysis & { contingencia?: CircuitBreakerSnapshot }) | null>(null);
   const [contingencia, setContingencia] = useState<CircuitBreakerSnapshot | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [feito, setFeito] = useState<{ em: Date; ms: number } | null>(null);
+
+  const requestIdRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     fetch('/api/circuit-breaker', { cache: 'no-store' })
@@ -293,21 +406,53 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
         if (snap && typeof snap.ativo === 'boolean') setContingencia(snap as CircuitBreakerSnapshot);
       })
       .catch(() => {});
+
+    return () => {
+      abortRef.current?.abort();
+    };
   }, []);
 
-  async function verify(text: string, simularRegistro?: 'expirado' | 'adulterado') {
+  /** Invalidates any in-flight or previous verdict whenever the input or example changes. */
+  function invalidateResult() {
+    requestIdRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+    setResult(null);
+    setErro(null);
+    setFeito(null);
+  }
+
+  function applyExample(ex: QuickExample, fromSelect: boolean) {
+    invalidateResult();
+    setEntrada(ex.value);
+    setSimularRegistro(ex.simularRegistro);
+    setOrigemExemplo(ex.origem);
+    setSelectedExtra(fromSelect ? ex.id : '');
+  }
+
+  async function verify(text: string, sim?: 'expirado' | 'adulterado') {
+    const reqId = ++requestIdRef.current;
+    abortRef.current?.abort();
+    const ac = new AbortController();
+    abortRef.current = ac;
+
     setLoading(true);
     setErro(null);
     setResult(null);
     setFeito(null);
     const t0 = performance.now();
+
     try {
       const res = await fetch('/api/verificar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(simularRegistro ? { entrada: text, simularRegistro } : { entrada: text }),
+        signal: ac.signal,
+        body: JSON.stringify(sim ? { entrada: text, simularRegistro: sim } : { entrada: text }),
       });
       const data = await res.json().catch(() => null);
+      if (reqId !== requestIdRef.current) return;
+
       const valid =
         res.ok &&
         Array.isArray(data?.itens) &&
@@ -317,6 +462,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
         typeof data?.geral?.lina === 'string' &&
         isStringArray(data?.geral?.motivos) &&
         data.itens.every((i: unknown) => isStringArray((i as { motivos?: unknown } | null)?.motivos));
+
       if (!valid) {
         setErro(typeof data?.erro === 'string' ? capitalize(data.erro) : FAIL_CLOSED);
         return;
@@ -327,9 +473,13 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
       setResult(data as PublicAnalysis & { contingencia?: CircuitBreakerSnapshot });
       setFeito({ em: new Date(), ms: Math.round(performance.now() - t0) });
     } catch {
+      if (ac.signal.aborted || reqId !== requestIdRef.current) return;
       setErro(FAIL_CLOSED);
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+        if (abortRef.current === ac) abortRef.current = null;
+      }
     }
   }
 
@@ -342,22 +492,12 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
     const snap = await res.json().catch(() => null);
     if (res.ok && snap && typeof snap.ativo === 'boolean') {
       setContingencia(snap as CircuitBreakerSnapshot);
-      if (entrada.trim()) void verify(entrada);
+      invalidateResult();
     }
   }
 
-  const autoRan = useRef<string | null>(null);
-  useEffect(() => {
-    if (inicial && autoRan.current !== inicial) {
-      autoRan.current = inicial;
-      setEntrada(inicial);
-      void verify(inicial);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inicial]);
-
-  const destaqueCasos = metricas.casos.slice(0, 6);
-  const guidance = result ? buildGuidance(result) : null;
+  const guidance = result ? buildGuidance(result, isSoc) : null;
+  const officialComunicado = result?.itens.find((i) => i.veredito === 'OFICIAL' && isComunicado(i.comunicado))?.comunicado;
 
   return (
     <div className="stage-narrow">
@@ -370,7 +510,9 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
         <div className="contingency-banner" role="alert">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <div>
-              <span className="chip fail">Modo de contingência ativo · Circuit Breaker</span>
+              <span className="chip fail">
+                {isSoc ? 'Modo de contingência ativo · Circuit Breaker' : 'Canal suspenso preventivamente pela equipe'}
+              </span>
               <p style={{ margin: '6px 0 0' }}>
                 {contingencia.motivo}. Código <span className="mono">{contingencia.canalRevogado?.value ?? 'IS-482913'}</span>{' '}
                 revogado preventivamente.
@@ -383,304 +525,319 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
         </div>
       )}
 
-      {/* Abertura ou Parecer da Lina: sempre uma única imagem visível por estado */}
-      <section aria-live="polite" className="lina-stage">
-        {!result && !erro && (
-          <div className="card lina with-pose idle" style={{ marginTop: 0 }}>
-            <LinaPose pose={isSoc ? 'bracos-cruzados' : 'ola'} />
-            <div>
-              <p className="lina-lead-title">
-                Sou a Lina. Cole a mensagem que você recebeu e eu te ajudo a conferir o canal.
-              </p>
-              <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>
-                {isSoc
-                  ? 'Modo SOC e Engenharia ativo: assinatura Ed25519, motivos técnicos e matriz de avaliação aparecem expandidos após a consulta.'
-                  : 'Eu comparo links, carteiras, chaves Pix, CNPJs e códigos IS-* com o manifesto assinado e explico o próximo passo.'}
-              </p>
-            </div>
+      {/* Superfície única de trabalho: orientação da Lina + entrada + seletor sob demanda */}
+      <form
+        className="card work-surface"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void verify(entrada, simularRegistro);
+        }}
+      >
+        <div className="with-pose work-surface-intro">
+          <LinaPose pose={isSoc ? 'bracos-cruzados' : 'ola'} />
+          <div>
+            <p className="lina-lead-title">
+              Cole a mensagem que você recebeu ou escolha um exemplo para conferir o canal.
+            </p>
+            <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>
+              {isSoc
+                ? 'Modo SOC e Engenharia ativo: assinatura Ed25519, motivos técnicos e registro ficam expandidos após clicar em Verificar.'
+                : 'Eu comparo links, carteiras, chaves Pix, CNPJs e códigos de atendimento com o registro oficial da Aurora e mostro o que fazer.'}
+            </p>
           </div>
-        )}
+        </div>
 
+        <div className="work-surface-field">
+          <div className="entrada-head" style={{ marginBottom: 8 }}>
+            <div className="row" style={{ gap: 8 }}>
+              <label htmlFor="entrada" style={{ fontWeight: 600 }}>
+                Link, código ou mensagem
+              </label>
+              {origemExemplo === 'aurora' && <span className="chip pending">Exemplo fictício da Aurora</span>}
+              {origemExemplo === 'real' && <span className="chip ok">Consulta real ao vivo</span>}
+              {simularRegistro && (
+                <span className="chip fail">
+                  Simulação: {simularRegistro === 'expirado' ? 'registro vencido' : 'assinatura adulterada'}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className={`example-toggle${examplesOpen ? ' is-open' : ''}`}
+              aria-expanded={examplesOpen}
+              aria-controls="exemplos-painel"
+              onClick={() => setExamplesOpen((v) => !v)}
+            >
+              Usar um exemplo
+              <ChevronDown size={15} aria-hidden="true" className={examplesOpen ? 'rot-180' : undefined} />
+            </button>
+          </div>
+
+          {examplesOpen && (
+            <div id="exemplos-painel" className="example-picker" role="region" aria-label="Exemplos prontos para preencher o campo">
+              <div className="entrada-head" style={{ marginBottom: 8 }}>
+                <span className="muted" style={{ fontSize: '0.84rem' }}>
+                  Escolher um exemplo preenche o campo abaixo para você revisar antes de clicar em <strong>Verificar</strong>.
+                </span>
+                <select
+                  aria-label="Mais exemplos"
+                  className="exemplo-select"
+                  value={selectedExtra}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    const found = ALL_SELECT_EXAMPLES.find((ex) => ex.id === id);
+                    if (!found) {
+                      setSelectedExtra('');
+                      return;
+                    }
+                    applyExample(found, true);
+                  }}
+                >
+                  <option value="">Mais exemplos ({ALL_SELECT_EXAMPLES.length})</option>
+                  <optgroup label="Consultas reais ao vivo (RDAP e Receita)">
+                    {REAL_EXAMPLES.map((ex) => (
+                      <option key={ex.id} value={ex.id}>
+                        {ex.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Outros cenários fictícios da Aurora">
+                    {EXTRA_MANIFESTO.map((ex) => (
+                      <option key={ex.id} value={ex.id}>
+                        {ex.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Mensagens completas, Pix e homóglifos">
+                    {EXTRA_MESSAGES.map((ex) => (
+                      <option key={ex.id} value={ex.id}>
+                        {ex.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+              </div>
+
+              <div className="row examples">
+                {FEATURED_EXAMPLES.map((ex) => (
+                  <button
+                    key={ex.id}
+                    type="button"
+                    onClick={() => applyExample(ex, false)}
+                  >
+                    {ex.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <textarea
+            id="entrada"
+            value={entrada}
+            maxLength={MAX_CHARS}
+            onChange={(e) => {
+              const val = e.target.value;
+              invalidateResult();
+              setEntrada(val);
+              setSelectedExtra('');
+              setSimularRegistro(undefined);
+              if (!val.trim()) setOrigemExemplo(null);
+            }}
+            placeholder="Cole aqui o link, carteira Web3, código IS-*, chave Pix ou a mensagem inteira…"
+          />
+
+          <div className="row" style={{ justifyContent: 'space-between', marginTop: 12 }}>
+            <span className="muted" style={{ fontSize: '0.84rem', fontVariantNumeric: 'tabular-nums' }}>
+              {entrada.length}/{MAX_CHARS}
+            </span>
+            <button className="primary" type="submit" disabled={loading || !entrada.trim()}>
+              {loading ? 'Verificando…' : 'Verificar'}
+            </button>
+          </div>
+        </div>
+
+        <details className="inline-help">
+          <summary>Como verificar em 3 passos</summary>
+          <ol className="inline-help-list">
+            <li>Não clique em links da mensagem: digite o endereço do InfoScam diretamente no navegador.</li>
+            <li>Cole o link, CNPJ, chave Pix, carteira ou comunicado no campo acima e clique em <strong>Verificar</strong>.</li>
+            <li>Em ligação telefônica, peça o código <span className="mono">IS-</span> de 6 dígitos do assessor e confira aqui.</li>
+          </ol>
+          <p className="muted" style={{ margin: '8px 0 0', fontSize: '0.84rem' }}>
+            <Link href="/protocolo">Ver guia completo de 3 passos →</Link>
+          </p>
+        </details>
+      </form>
+
+      {/* Resultado abaixo do formulário: preserva a entrada visível e evita salto da página */}
+      <section aria-live="polite" className="lina-stage result-stage">
         {loading && (
-          <div className="card lina idle" style={{ marginTop: 12 }}>
+          <div className="card lina idle">
             <div className="row">
               <HelpCircle size={18} aria-hidden="true" />
               <strong>Verificando…</strong>
-              <span className="muted">Conferindo assinatura Ed25519, revogações e sinais da mensagem.</span>
+              <span className="muted">
+                {isSoc
+                  ? 'Conferindo assinatura Ed25519, revogações e sinais da mensagem.'
+                  : 'Conferindo registro oficial, revogações e sinais da mensagem.'}
+              </span>
             </div>
           </div>
         )}
 
         {erro && (
-          <div className="card lina perigo" style={{ marginTop: 0 }}>
+          <div className="card lina perigo">
             <p className="error" style={{ margin: 0 }}>{erro}</p>
           </div>
         )}
 
         {result && guidance && (
-          <div className={`card lina with-pose ${guidance.tone}`} style={{ marginTop: 0 }}>
-            <LinaPose pose={guidance.pose} />
-            <div>
-              <div className="row" style={{ marginBottom: 6 }}>
-                <span className={`chip risk ${guidance.tone}`}>
-                  <StatusIcon tone={guidance.tone} />
-                  {guidance.canalResumo}
-                </span>
-                {result.ficticio && <span className="chip pending">Dados fictícios da demo</span>}
+          <>
+            <div className={`card lina with-pose ${guidance.tone}`}>
+              <LinaPose pose={guidance.pose} />
+              <div>
+                <div className="row" style={{ marginBottom: 6 }}>
+                  <span className={`chip risk ${guidance.tone}`}>
+                    <StatusIcon tone={guidance.tone} />
+                    {guidance.canalResumo}
+                  </span>
+                  {result.ficticio && <span className="chip pending">Exemplo fictício da Aurora</span>}
+                </div>
+                <p className="lina-lead-title">{guidance.tituloEstado}</p>
+                <dl className="lina-steps-dl">
+                  <div>
+                    <dt>O que foi observado</dt>
+                    <dd>{guidance.observado}</dd>
+                  </div>
+                  <div>
+                    <dt>O que significa</dt>
+                    <dd>{guidance.significado}</dd>
+                  </div>
+                  <div>
+                    <dt>Próximo passo</dt>
+                    <dd>{guidance.proximoPasso}</dd>
+                  </div>
+                </dl>
+
+                {guidance.imitationLink && (
+                  <div className="diff-compare">
+                    <div className="diff-compare-row">
+                      <span className="diff-label fail">Recebido</span>
+                      <code className="mono">
+                        {highlightHostDiff(guidance.imitationLink, DOMINIO_OFICIAL).map((seg, idx) =>
+                          seg.diff ? (
+                            <mark className="diff-highlight" key={idx}>
+                              {seg.text}
+                            </mark>
+                          ) : (
+                            <span key={idx}>{seg.text}</span>
+                          ),
+                        )}
+                      </code>
+                      <CopyButton text={guidance.imitationLink} label="Copiar" />
+                    </div>
+                    <div className="diff-compare-row">
+                      <span className="diff-label ok">Registrado</span>
+                      <code className="mono">https://www.{DOMINIO_OFICIAL}</code>
+                      <CopyButton text={`https://www.${DOMINIO_OFICIAL}`} label="Copiar" />
+                    </div>
+                  </div>
+                )}
+
+                {officialComunicado && (
+                  <div className="comunicado-oficial" style={{ marginTop: 12 }}>
+                    <strong>{officialComunicado.titulo}</strong>
+                    <p style={{ margin: '4px 0', fontSize: '0.9rem' }}>{officialComunicado.resumo}</p>
+                    <p className="muted" style={{ margin: 0, fontSize: '0.84rem' }}>
+                      Origem: registro oficial da Aurora · publicado em {officialComunicado.canal} ·{' '}
+                      <Link href="/comunicados">Ver comunicados oficiais →</Link>
+                    </p>
+                  </div>
+                )}
+
+                {result.geral.risco !== 'baixo' && (
+                  <div style={{ marginTop: 12 }}>
+                    <ReportButton
+                      origem="verificar"
+                      item={result.itens.map((i) => i.valor).join(', ') || 'mensagem suspeita'}
+                      risco={result.geral.risco}
+                      resumo={result.geral.motivos.join('; ') || result.geral.lina}
+                    />
+                  </div>
+                )}
               </div>
-              <p className="lina-lead-title">{guidance.tituloEstado}</p>
-              <dl className="lina-steps-dl">
-                <div>
-                  <dt>O que foi observado</dt>
-                  <dd>{guidance.observado}</dd>
-                </div>
-                <div>
-                  <dt>O que significa</dt>
-                  <dd>{guidance.significado}</dd>
-                </div>
-                <div>
-                  <dt>Próximo passo</dt>
-                  <dd>{guidance.proximoPasso}</dd>
-                </div>
-              </dl>
-
-              {guidance.imitationLink && (
-                <div className="diff-compare">
-                  <div className="diff-compare-row">
-                    <span className="diff-label fail">Recebido na consulta</span>
-                    <code className="mono">{guidance.imitationLink}</code>
-                    <CopyButton text={guidance.imitationLink} label="Copiar" />
-                  </div>
-                  <div className="diff-compare-row">
-                    <span className="diff-label ok">Domínio oficial da Aurora</span>
-                    <code className="mono">https://www.{DOMINIO_OFICIAL}</code>
-                    <CopyButton text={`https://www.${DOMINIO_OFICIAL}`} label="Copiar" />
-                  </div>
-                </div>
-              )}
-
-              {result.geral.risco !== 'baixo' && (
-                <div style={{ marginTop: 12 }}>
-                  <ReportButton
-                    origem="verificar"
-                    item={result.itens.map((i) => i.valor).join(', ') || 'mensagem suspeita'}
-                    risco={result.geral.risco}
-                    resumo={result.geral.motivos.join('; ') || result.geral.lina}
-                  />
-                </div>
-              )}
             </div>
-          </div>
+
+            <details className="card disclosure" open={isSoc}>
+              <summary>Detalhes da verificação</summary>
+              <div className="disclosure-body">
+                {result.itens.length === 0 ? (
+                  <p className="muted" style={{ margin: 0 }}>
+                    Nenhum link, carteira, código, CNPJ ou chave Pix estruturada foi extraído do texto.
+                  </p>
+                ) : (
+                  <div className="fields">
+                    {result.itens.map((item, i) => {
+                      const badge = estadoBadge(item.veredito, item.revogado);
+                      return (
+                        <div className="subpanel item" key={`${item.tipo}-${item.valor}-${i}`}>
+                          <div className="row" style={{ justifyContent: 'space-between' }}>
+                            <div className="row">
+                              <span className={badge.cls}>{badge.texto}</span>
+                              {item.veredito !== 'OFICIAL' && !item.revogado && isRisco(item.risco) && (
+                                <span className={`chip risk ${item.risco}`}>{RISK_SHORT_LABEL[item.risco] ?? item.risco}</span>
+                              )}
+                              <span className="muted">{TYPE_LABEL[item.tipo] ?? String(item.tipo)}</span>
+                            </div>
+                            <CopyButton text={item.valor} label="Copiar" />
+                          </div>
+                          <span className="valor">{item.valor}</span>
+                          {item.motivos.length > 0 && (
+                            <ul className="plain motivos" style={{ margin: 0 }}>
+                              {item.motivos.map((m) => (
+                                <li key={m}>{m}</li>
+                              ))}
+                            </ul>
+                          )}
+                          {isConsulta(item.consulta) && (
+                            <p className="consulta" style={{ margin: 0 }}>
+                              <span className="consulta-fonte">Consultado em {item.consulta.fonte}:</span> {item.consulta.resumo}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <dl className="kv" style={{ marginTop: 14 }}>
+                  <dt>{isSoc ? 'Assinatura Ed25519' : 'Assinatura digital'}</dt>
+                  <dd>{result.registro.assinatura_valida ? 'Válida' : 'Inválida / adulterada'}</dd>
+                  <dt>{isSoc ? 'Validade (TTL)' : 'Validade'}</dt>
+                  <dd>
+                    {result.registro.dentro_da_validade ? 'Dentro do prazo' : 'Expirado'}
+                    {result.registro.valido_ate ? ` · até ${validadeFmt.format(new Date(result.registro.valido_ate))}` : ''}
+                  </dd>
+                  <dt>{isSoc ? 'Versão do manifesto' : 'Versão do registro'}</dt>
+                  <dd className="mono">v{result.registro.versao ?? '?'}</dd>
+                  {feito && (
+                    <>
+                      <dt>Horário</dt>
+                      <dd className="mono">{horaFmt.format(feito.em)} ({feito.ms} ms)</dd>
+                    </>
+                  )}
+                </dl>
+
+                <p className="muted" style={{ margin: '12px 0 0', fontSize: '0.86rem' }}>
+                  <Link href="/metricas">Como foi avaliado ({metricas.faixaExata.total} casos) →</Link>
+                </p>
+              </div>
+            </details>
+          </>
         )}
       </section>
-
-      {/* Campo e ação principal */}
-      <form
-        className="card"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void verify(entrada);
-        }}
-      >
-        <label htmlFor="entrada" style={{ display: 'block', fontWeight: 600, marginBottom: 8 }}>
-          Link, carteira, código ou mensagem
-        </label>
-        <textarea
-          id="entrada"
-          value={entrada}
-          maxLength={MAX_CHARS}
-          onChange={(e) => setEntrada(e.target.value)}
-          placeholder="Cole aqui o link, carteira Web3, código IS-*, chave Pix ou a mensagem inteira…"
-        />
-        <div className="row" style={{ justifyContent: 'space-between', marginTop: 12 }}>
-          <span className="muted" style={{ fontSize: '0.84rem', fontVariantNumeric: 'tabular-nums' }}>
-            {entrada.length}/{MAX_CHARS}
-          </span>
-          <button className="primary" type="submit" disabled={loading || !entrada.trim()}>
-            {loading ? 'Verificando…' : 'Verificar'}
-          </button>
-        </div>
-      </form>
-
-      {/* Exemplos de 1 clique */}
-      <section className="card" aria-labelledby="exemplos-heading">
-        <div className="entrada-head">
-          <div>
-            <h2 id="exemplos-heading" style={{ margin: 0, fontSize: '1.05rem' }}>
-              Testar com um exemplo
-            </h2>
-            <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.84rem' }}>
-              Aurora Investimentos · instituição fictícia da demo
-            </p>
-          </div>
-          <select
-            aria-label="Mais exemplos"
-            className="exemplo-select"
-            value={selectedExtra}
-            disabled={loading}
-            onChange={(e) => {
-              const id = e.target.value;
-              setSelectedExtra(id);
-              const found = ALL_SELECT_EXAMPLES.find((ex) => ex.id === id);
-              if (!found) return;
-              setEntrada(found.value);
-              void verify(found.value, found.simularRegistro);
-            }}
-          >
-            <option value="">Mais exemplos ({ALL_SELECT_EXAMPLES.length})</option>
-            <optgroup label="Consultas reais ao vivo (RDAP e Receita)">
-              {REAL_EXAMPLES.map((ex) => (
-                <option key={ex.id} value={ex.id}>
-                  {ex.label}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Outros cenários do manifesto">
-              {EXTRA_MANIFESTO.map((ex) => (
-                <option key={ex.id} value={ex.id}>
-                  {ex.label}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Mensagens completas, Pix e homóglifos">
-              {EXTRA_MESSAGES.map((ex) => (
-                <option key={ex.id} value={ex.id}>
-                  {ex.label}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </div>
-
-        <div className="row examples" style={{ marginTop: 12 }}>
-          {FEATURED_EXAMPLES.map((ex) => (
-            <button
-              key={ex.id}
-              type="button"
-              disabled={loading}
-              onClick={() => {
-                setSelectedExtra('');
-                setEntrada(ex.value);
-                void verify(ex.value, ex.simularRegistro);
-              }}
-            >
-              {ex.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Detalhes técnicos expandíveis (abertos por padrão no modo SOC e Engenharia) */}
-      {result && (
-        <details className="card disclosure" open={isSoc}>
-          <summary>Detalhes da verificação</summary>
-          <div className="disclosure-body">
-            {result.itens.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>
-                Nenhum link, carteira, código, CNPJ ou chave Pix estruturada foi extraído do texto.
-              </p>
-            ) : (
-              <div className="fields">
-                {result.itens.map((item, i) => {
-                  const badge = estadoBadge(item.veredito, item.revogado);
-                  return (
-                    <div className="subpanel item" key={`${item.tipo}-${item.valor}-${i}`}>
-                      <div className="row" style={{ justifyContent: 'space-between' }}>
-                        <div className="row">
-                          <span className={badge.cls}>{badge.texto}</span>
-                          {item.veredito !== 'OFICIAL' && !item.revogado && isRisco(item.risco) && (
-                            <span className={`chip risk ${item.risco}`}>{RISK_SHORT_LABEL[item.risco] ?? item.risco}</span>
-                          )}
-                          <span className="muted">{TYPE_LABEL[item.tipo] ?? String(item.tipo)}</span>
-                        </div>
-                        <CopyButton text={item.valor} label="Copiar" />
-                      </div>
-                      <span className="valor">{item.valor}</span>
-                      {item.veredito === 'OFICIAL' && isComunicado(item.comunicado) && (
-                        <div className="comunicado-oficial">
-                          <strong>{item.comunicado.titulo}</strong>
-                          <p style={{ margin: '4px 0' }}>{item.comunicado.resumo}</p>
-                          <span className="muted" style={{ fontSize: '0.84rem' }}>Publicado em: {item.comunicado.canal}</span>
-                        </div>
-                      )}
-                      {item.motivos.length > 0 && (
-                        <ul className="plain motivos" style={{ margin: 0 }}>
-                          {item.motivos.map((m) => (
-                            <li key={m}>{m}</li>
-                          ))}
-                        </ul>
-                      )}
-                      {isConsulta(item.consulta) && (
-                        <p className="consulta" style={{ margin: 0 }}>
-                          <span className="consulta-fonte">Consultado em {item.consulta.fonte}:</span> {item.consulta.resumo}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <dl className="kv" style={{ marginTop: 14 }}>
-              <dt>Versão do manifesto</dt>
-              <dd className="mono">v{result.registro.versao ?? '?'}</dd>
-              <dt>Assinatura Ed25519</dt>
-              <dd>{result.registro.assinatura_valida ? 'Válida' : 'Inválida / adulterada'}</dd>
-              <dt>Validade (TTL)</dt>
-              <dd>
-                {result.registro.dentro_da_validade ? 'Dentro do prazo' : 'Expirado'}
-                {result.registro.valido_ate ? ` · até ${validadeFmt.format(new Date(result.registro.valido_ate))}` : ''}
-              </dd>
-              {feito && (
-                <>
-                  <dt>Horário</dt>
-                  <dd className="mono">{horaFmt.format(feito.em)} ({feito.ms} ms)</dd>
-                </>
-              )}
-            </dl>
-          </div>
-        </details>
-      )}
-
-      {/* Como foi avaliado: matriz de acurácia e falsos positivos associada à aba Verificar */}
-      <details className="card disclosure" open={isSoc}>
-        <summary>Como foi avaliado ({metricas.faixaExata.total} casos)</summary>
-        <div className="disclosure-body">
-          <div className="row" style={{ marginBottom: 12 }}>
-            <span className="chip ok">Detecção: {metricas.deteccaoPct}% (meta ≥ {metricas.meta.deteccaoMinPct}%)</span>
-            <span className="chip pending">
-              Falsos positivos: {metricas.falsosPositivosPct}% (meta ≤ {metricas.meta.falsosPositivosMaxPct}%)
-            </span>
-          </div>
-          <div className="table-wrap subpanel" style={{ padding: 0 }}>
-            <table className="sim table-stack-mobile">
-              <thead>
-                <tr>
-                  <th>Caso testado</th>
-                  <th>Esperado</th>
-                  <th>Obtido</th>
-                </tr>
-              </thead>
-              <tbody>
-                {destaqueCasos.map((c) => (
-                  <tr key={c.id}>
-                    <td className="stack-full" data-label="Caso testado">{c.descricao}</td>
-                    <td className="nowrap-cell" data-label="Esperado">
-                      <span className={`chip risk ${c.esperado}`}>{RISK_SHORT_LABEL[c.esperado] ?? c.esperado}</span>
-                    </td>
-                    <td className="nowrap-cell" data-label="Obtido">
-                      <span className={`chip risk ${c.obtido}`}>{RISK_SHORT_LABEL[c.obtido] ?? c.obtido}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="muted" style={{ margin: '10px 0 0', fontSize: '0.86rem' }}>
-            <Link href="/metricas">Ver matriz completa ({metricas.faixaExata.total} casos + casos-limite) →</Link>
-          </p>
-        </div>
-      </details>
     </div>
   );
 }

@@ -92,7 +92,7 @@ export default function ProtocoloPage() {
       <h2>Para saber mais</h2>
       <p>
         As orientações desta página seguem a linha da{' '}
-        <a href="https://cartilha.cert.br/fasciculos/" rel="noopener noreferrer">
+        <a href="https://cartilha.cert.br/fasciculos/" target="_blank" rel="noopener noreferrer">
           Cartilha de Segurança para Internet do CERT.br
         </a>{' '}
         (em português, gratuita). Explicam com mais calma como reconhecer mensagens falsas, por que não clicar em links
@@ -100,22 +100,22 @@ export default function ProtocoloPage() {
       </p>
       <ul>
         <li>
-          <a href="https://cartilha.cert.br/fasciculos/golpes/fasciculo-golpes.pdf" rel="noopener noreferrer">
+          <a href="https://cartilha.cert.br/fasciculos/golpes/fasciculo-golpes.pdf" target="_blank" rel="noopener noreferrer">
             Golpes: Não se Deixe Enganar
           </a>
         </li>
         <li>
-          <a href="https://cartilha.cert.br/fasciculos/golpes-evite-fraudes/fasciculo-golpes-evite-fraudes.pdf" rel="noopener noreferrer">
+          <a href="https://cartilha.cert.br/fasciculos/golpes-evite-fraudes/fasciculo-golpes-evite-fraudes.pdf" target="_blank" rel="noopener noreferrer">
             Golpes: Evite Fraudes
           </a>
         </li>
         <li>
-          <a href="https://cartilha.cert.br/fasciculos/golpes-o-que-fazer/fasciculo-golpes-o-que-fazer.pdf" rel="noopener noreferrer">
+          <a href="https://cartilha.cert.br/fasciculos/golpes-o-que-fazer/fasciculo-golpes-o-que-fazer.pdf" target="_blank" rel="noopener noreferrer">
             Golpes: Caiu? Veja o que Fazer
           </a>
         </li>
         <li>
-          <a href="https://cartilha.cert.br/fasciculos/autenticacao/fasciculo-autenticacao.pdf" rel="noopener noreferrer">
+          <a href="https://cartilha.cert.br/fasciculos/autenticacao/fasciculo-autenticacao.pdf" target="_blank" rel="noopener noreferrer">
             Autenticação
           </a>
         </li>

@@ -156,7 +156,7 @@ function cuidado(c: LinaTransacaoInput['contexto']): string {
 /**
  * Lina for the pre-sign check: 1–2 sentences saying what leaves, to whom, and the permission granted.
  * Example: "Pare um instante: esta transação daria a 0x9f3a…30c1 acesso a TODO o seu saldo de USDC,
- * para sempre. A Aurora Investimentos nunca pede isso; confirme pelo canal oficial antes de assinar."
+ * até ser revogada. A Aurora Investimentos nunca pede isso; confirme pelo canal oficial antes de assinar."
  */
 export function linaTransacao(i: LinaTransacaoInput): string {
   const oque = i.assinatura ? 'esta assinatura' : 'esta transação';
@@ -189,7 +189,7 @@ export function linaTransacao(i: LinaTransacaoInput): string {
       }
       return `Pare um instante: ${oqueAviso} permitiria que ${a.quem} tirasse de uma vez ${a.quantia} da sua carteira, para quem quiser. ${a.oficial ? 'Há sinais que pedem cuidado' : nunca}; confirme pelo canal oficial antes de assinar.`;
     case 'operador':
-      return `Pare um instante: esta transação deixaria ${a.quem} mover TODOS os seus ${a.itens > 1 ? `${a.itens} itens` : 'itens'} da ${a.colecao}, para sempre. ${nunca}; confirme pelo canal oficial antes de assinar.`;
+      return `Pare um instante: esta transação deixaria ${a.quem} mover TODOS os seus ${a.itens > 1 ? `${a.itens} itens` : 'itens'} da ${a.colecao}, até você revogar. ${nunca}; confirme pelo canal oficial antes de assinar.`;
     case 'acesso_total_oficial':
       return `${Oque} daria a ${a.quem}, que consta no registro oficial, acesso a TODO o seu saldo de ${a.ativo}, sem limite. Prefira aprovar só o valor da operação e confirme pelo canal oficial.`;
     case 'operador_oficial':

@@ -106,7 +106,7 @@ function showExpiration(exp: bigint, expired: boolean): string {
 }
 
 function showDeadline(ts: bigint, expired: boolean): string {
-  if (isForever(ts)) return 'assinatura vale para sempre';
+  if (isForever(ts)) return 'sem prazo de vencimento (vale até ser revogada)';
   return `assinatura vale até ${formatDate(ts)}${expired ? ' (já expirou)' : ''}`;
 }
 

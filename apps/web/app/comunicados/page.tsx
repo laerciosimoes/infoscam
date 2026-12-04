@@ -43,7 +43,9 @@ export default function ComunicadosPage() {
             </div>
             <h2 className="card-title" style={{ marginTop: 8 }}>{c.titulo}</h2>
             <p>{c.resumo}</p>
-            <p className="muted" style={{ fontSize: '0.9rem' }}>Publicado em: {c.canal}</p>
+            <p className="muted" style={{ fontSize: '0.9rem' }}>
+              Origem: registro oficial assinado da Aurora Investimentos (demo fictícia) · Publicado em: {c.canal}
+            </p>
             <div className="seal">
               <span className="seal-label">Selo</span>
               <span className="mono">{c.id}</span>

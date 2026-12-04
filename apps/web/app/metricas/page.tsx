@@ -11,16 +11,18 @@ const m = dados as Metricas;
 const REPO = 'https://github.com/laerciosimoes/infoscam/blob/main';
 const FAIXA: Record<string, string> = { baixo: 'baixo', atencao: 'atenção', perigo: 'perigo' };
 const pct = (x: number) => `${x.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
-const dataRef = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'America/Sao_Paulo' }).format(new Date(m.dataReferencia));
+const dataRef = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'America/Sao_Paulo' }).format(
+  new Date(m.dataReferencia),
+);
 
 function Linha({ nome, c }: { nome: string; c: Metricas['total'] }) {
   return (
     <tr>
-      <td>{nome}</td>
-      <td>
+      <td className="stack-full" data-label="Conjunto">{nome}</td>
+      <td className="nowrap-cell" data-label="Maliciosos detectados">
         {c.detectados}/{c.maliciosos}
       </td>
-      <td>
+      <td className="nowrap-cell" data-label="Falsos positivos">
         {c.falsosPositivos}/{c.legitimos}
       </td>
     </tr>
@@ -35,42 +37,54 @@ export default function MetricasPage() {
       <p className="module-tag">InfoScam · Qualidade medida</p>
       <h1>Métricas do conjunto de casos</h1>
       <p className="muted">
-        Números gerados rodando o motor de verdade sobre todos os casos de{' '}
-        <a href={`${REPO.replace('/blob/', '/tree/')}/fixtures/casos`}>fixtures/casos</a> (comando{' '}
-        <span className="mono">pnpm gen-metricas</span>; um teste falha se esta página ficar desatualizada). Um caso
-        malicioso conta como detectado quando a faixa é atenção ou perigo; um legítimo é falso positivo quando a faixa não
-        é baixo. Data de referência dos casos: {dataRef}. A pontuação interna não é publicada.
+        Números gerados rodando o motor sobre os {m.faixaExata.total} casos de calibração em{' '}
+        <a
+          href={`${REPO.replace('/blob/', '/tree/')}/fixtures/casos`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          fixtures/casos
+        </a>{' '}
+        (<span className="mono">pnpm gen-metricas</span>). Cada métrica abaixo mede um critério diferente —{' '}
+        <strong>{m.faixaExata.iguais}/{m.faixaExata.total}</strong> indica concordância com a faixa prevista pela suíte
+        (e não “100% de acerto” em qualquer mensagem real; veja os casos-limite abaixo). Data de referência: {dataRef}.
       </p>
 
       <div className="grid-cards">
         <div className="card" style={{ margin: 0 }}>
-          <p className="module-tag">Detecção</p>
-          <p style={{ fontSize: '1.8rem', fontWeight: 700, margin: '4px 0' }}>{pct(m.deteccaoPct)}</p>
+          <p className="module-tag">Casos maliciosos sinalizados</p>
+          <p style={{ fontSize: '1.65rem', fontWeight: 700, margin: '4px 0' }}>
+            {m.total.detectados}/{m.total.maliciosos} ({pct(m.deteccaoPct)})
+          </p>
           <p className="muted" style={{ margin: 0 }}>
-            {m.total.detectados} de {m.total.maliciosos} maliciosos · meta: pelo menos {m.meta.deteccaoMinPct}%{' '}
+            meta: ≥ {m.meta.deteccaoMinPct}%{' '}
             <span className={`chip ${okDet ? 'ok' : 'fail'}`}>{okDet ? 'meta atingida' : 'abaixo da meta'}</span>
           </p>
         </div>
         <div className="card" style={{ margin: 0 }}>
-          <p className="module-tag">Falsos positivos</p>
-          <p style={{ fontSize: '1.8rem', fontWeight: 700, margin: '4px 0' }}>{pct(m.falsosPositivosPct)}</p>
+          <p className="module-tag">Legítimos sinalizados (falsos positivos)</p>
+          <p style={{ fontSize: '1.65rem', fontWeight: 700, margin: '4px 0' }}>
+            {m.total.falsosPositivos}/{m.total.legitimos} ({pct(m.falsosPositivosPct)})
+          </p>
           <p className="muted" style={{ margin: 0 }}>
-            {m.total.falsosPositivos} de {m.total.legitimos} legítimos · meta: no máximo {m.meta.falsosPositivosMaxPct}%{' '}
+            meta: ≤ {m.meta.falsosPositivosMaxPct}%{' '}
             <span className={`chip ${okFp ? 'ok' : 'fail'}`}>{okFp ? 'meta atingida' : 'acima da meta'}</span>
           </p>
         </div>
         <div className="card" style={{ margin: 0 }}>
-          <p className="module-tag">Faixa exata</p>
-          <p style={{ fontSize: '1.8rem', fontWeight: 700, margin: '4px 0' }}>
+          <p className="module-tag">Concordância com a suíte</p>
+          <p style={{ fontSize: '1.65rem', fontWeight: 700, margin: '4px 0' }}>
             {m.faixaExata.iguais}/{m.faixaExata.total}
           </p>
-          <p className="muted" style={{ margin: 0 }}>casos com a faixa obtida igual à esperada</p>
+          <p className="muted" style={{ margin: 0 }}>
+            faixa obtida igual à faixa prevista pela suíte de calibração
+          </p>
         </div>
       </div>
 
       <h2>Mensagens e transações</h2>
       <div className="card table-wrap" style={{ padding: 0 }}>
-        <table className="sim">
+        <table className="sim table-stack-mobile">
           <thead>
             <tr>
               <th>Conjunto</th>
@@ -112,7 +126,7 @@ export default function MetricasPage() {
 
       <h2>Caso a caso</h2>
       <div className="card table-wrap" style={{ padding: 0 }}>
-        <table className="sim">
+        <table className="sim table-stack-mobile">
           <thead>
             <tr>
               <th>Caso</th>
@@ -124,12 +138,12 @@ export default function MetricasPage() {
           <tbody>
             {m.casos.map((c) => (
               <tr key={c.id}>
-                <td className="mono">{c.id}</td>
-                <td>{c.descricao}</td>
-                <td>
+                <td className="mono stack-full" data-label="Caso">{c.id}</td>
+                <td className="stack-full" data-label="Descrição">{c.descricao}</td>
+                <td className="nowrap-cell" data-label="Esperado">
                   <span className={`chip risk ${c.esperado}`}>{FAIXA[c.esperado] ?? c.esperado}</span>
                 </td>
-                <td>
+                <td className="nowrap-cell" data-label="Obtido">
                   <span className={`chip risk ${c.obtido}`}>{FAIXA[c.obtido] ?? c.obtido}</span>
                   {c.obtido !== c.esperado && <span className="muted"> (divergente)</span>}
                 </td>
@@ -142,15 +156,14 @@ export default function MetricasPage() {
       <h2>Onde o motor erra</h2>
       <p>
         Os números acima valem para o conjunto de calibração. Estes são casos que o motor <strong>erra hoje</strong>,
-        mantidos de propósito para mostrar o limite do InfoScam e o custo de cada erro para quem usa. Eles ficam fora
-        da meta do briefing (um teste obriga a mover para o conjunto principal o caso que passar a acertar). Somando-os
+        mantidos de propósito para mostrar o limite do InfoScam e o custo de cada erro para quem usa. Somando-os
         ao conjunto, a detecção cai para <strong>{pct(m.comDificeis.deteccaoPct)}</strong> (
         {m.comDificeis.total.detectados}/{m.comDificeis.total.maliciosos}) e os falsos positivos sobem para{' '}
         <strong>{pct(m.comDificeis.falsosPositivosPct)}</strong> ({m.comDificeis.total.falsosPositivos}/
         {m.comDificeis.total.legitimos}).
       </p>
       <div className="card table-wrap" style={{ padding: 0 }}>
-        <table className="sim">
+        <table className="sim table-stack-mobile">
           <thead>
             <tr>
               <th>Caso</th>
@@ -163,15 +176,17 @@ export default function MetricasPage() {
           <tbody>
             {m.dificeis.casos.map((c) => (
               <tr key={c.id}>
-                <td>{c.descricao}</td>
-                <td>{c.grupo === 'malicioso' ? 'golpe não detectado' : 'falso positivo'}</td>
-                <td>
+                <td className="stack-full" data-label="Caso">{c.descricao}</td>
+                <td className="nowrap-cell" data-label="Tipo de erro">
+                  {c.grupo === 'malicioso' ? 'golpe não detectado' : 'falso positivo'}
+                </td>
+                <td className="nowrap-cell" data-label="Esperado">
                   <span className={`chip risk ${c.esperado}`}>{FAIXA[c.esperado] ?? c.esperado}</span>
                 </td>
-                <td>
+                <td className="nowrap-cell" data-label="Obtido">
                   <span className={`chip risk ${c.obtido}`}>{FAIXA[c.obtido] ?? c.obtido}</span>
                 </td>
-                <td>{c.consequencia}</td>
+                <td className="stack-full" data-label="Consequência">{c.consequencia}</td>
               </tr>
             ))}
           </tbody>
@@ -186,8 +201,11 @@ export default function MetricasPage() {
       <h2>Latência</h2>
       <p>
         Tempo de resposta (p50/p95) sob carga, medido na cópia própria com <span className="mono">pnpm carga</span>:{' '}
-        <a href={`${REPO}/docs/carga.md`}>docs/carga.md</a>. Cada consulta externa tem timeout de 3 s e a requisição
-        inteira, orçamento de 8 s (meta operacional: p95 abaixo de 10 s).
+        <a href={`${REPO}/docs/carga.md`} target="_blank" rel="noopener noreferrer">
+          docs/carga.md
+        </a>
+        . Cada consulta externa tem timeout de 3 s e a requisição inteira, orçamento de 8 s (meta operacional: p95
+        abaixo de 10 s).
       </p>
       <p className="muted">
         Veja também a <Link href="/checklist">matriz de controles</Link> e o <Link href="/laboratorio">laboratório de segurança</Link>.

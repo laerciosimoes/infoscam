@@ -179,7 +179,7 @@ export function assessTransaction(
         const coversBalance = !foreign && !!unit && balance > 0n && resulting >= balance;
         const dono = foreign ? shortAddress(e.dono) : undefined;
         const exp = e.expiracao;
-        const prazo = !permit2 || exp === undefined || isForever(exp) ? 'para sempre' : exp === 0n ? 'durante esta transação' : `até ${formatDate(exp)}`;
+        const prazo = !permit2 || exp === undefined || isForever(exp) ? 'até ser revogada' : exp === 0n ? 'durante esta transação' : `até ${formatDate(exp)}`;
         if (isOfficial(e.gastador)) {
           if (unlimited) {
             signals.push(makeSignal('carteira_aprovacao_ampla', `permissão ilimitada de ${sym} para ${quem(e.gastador)}: mesmo sendo oficial, prefira aprovar só o valor da operação`));

@@ -147,23 +147,29 @@ export function RegistryView() {
           </p>
         )}
         <dl className="kv">
-          <dt>Chave fixada</dt>
-          <dd className="mono">{PINNED_KID} · {PINNED_PUBLIC_KEY_HEX}</dd>
-          <dt>Versão mínima aceita</dt>
-          <dd className="mono">v{PINNED_MIN_VERSION} (anti-rollback)</dd>
           {p && (
             <>
-              <dt>Empresa</dt>
+              <dt>Empresa (demo fictícia)</dt>
               <dd>{p.company.name}</dd>
-              <dt>Versão</dt>
-              <dd>{p.version}</dd>
+              <dt>Validade</dt>
+              <dd>{fmt(p.valid_until)}</dd>
               <dt>Emitido em</dt>
               <dd>{fmt(p.issued_at)}</dd>
-              <dt>Válido até</dt>
-              <dd>{fmt(p.valid_until)}</dd>
+              <dt>Versão</dt>
+              <dd className="mono">v{p.version}</dd>
             </>
           )}
+          <dt>Versão mínima aceita</dt>
+          <dd className="mono">v{PINNED_MIN_VERSION} (anti-rollback)</dd>
         </dl>
+        <details style={{ marginTop: 12 }}>
+          <summary className="muted" style={{ cursor: 'pointer', fontSize: '0.86rem' }}>
+            Inspecionar chave pública fixada ({PINNED_KID})
+          </summary>
+          <p className="mono muted" style={{ margin: '8px 0 0', fontSize: '0.82rem' }}>
+            {PINNED_KID} · {PINNED_PUBLIC_KEY_HEX}
+          </p>
+        </details>
       </div>
 
       <div className="card">

@@ -65,25 +65,24 @@ export function LinaPose({ risco, pose, decorative = true, compactMobile = true 
   const showCompactSwap = compactMobile && p !== 'rosto';
 
   return (
-    <span className="lina-pose-slot" aria-hidden={decorative ? 'true' : undefined}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        className={showCompactSwap ? 'lina-pose lina-pose-full' : 'lina-pose'}
-        src={`/lina/lina-${p}.png`}
-        alt={alt}
-        width={dims.w}
-        height={dims.h}
-      />
+    <picture className="lina-pose-slot" aria-hidden={decorative ? 'true' : undefined}>
       {showCompactSwap && (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img
-          className="lina-pose lina-pose-compact"
-          src="/lina/lina-rosto.png"
-          alt=""
+        <source
+          media="(max-width: 640px)"
+          srcSet="/lina/lina-rosto.png"
           width={compactDims.w}
           height={compactDims.h}
         />
       )}
-    </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="lina-pose"
+        src={`/lina/lina-${p}.png`}
+        alt={alt}
+        width={dims.w}
+        height={dims.h}
+        decoding="async"
+      />
+    </picture>
   );
 }

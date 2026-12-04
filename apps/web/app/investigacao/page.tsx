@@ -39,13 +39,14 @@ export default function InvestigacaoPage() {
   return (
     <div className="wide">
       <p className="module-tag">InfoScam Shield · visão do analista</p>
-      <h1>Para onde o dinheiro vai não se falsifica</h1>
+      <h1>Investigar os dados de uma suspeita</h1>
       <p className="muted">
-        Cruze o CNPJ que um site declara com o destinatário real do Pix. Cada etapa mostra só o que o motor do
-        InfoScam encontrou, com a fonte de cada achado: o registro oficial assinado, o próprio BR Code ou uma consulta
-        pública (idade do domínio por RDAP e dados da Receita pela BrasilAPI). Os domínios <span className="mono">.example</span> e
-        os CNPJs da Aurora são do mundo fictício da demo. Conta própria ou acesso demo em 1 clique, sem instalar nada. Para o investidor, a visão
-        simples continua em <Link href="/verificar">Verificar</Link>.
+        Cruze o CNPJ informado em uma mensagem com o destinatário do Pix e a idade do domínio. Cada etapa aponta só o
+        que foi observado e sua fonte (registro oficial da empresa, código Pix informado, RDAP do domínio ou Receita pela
+        BrasilAPI). Este cruzamento ajuda a encontrar inconsistências de titularidade, mas não substitui confirmação pelo
+        canal oficial nem garante a intenção de terceiros. Os domínios <span className="mono">.example</span> e os CNPJs
+        da Aurora pertencem ao ambiente fictício da demo. Para uma conferência rápida, use{' '}
+        <Link href="/verificar">Verificar</Link>.
       </p>
       <InvestigationPanel cenarios={CENARIOS} />
     </div>

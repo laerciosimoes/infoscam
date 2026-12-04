@@ -6,9 +6,46 @@ export const metadata: Metadata = { title: 'InfoScam · Matriz de controles' };
 
 const CHIP: Record<Status, string> = { feito: 'ok', parcial: 'pending', pendente: 'fail' };
 
+const INDICE_BANCA: { requisito: string; onde: string; href: string; evidencia: string; versao: string }[] = [
+  {
+    requisito: 'Conferir canal, link, código ou mensagem no registro oficial',
+    onde: 'Verificar',
+    href: '/verificar',
+    evidencia: 'Parecer da Lina, comparação de domínio e detalhes assinados',
+    versao: 'Registro v3 (Ed25519)',
+  },
+  {
+    requisito: 'Simular saldo imediato vs. permissão futura antes de assinar',
+    onde: 'Assinatura Web3',
+    href: '/carteira',
+    evidencia: 'Tabela Antes / Depois com saldo agora e permissão de gasto',
+    versao: 'SafeSign · ABI / EIP-712',
+  },
+  {
+    requisito: 'Comparar falha explorada vs. versão corrigida em memória',
+    onde: 'Laboratório',
+    href: '/laboratorio',
+    evidencia: '6 cenários Antes / Depois com execução isolada nesta sessão',
+    versao: 'Security Lab (6/6)',
+  },
+  {
+    requisito: 'Suspender canal comprometido e conferir impacto na consulta',
+    onde: 'Resposta em 30 min',
+    href: '/incidente',
+    evidencia: 'Eventos do sistema + retorno ao Verificador com código revogado',
+    versao: 'Playbook 30 min · IS-482913',
+  },
+];
+
 function Destino({ href }: { href: string }) {
   const label = href.startsWith('/') ? href : href.replace(/^https:\/\//, '');
-  return href.startsWith('/') ? <Link href={href}>{label}</Link> : <a href={href}>{label}</a>;
+  return href.startsWith('/') ? (
+    <Link href={href}>{label}</Link>
+  ) : (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {label}
+    </a>
+  );
 }
 
 function Linha({ i }: { i: Item }) {
@@ -38,13 +75,48 @@ export default function ChecklistPage() {
   const n = (st: Status) => todos.filter((i) => i.status === st).length;
   return (
     <>
-      <p className="module-tag">InfoScam · Arquitetura e Controles</p>
+      <p className="module-tag">InfoScam · Índice para a banca e controles</p>
       <h1>Matriz de controles e requisitos</h1>
+
+      <div className="card lina idle">
+        <p className="module-tag" style={{ marginBottom: 4 }}>Sobre o desafio · Hacklab Glina D-10</p>
+        <p style={{ margin: 0, fontWeight: 600 }}>
+          “O InfoScam ajuda o investidor a conferir quem enviou uma mensagem e o que uma assinatura permitiria. Se um
+          canal for comprometido, mostra como a equipe reage e como isso afeta a próxima consulta.”
+        </p>
+      </div>
+
+      <h2>Índice rápido para a banca (onde experimentar)</h2>
+      <div className="card table-wrap" style={{ padding: 0 }}>
+        <table className="sim table-stack-mobile">
+          <thead>
+            <tr>
+              <th>Requisito</th>
+              <th>Onde experimentar</th>
+              <th>Evidência</th>
+              <th>Versão</th>
+            </tr>
+          </thead>
+          <tbody>
+            {INDICE_BANCA.map((row) => (
+              <tr key={row.href}>
+                <td className="stack-full" data-label="Requisito">{row.requisito}</td>
+                <td className="nowrap-cell" data-label="Onde experimentar">
+                  <Link href={row.href}>{row.onde} →</Link>
+                </td>
+                <td className="stack-full muted" data-label="Evidência">{row.evidencia}</td>
+                <td className="mono nowrap-cell" data-label="Versão">{row.versao}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       <p className="muted">
-        Rastreabilidade dos fluxos de segurança, requisitos funcionais e garantias não funcionais implementados no InfoScam,
-        com vínculo direto às telas e evidências verificadas em execução ({n('feito')} controles ativos e {n('parcial')}{' '}
-        com integração externa plugável para produção). Métricas da base de testes em <Link href="/metricas">/metricas</Link>.
+        Rastreabilidade completa ({n('feito')} controles ativos e {n('parcial')} com integração externa plugável para
+        produção). Métricas da base de testes em <Link href="/metricas">/metricas</Link>.
       </p>
+
       {SECOES.map((s) => (
         <section key={s.titulo}>
           <h2>{s.titulo}</h2>

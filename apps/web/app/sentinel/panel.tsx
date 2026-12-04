@@ -199,7 +199,7 @@ export function SentinelPanel() {
       {view && view.eventos.length === 0 && <p className="muted">Nenhum evento ainda.</p>}
       {view && view.eventos.length > 0 && (
         <div className="card table-wrap" style={{ padding: 0 }}>
-          <table className="sim">
+          <table className="sim table-stack-mobile">
             <thead>
               <tr>
                 <th>Hora</th>
@@ -213,8 +213,8 @@ export function SentinelPanel() {
             <tbody>
               {view.eventos.slice(0, 50).map((e) => (
                 <tr key={e.hash}>
-                  <td>{hora(e.ts)}</td>
-                  <td className="mono">
+                  <td className="nowrap-cell" data-label="Hora">{hora(e.ts)}</td>
+                  <td className="mono stack-full" data-label="Evento">
                     {e.tipo}
                     {e.simulado && (
                       <>
@@ -223,10 +223,10 @@ export function SentinelPanel() {
                       </>
                     )}
                   </td>
-                  <td className="mono">{e.rota}</td>
-                  <td className="mono">{e.ipHash.slice(0, 8)}…</td>
-                  <td>{e.detalhe}</td>
-                  <td className="mono" title={`prevHash ${e.prevHash}`}>
+                  <td className="mono nowrap-cell" data-label="Rota">{e.rota}</td>
+                  <td className="mono nowrap-cell" data-label="Origem">{e.ipHash.slice(0, 8)}…</td>
+                  <td className="stack-full" data-label="Detalhe">{e.detalhe}</td>
+                  <td className="mono nowrap-cell" data-label="Hash" title={`prevHash ${e.prevHash}`}>
                     {e.hash.slice(0, 10)}…
                   </td>
                 </tr>

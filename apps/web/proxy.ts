@@ -16,7 +16,7 @@ function openDemoMiddleware(req: NextRequest) {
   if (decisao === 'api401') {
     return NextResponse.json({ erro: MSG_NAO_AUTENTICADO }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
   }
-  return NextResponse.redirect(new URL('/entrar', req.url));
+  return NextResponse.next();
 }
 
 const strictClerkMiddleware = clerkMiddleware(

@@ -10,8 +10,6 @@ interface TimelineMeta {
   faixaLabel: string;
   tituloGuia: string;
   defaultOpen?: boolean;
-  modelos: Modelo[];
-  extras?: string[];
 }
 
 const META_BY_STAGE: Record<string, TimelineMeta> = {
@@ -19,17 +17,14 @@ const META_BY_STAGE: Record<string, TimelineMeta> = {
     faixaLabel: '0–5 min',
     tituloGuia: 'Detectar e conter',
     defaultOpen: true,
-    modelos: [],
   },
   e2: {
     faixaLabel: '5–15 min',
     tituloGuia: 'Revogar e preservar evidências',
-    modelos: [],
   },
   e3: {
     faixaLabel: '15–30 min',
     tituloGuia: 'Avisar investidores',
-    modelos: [],
   },
 };
 
@@ -68,12 +63,17 @@ export function IncidentTimeline({
     <>
       <section aria-labelledby="timeline-heading">
         <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
-          <h2 id="timeline-heading" style={{ margin: 0 }}>
-            Linha do tempo em três etapas
-          </h2>
+          <div>
+            <h2 id="timeline-heading" style={{ margin: 0 }}>
+              Linha do tempo em três etapas
+            </h2>
+            <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.84rem' }}>
+              Tarefas manuais da equipe de resposta (independentes dos eventos automáticos do sistema)
+            </p>
+          </div>
           <div className="row">
-            <span className="muted" aria-live="polite" style={{ fontSize: '0.88rem' }}>
-              {feitos.size} de {total} ações concluídas
+            <span className="chip mod" aria-live="polite">
+              Checklist do operador: {feitos.size} de {total} marcadas manualmente
             </span>
             {feitos.size > 0 && (
               <button type="button" onClick={() => setFeitos(new Set())}>
@@ -84,10 +84,11 @@ export function IncidentTimeline({
         </div>
 
         {etapas.map((e) => {
-          const meta = META_BY_STAGE[e.id] ?? { faixaLabel: e.faixa, tituloGuia: e.titulo, modelos: [] };
+          const meta = META_BY_STAGE[e.id] ?? { faixaLabel: e.faixa, tituloGuia: e.titulo };
           const stageModels = modelosPorEtapa[e.id] ?? [];
           const stageHelp = ajuda.filter((a) => a.passo.startsWith(e.faixa));
           const isOpen = Boolean(meta.defaultOpen || isSoc);
+          const doneInStage = e.passos.filter((p) => feitos.has(p.id)).length;
 
           return (
             <details className="card disclosure" key={e.id} open={isOpen}>
@@ -95,6 +96,9 @@ export function IncidentTimeline({
                 <span className="row" style={{ gap: 10 }}>
                   <span className="chip pending">{meta.faixaLabel}</span>
                   <span>{meta.tituloGuia}</span>
+                  <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 400 }}>
+                    ({doneInStage}/{e.passos.length} tarefas do operador)
+                  </span>
                 </span>
               </summary>
               <div className="disclosure-body">
@@ -167,10 +171,14 @@ export function IncidentTimeline({
           </div>
           <div className="row" style={{ marginTop: 14 }}>
             <Link href="/verificar?q=IS-482913" className="button-link">
-              Ver situação do canal →
+              Consultar estado atual (IS-482913) →
             </Link>
-            <Link href="/sentinel">Monitoramento Sentinel SOC →</Link>
-            <a href="https://github.com/laerciosimoes/infoscam/blob/main/docs/roteiro-30-min.md">
+            <Link href="/sentinel">Monitoramento Sentinel →</Link>
+            <a
+              href="https://github.com/laerciosimoes/infoscam/blob/main/docs/roteiro-30-min.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Roteiro em texto (Markdown)
             </a>
           </div>
