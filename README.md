@@ -4,6 +4,8 @@
 
 **Demonstração pública:** https://infoscam.vercel.app (abre direto em aba anônima no navegador, sem instalação nem cadastro).
 
+**Pitch:** [slides em PDF](docs/InfoScam_Pitch_Hacklab_GLINA.pdf) · [roteiro do vídeo](docs/roteiro-pitch.pdf) ([texto](docs/roteiro-pitch.md)).
+
 O **InfoScam** protege investidores e infraestrutura em três frentes simultâneas: **autenticidade criptográfica de comunicação** (`Ed25519` v3 com TTL, anti-rollback e revogação instantânea), **Firewall Cognitivo pré-assinatura Web3** (decodificação ABI/EIP-712 + simulação Antes/Depois com a assistente **Lina**) e **defesa ativa de backend Web2 ↔ Web3** (laboratório interativo ordenado por CVSS + **Circuit Breaker** autônomo conectado ao roteiro de 30 minutos).
 
 > **Ambiente de demonstração com dados sintéticos:** A instituição **Aurora Investimentos S.A.**, os domínios `.example`, o CNPJ `12.345.678/0001-95` (dígitos verificadores válidos para teste), as chaves Pix, os endereços de carteira/contrato (estilo Sepolia testnet), os códigos de sessão `IS-*` e o serviço **Aurora Ledger Bridge** existem exclusivamente para simulação local e demonstração funcional.
@@ -53,7 +55,7 @@ packages/
 registry/                 Payload oficial assinado (registro.json) e assinatura Ed25519 destacada (registro.sig.json)
 fixtures/                 Casos de teste de mensagens, transações e dados sintéticos do ambiente demo
 scripts/                  Ferramentas de geração de par de chaves, assinatura, métricas, relatórios e teste de carga
-docs/                     Relatórios técnicos gerados e roteiro operacional de resposta a incidentes
+docs/                     Relatórios técnicos, roteiro de resposta a incidentes e material do pitch
 ```
 
 ## Execução local e configuração
@@ -106,6 +108,7 @@ pnpm sign-registry
 - [Laboratório com OWASP Juice Shop](docs/laboratorio.md) e [último resultado antes/depois](docs/laboratorio-resultados.md)
 - [Roteiro Operacional de Resposta a Incidentes (30 minutos)](docs/roteiro-30-min.md)
 - [Resultados e Metodologia do Teste de Carga (`InfoScam Sentinel`)](docs/carga.md)
+- [Pitch: slides em PDF](docs/InfoScam_Pitch_Hacklab_GLINA.pdf) e [roteiro do vídeo](docs/roteiro-pitch.md)
 
 ## Licença
 
