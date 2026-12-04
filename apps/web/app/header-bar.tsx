@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Terminal } from 'lucide-react';
 import { AuthSlot } from './auth-slot';
 import { BrandMark } from './brand-mark';
 import { ABAS_PRINCIPAIS } from './modulos';
+import { useViewMode } from './view-mode';
 
 function isTabActive(pathname: string, href: string): boolean {
   if (href === '/verificar') {
@@ -15,6 +17,7 @@ function isTabActive(pathname: string, href: string): boolean {
 
 export function HeaderBar() {
   const pathname = usePathname() ?? '/';
+  const { isSoc, setPapel } = useViewMode();
 
   return (
     <header className="site no-print">
@@ -35,6 +38,7 @@ export function HeaderBar() {
                   aria-current={active ? 'page' : undefined}
                   title={aba.sub}
                 >
+                  <span className="tab-num" aria-hidden="true">{aba.num}</span>
                   {aba.label}
                 </Link>
               );
@@ -56,12 +60,33 @@ export function HeaderBar() {
                 className={`mobile-tab-item${active ? ' is-active' : ''}`}
                 aria-current={active ? 'page' : undefined}
               >
+                <span className="tab-num" aria-hidden="true">{aba.num}</span>
                 {aba.label}
               </Link>
             );
           })}
         </nav>
       </div>
+
+      {isSoc && (
+        <div className="soc-banner" role="status">
+          <div className="wrap soc-banner-inner">
+            <span className="soc-banner-text">
+              <Terminal size={14} aria-hidden="true" />
+              <span>
+                <strong>Modo SOC e Engenharia ativo</strong> · Assinaturas Ed25519, ABI, CVSS e logs técnicos expandidos
+              </span>
+            </span>
+            <button
+              type="button"
+              className="soc-banner-exit"
+              onClick={() => setPapel('investidor')}
+            >
+              Voltar ao modo Investidor
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

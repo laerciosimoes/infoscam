@@ -48,7 +48,7 @@ export const SECOES: Secao[] = [
         titulo: '3. Laboratório de segurança: 6 vulnerabilidades reproduzidas, corrigidas e validadas antes/depois na bridge off-chain',
         status: 'feito',
         href: '/laboratorio',
-        evidencia: 'Na demo pública (/laboratorio), simulação didática estritamente em memória sobre dados sintéticos (Aurora Ledger Bridge, 6 falhas LAB-01..LAB-06, sem expor sistema real na internet). Em complemento exclusivamente local (127.0.0.1 via pnpm lab, item 4.5), aplicação de treino substituta OWASP Juice Shop v19.2.1 (MIT) com 4 falhas (IDOR, SQLi no login, sessão sem prazo/alg:none, chave privada no código) exploradas antes e bloqueadas depois (docs/laboratorio.md).',
+        evidencia: 'Na demo pública (/laboratorio), simulação didática estritamente em memória sobre dados sintéticos (Aurora Ledger Bridge, 6 falhas LAB-01..LAB-06, sem expor sistema real na internet). Em complemento exclusivamente local (127.0.0.1 via pnpm lab), aplicação de treino OWASP Juice Shop v19.2.1 (MIT) com 4 falhas (IDOR, SQLi no login, sessão sem prazo/alg:none, chave privada no código) exploradas antes e bloqueadas depois (docs/laboratorio.md).',
       },
       {
         id: 'fase-4',
@@ -217,7 +217,7 @@ export const SECOES: Secao[] = [
       {
         id: 'entrega-ia',
         titulo: 'Transparência e uso supervisionado de IA declarados no README',
-        evidencia: 'Ferramentas nomeadas no README (Claude Code da Anthropic, ChatGPT da OpenAI e Google Antigravity / Gemini do Google), com finalidade de cada uma e conformidade com os termos de uso (item 9.4); o produto não usa IA em tempo de execução.',
+        evidencia: 'Ferramentas nomeadas no README (Claude Code da Anthropic, ChatGPT da OpenAI e Google Antigravity / Gemini do Google), com finalidade de cada uma e conformidade com os termos de uso; o produto não usa IA em tempo de execução.',
         status: 'feito',
         href: `${blob('README.md')}#declaração-de-uso-de-ia`,
       },

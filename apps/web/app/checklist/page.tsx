@@ -79,7 +79,7 @@ export default function ChecklistPage() {
       <h1>Matriz de controles e requisitos</h1>
 
       <div className="card lina idle">
-        <p className="module-tag" style={{ marginBottom: 4 }}>Sobre o desafio · Hacklab Glina D-10</p>
+        <p className="module-tag" style={{ marginBottom: 4 }}>Sobre o InfoScam</p>
         <p style={{ margin: 0, fontWeight: 600 }}>
           “O InfoScam ajuda o investidor a conferir quem enviou uma mensagem e o que uma assinatura permitiria. Se um
           canal for comprometido, mostra como a equipe reage e como isso afeta a próxima consulta.”

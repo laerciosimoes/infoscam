@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CopyButton } from '../copy-button';
 import { useViewMode } from '../view-mode';
 import type { Etapa, Modelo, Papel } from './roteiro';
@@ -43,7 +43,12 @@ export function IncidentTimeline({
 }) {
   const { isSoc } = useViewMode();
   const [feitos, setFeitos] = useState<Set<string>>(() => new Set());
+  const [openStages, setOpenStages] = useState<Record<string, boolean>>({ e1: true, e2: isSoc, e3: isSoc, roles: isSoc });
   const total = etapas.reduce((n, e) => n + e.passos.length, 0);
+
+  useEffect(() => {
+    setOpenStages({ e1: true, e2: isSoc, e3: isSoc, roles: isSoc });
+  }, [isSoc]);
 
   const toggle = (id: string) =>
     setFeitos((prev) => {
@@ -87,11 +92,19 @@ export function IncidentTimeline({
           const meta = META_BY_STAGE[e.id] ?? { faixaLabel: e.faixa, tituloGuia: e.titulo };
           const stageModels = modelosPorEtapa[e.id] ?? [];
           const stageHelp = ajuda.filter((a) => a.passo.startsWith(e.faixa));
-          const isOpen = Boolean(meta.defaultOpen || isSoc);
+          const isOpen = Boolean(openStages[e.id]);
           const doneInStage = e.passos.filter((p) => feitos.has(p.id)).length;
 
           return (
-            <details className="card disclosure" key={e.id} open={isOpen}>
+            <details
+              className="card disclosure"
+              key={e.id}
+              open={isOpen}
+              onToggle={(ev) => {
+                const open = ev.currentTarget.open;
+                setOpenStages((prev) => ({ ...prev, [e.id]: open }));
+              }}
+            >
               <summary>
                 <span className="row" style={{ gap: 10 }}>
                   <span className="chip pending">{meta.faixaLabel}</span>
@@ -158,7 +171,14 @@ export function IncidentTimeline({
         })}
       </section>
 
-      <details className="card disclosure" open={isSoc}>
+      <details
+        className="card disclosure"
+        open={Boolean(openStages.roles)}
+        onToggle={(ev) => {
+          const open = ev.currentTarget.open;
+          setOpenStages((prev) => ({ ...prev, roles: open }));
+        }}
+      >
         <summary>Papéis na sala de crise e registros operacionais</summary>
         <div className="disclosure-body">
           <div className="grid-cards">
@@ -184,6 +204,18 @@ export function IncidentTimeline({
           </div>
         </div>
       </details>
+
+      <aside className="journey-next" aria-label="Fechar o ciclo da demonstração">
+        <div>
+          <p className="journey-next-kicker">Fechar o ciclo · 04 → 01</p>
+          <p className="journey-next-desc">
+            Após simular a contenção acima, abra o Verificador com o código preenchido e confira a mudança de estado.
+          </p>
+        </div>
+        <Link href="/verificar?q=IS-482913" className="button-link primary">
+          Conferir IS-482913 no Verificador →
+        </Link>
+      </aside>
     </>
   );
 }

@@ -1,11 +1,11 @@
 :root {
   color-scheme: dark;
 
-  /* Calibrated palette from the InfoScam shield logo */
-  --background: #0b1016;
-  --card: #101820;
-  --surface-2: #142029;
-  --shield-tint: #101e22;
+  /* Calibrated palette from the InfoScam shield logo (Investidor mode default) */
+  --background: #0b1117;
+  --card: #111a23;
+  --surface-2: #16222d;
+  --shield-tint: #102024;
   --shield-hairline: #1b3836;
   --muted: #15212c;
   --accent: #182734;
@@ -13,11 +13,13 @@
   --border-strong: rgba(242, 246, 250, 0.18);
 
   --foreground: #f2f6fa;
-  --muted-foreground: #8fa1b3;
+  --muted-foreground: #96a8ba;
 
   --primary: #18e09e;
   --primary-foreground: #07130e;
   --primary-text: #2be6a8;
+  --soc-accent: #38bdf8;
+  --soc-tint: #0a1b26;
   --success: #18e09e;
   --warning: #f5b83d;
   --caution: #f08c3a;
@@ -80,7 +82,7 @@ html {
 
 body {
   background-color: var(--background);
-  background-image: linear-gradient(180deg, rgba(24, 224, 158, 0.03) 0%, transparent 260px);
+  background-image: linear-gradient(180deg, rgba(24, 224, 158, 0.04) 0%, transparent 280px);
   background-repeat: no-repeat;
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -88,6 +90,50 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  transition: background-color 0.25s ease;
+}
+
+/* Distinct technical backdrop and sharper telemetry surface in SOC & Engenharia mode */
+html[data-mode="soc"] {
+  --background: #06090e;
+  --card: #0b1119;
+  --surface-2: #101926;
+  --shield-tint: #0a1b26;
+  --border: rgba(56, 189, 248, 0.18);
+  --border-strong: rgba(56, 189, 248, 0.34);
+}
+
+html[data-mode="soc"] body {
+  background-color: #06090e;
+  background-image:
+    radial-gradient(rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(56, 189, 248, 0.06) 0%, transparent 340px);
+  background-size: 24px 24px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+
+html[data-mode="soc"] header.site {
+  background: rgba(6, 9, 14, 0.94);
+  border-bottom-color: rgba(56, 189, 248, 0.28);
+}
+
+html[data-mode="soc"] .mode-switch-item.is-active {
+  background: var(--soc-tint);
+  color: var(--soc-accent);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.5);
+}
+
+html[data-mode="soc"] .card,
+html[data-mode="soc"] .subpanel {
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  html[data-mode="soc"] .card,
+  html[data-mode="soc"] .subpanel {
+    transition: none !important;
+  }
 }
 
 ::selection {
@@ -281,6 +327,7 @@ header.site .brand {
   position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   height: 64px;
   padding-inline: 12px;
   color: var(--muted-foreground);
@@ -289,6 +336,71 @@ header.site .brand {
   font-weight: 500;
   white-space: nowrap;
   transition: color 0.16s ease;
+}
+
+.tab-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  opacity: 0.8;
+}
+
+.nav-link.is-active .tab-num,
+.mobile-tab-item.is-active .tab-num {
+  color: var(--primary-text);
+  opacity: 1;
+}
+
+html[data-mode="soc"] .nav-link.is-active .tab-num,
+html[data-mode="soc"] .mobile-tab-item.is-active .tab-num,
+html[data-mode="soc"] .journey-next-kicker {
+  color: var(--soc-accent);
+}
+
+html[data-mode="soc"] .nav-link.is-active::after {
+  background: var(--soc-accent);
+}
+
+html[data-mode="soc"] .mobile-tab-item.is-active {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: var(--soc-tint);
+}
+
+.soc-banner {
+  border-top: 1px solid rgba(56, 189, 248, 0.22);
+  background: rgba(10, 27, 38, 0.92);
+  padding-block: 6px;
+  font-size: 0.8rem;
+  color: #bae6fd;
+}
+
+.soc-banner-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.soc-banner-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.soc-banner-text svg {
+  color: var(--soc-accent);
+  flex: none;
+}
+
+.soc-banner-exit {
+  min-height: 26px;
+  padding: 2px 10px;
+  font-size: 0.76rem;
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.08);
+  color: #e0f2fe;
 }
 
 .nav-link:hover {
@@ -367,6 +479,7 @@ header.site .brand {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   min-height: 38px;
   padding: 6px 8px;
   border-radius: var(--r-md);
@@ -651,6 +764,11 @@ button.tab.active {
   .button-link,
   .exemplo-select {
     min-height: 44px;
+  }
+
+  .chip {
+    white-space: normal;
+    max-width: 100%;
   }
 }
 
@@ -945,6 +1063,94 @@ form > label {
 
 .result-stage {
   min-height: 24px;
+}
+
+.soc-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: var(--soc-tint);
+  color: #bae6fd;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.selected-example-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  color: var(--foreground);
+}
+
+.mini-timeline-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mini-timeline-step {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--background);
+  display: grid;
+  gap: 4px;
+}
+
+.mini-timeline-step span {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.mini-timeline-step p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted-foreground);
+  line-height: 1.35;
+}
+
+@media (max-width: 680px) {
+  .mini-timeline-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.journey-next {
+  margin-top: 24px;
+  padding: 16px 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.journey-next-kicker {
+  margin: 0 0 2px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--primary-text);
+}
+
+.journey-next-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
 }
 
 .stage-narrow {

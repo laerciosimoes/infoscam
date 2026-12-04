@@ -1,23 +1,23 @@
 # InfoScam
 
-**Sistema Imunológico Bidirecional Web2 ↔ Web3 — Desafio D-10 ("Não caia no golpe nem deixe invadir").**
+**Verificação criptográfica de canais, análise pré-assinatura Web3 e resposta operacional a incidentes.**
 
 > **Em uma frase:** O InfoScam ajuda o investidor a conferir quem enviou uma mensagem e o que uma assinatura permitiria. Se um canal for comprometido, mostra como a equipe reage e como isso afeta a próxima consulta.
 
-**Demonstração pública:** https://infoscam.vercel.app (abre direto em aba anônima no navegador, sem instalação nem cadastro — item 9.2-A).
+**Demonstração pública:** https://infoscam.vercel.app (abre direto no navegador em aba anônima, sem instalação nem cadastro).
 
-O **InfoScam** protege investidores e infraestrutura em três frentes simultâneas: **autenticidade criptográfica de comunicação** (`Ed25519` v3 com TTL, anti-rollback e revogação instantânea), **Firewall Cognitivo pré-assinatura Web3** (decodificação ABI/EIP-712 + simulação Antes/Depois separando saldo imediato de permissão futura com a assistente **Lina**) e **defesa ativa de backend Web2 ↔ Web3** (simulação isolada de falhas + **Circuit Breaker** conectado ao roteiro de 30 minutos).
+O **InfoScam** protege investidores e infraestrutura em três frentes simultâneas: **autenticidade criptográfica de comunicação** (`Ed25519` v3 com validade, anti-rollback e revogação instantânea), **análise pré-assinatura Web3** (decodificação ABI/EIP-712 + simulação Antes/Depois separando saldo imediato de permissão futura com a assistente **Lina**) e **defesa ativa de backend Web2 ↔ Web3** (simulação isolada de falhas + contenção automática conectada ao roteiro de 30 minutos).
 
-> **Ambiente de demonstração com dados sintéticos:** A instituição **Aurora Investimentos S.A.**, os domínios `.example`, o CNPJ `12.345.678/0001-95` (dígitos verificadores válidos para teste), as chaves Pix, os endereços de carteira/contrato (estilo Sepolia testnet), os códigos de sessão `IS-*` e o serviço **Aurora Ledger Bridge** existem exclusivamente para simulação local e demonstração funcional.
+> **Ambiente de demonstração com dados sintéticos:** A instituição **Aurora Investimentos S.A.**, os domínios `.example`, o CNPJ `12.345.678/0001-95` (dígitos verificadores válidos para teste), as chaves Pix, os endereços de carteira/contrato de teste, os códigos de sessão `IS-*` e o serviço **Aurora Ledger Bridge** existem exclusivamente para simulação local e demonstração funcional.
 
-## Arquitetura em 4 Abas (Zero Atrito)
+## Fluxo em 4 abas (`escolher → executar → entender → consultar a prova`)
 
-| Aba | Pergunta respondida | Fluxo implementado (`escolher → executar → entender → consultar a prova`) | Rota |
+| Aba | Pergunta respondida | O que faz na prática | Rota |
 |---|---|---|---|
-| **1. Verificar** | Isto é oficial? | Conferência explícita de links, carteiras, chaves Pix, CNPJs e códigos contra registro `Ed25519` v3, com comparação letra a letra de domínios parecidos e visão **Investidor** / **SOC e Engenharia**. | `/` e `/verificar` |
-| **2. Assinatura Web3** | O que muda se eu assinar? | Decodificador (`approve`, `transfer`, `setApprovalForAll`, `permit`, `Permit2`, `mintQuota`) com preparação explícita + simulação **Antes / Depois** (`Saldo agora` vs. `Permissão de gasto`). | `/carteira` |
-| **3. Laboratório** | Como a correção protege os dados? | Simulação didática **em memória** sobre dados sintéticos (separando `Resultado de referência` de `Resultado desta sessão`), com 6 casos ordenados por **CVSS** e ligação com contenção. | `/laboratorio` |
-| **4. Resposta em 30 min** | O que acontece quando um canal é comprometido? | Simulador de contenção de canal (`IS-482913`), separação entre eventos confirmados pelo sistema e checklist manual (13 ações), e retorno direto ao Verificador após revogação. | `/incidente` |
+| **01. Verificar** | Isto é oficial? | Conferência explícita de links, carteiras, chaves Pix, CNPJs e códigos contra registro `Ed25519` v3, com comparação letra a letra de domínios parecidos e visão **Investidor** / **SOC e Engenharia**. | `/` e `/verificar` |
+| **02. Assinatura Web3** | O que muda se eu assinar? | Decodificador (`approve`, `transfer`, `setApprovalForAll`, `permit`, `Permit2`, `mintQuota`) com preparação explícita + simulação **Antes / Depois** (`Saldo agora` vs. `Permissão de gasto`). | `/carteira` |
+| **03. Laboratório** | Como a correção protege os dados? | Simulação didática **em memória** sobre dados sintéticos (separando `Resultado de referência` de `Resultado desta sessão`), com 6 casos ordenados por **CVSS** e ligação com contenção. | `/laboratorio` |
+| **04. Resposta em 30 min** | O que acontece quando um canal é comprometido? | Simulador de contenção de canal (`IS-482913`), separação entre eventos confirmados pelo sistema e checklist manual (13 ações), e retorno direto ao Verificador após revogação. | `/incidente` |
 
 ## Capacidades técnicas por módulo
 
@@ -37,12 +37,12 @@ O **InfoScam** protege investidores e infraestrutura em três frentes simultâne
   - Camada de explicabilidade determinística (**Lina**), que traduz vereditos técnicos e simulações de risco para português claro (Modo Iniciante e Modo Avançado) com base em templates fixos e verificáveis.
 - **InfoScam SafeSign (`/carteira`, `POST /api/transacao/decodificar`):**
   - Decodificador de transações EVM e assinaturas tipadas EIP-712 (`approve`, `transfer`, `setApprovalForAll`, `mintQuota`, EIP-2612 `permit` e `Permit2`) com simulação Split-Screen Antes/Depois sobre saldos e permissões.
-  - **Carteira real (estritamente somente leitura):** com o endereço público da carteira (`"carteira": "0x…"`) e a rede (`ethereum`, `base`, `polygon`, `arbitrum` ou `sepolia`), o servidor apenas lê de um RPC público, em um único bloco, o saldo nativo, o tipo dos contratos envolvidos (ERC-20, ERC-721 por ERC-165, ERC-1155, Permit2), símbolo e decimais, os saldos, as permissões ERC-20 e Permit2 já existentes, a posse dos NFTs e os operadores. A mesma simulação determinística roda sobre esse estado, e a chamada `eth_call` é simulada localmente no nó RPC apenas para verificar se a rede recusaria a operação. **Nenhuma transação é assinada ou transmitida na blockchain e nenhum contrato de terceiros é testado ou atacado (item 4.5).** Sem `carteira`, a demonstração usa a carteira de teste fictícia em memória. `INFOSCAM_RPC_<REDE>` troca o RPC e `INFOSCAM_LIVE_CHAIN=0` desliga a consulta.
+  - **Carteira real (estritamente somente leitura):** com o endereço público da carteira (`"carteira": "0x…"`) e a rede (`ethereum`, `base`, `polygon`, `arbitrum` ou `sepolia`), o servidor apenas lê de um RPC público, em um único bloco, o saldo nativo, o tipo dos contratos envolvidos (ERC-20, ERC-721 por ERC-165, ERC-1155, Permit2), símbolo e decimais, os saldos, as permissões ERC-20 e Permit2 já existentes, a posse dos NFTs e os operadores. A mesma simulação determinística roda sobre esse estado, e a chamada `eth_call` é simulada localmente no nó RPC apenas para verificar se a rede recusaria a operação. **Nenhuma transação é assinada ou transmitida na blockchain e nenhum contrato de terceiros é testado ou atacado.** Sem `carteira`, a demonstração usa a carteira de teste fictícia em memória. `INFOSCAM_RPC_<REDE>` troca o RPC e `INFOSCAM_LIVE_CHAIN=0` desliga a consulta.
 - **InfoScam Sentinel & Circuit Breaker (`/sentinel`, `/incidente`, `POST /api/circuit-breaker`):**
   - Rate limiting por IP e global por rota, trilha de auditoria encadeada por `SHA-256` com mascaramento automático de dados pessoais, isolamento de eventos de simulação em buffer dedicado, **Disjuntor autônomo Web2 ↔ Web3** (rajada DDoS → HTTP 429 + revogação preventiva de `IS-482913` + modo de contingência no Verificador) e roteiro interativo dos primeiros 30 minutos (`/incidente`).
 - **InfoScam Security Lab (`/laboratorio`, `packages/security-lab`):**
   - **Simulação didática em memória na demo pública (`/laboratorio`):** a rota pública não expõe um sistema vulnerável real na internet; ela executa apenas uma modelagem sintética determinística em memória (**Aurora Ledger Bridge**, sem banco de dados, sessões reais ou segredos) para demonstrar Antes vs. Depois em 6 classes de falha ordenadas por **CVSS** (`9.8` a `7.5`) e mapeadas a CWE e OWASP ASVS 5.0 (`LAB-01` a `LAB-06`: SQLi/NoSQLi, segredo hardcoded + hash fraco + ausência de MFA admin, IDOR/BOLA, aceitação de sessão expirada/revogada, vazamento de credenciais/PII em logs mutáveis e ausência de rate limit).
-  - **Laboratório vulnerável isolado apenas local (`lab/`, `pnpm lab`, item 4.5):** como a organização não forneceu sistema-alvo para o D-10, utilizamos como aplicação de treino substituta o **OWASP Juice Shop v19.2.1** (licença MIT, digest fixado), executado **exclusivamente em `127.0.0.1`** e **nunca exposto na internet**. Quatro falhas foram exploradas na baseline local (porta `3001`) e bloqueadas na versão corrigida por `lab/patches/` (porta `3002`): acesso à cesta de outro usuário (IDOR), SQL injection no login, sessão sem expiração com aceitação de token sem assinatura (`alg: none`) e chave privada do JWT no código, preservando o uso legítimo. Metodologia em [`docs/laboratorio.md`](docs/laboratorio.md) e evidências em [`docs/laboratorio-resultados.md`](docs/laboratorio-resultados.md).
+  - **Laboratório vulnerável isolado apenas local (`lab/`, `pnpm lab`):** para validar correções em uma aplicação real de código aberto sem expor ambiente vulnerável, utilizamos o **OWASP Juice Shop v19.2.1** (licença MIT, digest fixado), executado **exclusivamente em `127.0.0.1`** e **nunca exposto na internet**. Quatro falhas foram exploradas na baseline local (porta `3001`) e bloqueadas na versão corrigida por `lab/patches/` (porta `3002`): acesso à cesta de outro usuário (IDOR), SQL injection no login, sessão sem expiração com aceitação de token sem assinatura (`alg: none`) e chave privada do JWT no código, preservando o uso legítimo. Metodologia em [`docs/laboratorio.md`](docs/laboratorio.md) e evidências em [`docs/laboratorio-resultados.md`](docs/laboratorio-resultados.md).
 
 ## Estrutura do repositório
 
@@ -115,7 +115,7 @@ Este projeto é distribuído sob a licença **MIT** ([`LICENSE`](LICENSE)). Toda
 
 ### Ferramentas de desenvolvimento, compilação e testes locais (não distribuídas na Solução)
 
-As ferramentas abaixo são utilizadas exclusivamente no ambiente local de desenvolvimento, build e testes (itens 9.5 e 13.5), sem que nenhum código delas seja copiado, embutido ou distribuído no runtime ou no bundle final da aplicação:
+As ferramentas abaixo são utilizadas exclusivamente no ambiente local de desenvolvimento, build e testes, sem que nenhum código delas seja copiado, embutido ou distribuído no runtime ou no bundle final da aplicação:
 
 | Ferramenta / dependência de dev | Finalidade local | Licença |
 |---|---|---|
@@ -131,8 +131,8 @@ As ferramentas abaixo são utilizadas exclusivamente no ambiente local de desenv
 ## Declaração de uso de IA
 
 - **Zero dependência de IA em tempo de execução:** Nenhuma verificação de autenticidade, pontuação de risco, simulação de transação ou mensagem explicativa do InfoScam utiliza chamadas a LLMs em runtime. Todos os vereditos são produzidos de forma determinística a partir de validação criptográfica Ed25519, regras explícitas e templates auditáveis.
-- **Ferramentas de IA usadas no desenvolvimento (itens 9.2 vii e 9.4):**
+- **Ferramentas de IA usadas no desenvolvimento:**
   - **Claude Code (Anthropic):** apoio na escrita de código, testes automatizados, motor de análise, registro assinado, decodificador de transações, Sentinel, interface e laboratório com OWASP Juice Shop.
-  - **ChatGPT (OpenAI):** pesquisa inicial sobre o desafio, discussão técnica de ideias e auditoria estática/UX do projeto.
+  - **ChatGPT (OpenAI):** pesquisa inicial de domínio, discussão técnica de ideias e auditoria estática/UX do projeto.
   - **Google Antigravity / Gemini (Google):** auditoria técnica e de UX no navegador, refatoração dos fluxos de interação (`Verificar`, `Assinatura Web3`, `Laboratório`, `Resposta em 30 min`), correções de roteamento 404, acessibilidade/responsividade, auditoria de licenças e atualização documental.
-- **Conformidade e supervisão humana:** todos os trechos de código, textos e documentos incorporados ao projeto respeitam os termos de uso das respectivas ferramentas (item 9.4) e foram integralmente revisados, testados e validados pela equipe humana, que detém a autoria das decisões de arquitetura, modelagem de ameaças e controles criptográficos.
+- **Conformidade e supervisão humana:** todos os trechos de código, textos e documentos incorporados ao projeto respeitam os termos de uso das respectivas ferramentas e foram integralmente revisados, testados e validados pela equipe humana, que detém a autoria das decisões de arquitetura, modelagem de ameaças e controles criptográficos.

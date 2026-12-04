@@ -119,7 +119,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   );
 
   return (
-    <html lang="pt-BR" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html
+      lang="pt-BR"
+      data-mode={papelAtual === 'analista' ? 'soc' : 'investidor'}
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+    >
       <body>
         {REQUIRE_LOGIN ? (
           <ClerkProvider

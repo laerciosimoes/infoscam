@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { PublicTxAssessment, Risco, SimRow, TxKind, WalletView } from '@infoscam/core';
 import { MAX_TX_DATA_CHARS as MAX_CHARS } from '@infoscam/core/limits';
@@ -153,9 +154,22 @@ export function WalletChecker({
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PublicTxAssessment | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [techOpen, setTechOpen] = useState(isSoc);
 
   const requestIdRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  const resultSectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    setTechOpen(isSoc);
+  }, [isSoc]);
+
+  function scrollToResult() {
+    requestAnimationFrame(() => {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      resultSectionRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+    });
+  }
 
   function invalidateResult() {
     requestIdRef.current += 1;
@@ -230,12 +244,15 @@ export function WalletChecker({
       if (reqId !== requestIdRef.current) return;
       if (!res.ok || !isAssessment(json)) {
         setErro(isObj(json) && isStr(json.erro) ? capitalize(json.erro) : FAIL_CLOSED);
+        scrollToResult();
         return;
       }
       setResult(json);
+      scrollToResult();
     } catch {
       if (ac.signal.aborted || reqId !== requestIdRef.current) return;
       setErro(FAIL_CLOSED);
+      scrollToResult();
     } finally {
       if (reqId === requestIdRef.current) {
         setLoading(false);
@@ -265,12 +282,19 @@ export function WalletChecker({
   return (
     <div className="stage-narrow">
       <div className="page-head">
-        <p className="module-tag">{isSoc ? 'Assinatura Web3 · SafeSign' : 'Assinatura Web3'}</p>
+        <p className="module-tag">{isSoc ? 'Passo 02 · Assinatura Web3 · SafeSign' : 'Passo 02 · Assinatura Web3'}</p>
         <h1>O que muda se eu assinar?</h1>
       </div>
 
       {/* Superfície única de preparação: carteira em 1 linha + escolha de cenário + resumo + Simular assinatura */}
       <section className="card work-surface" aria-labelledby="web3-exemplos">
+        {isSoc && (
+          <div className="soc-status-strip">
+            <span>DECODIFICADOR: viem ABI + EIP-712 / Permit2</span>
+            <span>SIMULAÇÃO: determinística em memória</span>
+            <span>REDE REAL: somente leitura (eth_call)</span>
+          </div>
+        )}
         <div className="wallet-strip">
           <div className="row" style={{ gap: 8 }}>
             <strong>{wallet.rotulo}</strong>
@@ -362,7 +386,7 @@ export function WalletChecker({
       </section>
 
       {/* Parecer da Lina + Tabela Antes / Depois PRIMEIRO + Destino e Reportar DEPOIS */}
-      <section aria-live="polite" className="lina-stage">
+      <section ref={resultSectionRef} aria-live="polite" className="lina-stage">
         {!result && !erro && !loading && (
           <div className="card lina with-pose idle">
             <LinaPose pose={linaPose} />
@@ -509,7 +533,11 @@ export function WalletChecker({
       </section>
 
       {/* Entrada manual e dados técnicos acessíveis por expansão (abertos no modo SOC) */}
-      <details className="card disclosure" open={isSoc}>
+      <details
+        className="card disclosure"
+        open={techOpen}
+        onToggle={(e) => setTechOpen(e.currentTarget.open)}
+      >
         <summary>{isSoc ? 'Detalhes técnicos (ABI, parâmetros e entrada manual)' : 'Entrada manual e detalhes técnicos'}</summary>
         <div className="disclosure-body">
           {result && (
@@ -720,6 +748,18 @@ export function WalletChecker({
           </form>
         </div>
       </details>
+
+      <aside className="journey-next" aria-label="Próximo passo da jornada">
+        <div>
+          <p className="journey-next-kicker">Próximo passo · 03 de 04</p>
+          <p className="journey-next-desc">
+            Depois de proteger quem assina, veja como a correção impede que falhas no servidor exponham dados.
+          </p>
+        </div>
+        <Link href="/laboratorio" className="button-link">
+          Ir para Laboratório →
+        </Link>
+      </aside>
     </div>
   );
 }

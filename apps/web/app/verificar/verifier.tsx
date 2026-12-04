@@ -176,7 +176,6 @@ function highlightHostDiff(received: string, officialHost: string): { text: stri
   const normHost = host.toLowerCase().replace(/^www\./, '');
   if (normHost === offLower) return [{ text: received, diff: false }];
 
-  // Compare host characters with officialHost (after optional www.) using longest common prefix/suffix.
   const hostCmp = host.startsWith('www.') ? host.slice(4) : host;
   const hostPrefix = host.startsWith('www.') ? 'www.' : '';
   let start = 0;
@@ -214,6 +213,13 @@ function highlightHostDiff(received: string, officialHost: string): { text: stri
   if (endRec < hostCmp.length) parts.push({ text: hostCmp.slice(endRec), diff: false });
   if (rest) parts.push({ text: rest, diff: false });
   return parts;
+}
+
+function formatMotivoParaInvestidor(motivo: string): string {
+  if (/CIRCUIT BREAKER/i.test(motivo)) {
+    return 'este código foi suspenso preventivamente pela equipe de resposta durante um incidente';
+  }
+  return motivo;
 }
 
 interface VerifierGuidance {
@@ -254,8 +260,9 @@ function buildGuidance(result: PublicAnalysis, isSoc: boolean): VerifierGuidance
       : 'a lista oficial está fora do prazo de validade.';
   }
 
-  // Prioridade máxima para canal revogado ou risco de perigo, mesmo que outro item da mensagem seja oficial.
   if (temRevogado) {
+    const rawMotivos = result.itens.flatMap((i) => i.motivos);
+    const motivosFmt = isSoc ? rawMotivos : rawMotivos.map(formatMotivoParaInvestidor);
     return {
       pose: 'alerta',
       tone: 'perigo',
@@ -265,8 +272,8 @@ function buildGuidance(result: PublicAnalysis, isSoc: boolean): VerifierGuidance
         ? 'Este item consta na lista de revogações do manifesto assinado.'
         : 'Este endereço ou código foi desativado no registro oficial da Aurora.',
       significado:
-        result.itens.some((i) => i.motivos.length > 0)
-          ? capitalize(result.itens.flatMap((i) => i.motivos).join('; ')) + '.'
+        motivosFmt.length > 0
+          ? capitalize(motivosFmt.join('; ')) + '.'
           : 'Canais revogados foram desativados e não devem receber pagamentos ou dados.',
       proximoPasso: 'Não interaja nem pague. Procure os canais ativos publicados no registro oficial.',
       imitationLink: imitation?.valor,
@@ -385,11 +392,13 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
   const { isSoc } = useViewMode();
   const [entrada, setEntrada] = useState(inicial ?? '');
   const [selectedExtra, setSelectedExtra] = useState('');
+  const [selectedExampleLabel, setSelectedExampleLabel] = useState<string | null>(null);
   const [simularRegistro, setSimularRegistro] = useState<'expirado' | 'adulterado' | undefined>(undefined);
   const [origemExemplo, setOrigemExemplo] = useState<'aurora' | 'real' | null>(
     inicial ? (inicial.startsWith('IS-') ? 'aurora' : null) : null,
   );
   const [examplesOpen, setExamplesOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(isSoc);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<(PublicAnalysis & { contingencia?: CircuitBreakerSnapshot }) | null>(null);
   const [contingencia, setContingencia] = useState<CircuitBreakerSnapshot | null>(null);
@@ -398,6 +407,11 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
 
   const requestIdRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  const resultSectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    setDetailsOpen(isSoc);
+  }, [isSoc]);
 
   useEffect(() => {
     fetch('/api/circuit-breaker', { cache: 'no-store' })
@@ -411,6 +425,13 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
       abortRef.current?.abort();
     };
   }, []);
+
+  function scrollToResult() {
+    requestAnimationFrame(() => {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      resultSectionRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+    });
+  }
 
   /** Invalidates any in-flight or previous verdict whenever the input or example changes. */
   function invalidateResult() {
@@ -429,6 +450,8 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
     setSimularRegistro(ex.simularRegistro);
     setOrigemExemplo(ex.origem);
     setSelectedExtra(fromSelect ? ex.id : '');
+    setSelectedExampleLabel(ex.label);
+    setExamplesOpen(false);
   }
 
   async function verify(text: string, sim?: 'expirado' | 'adulterado') {
@@ -465,6 +488,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
 
       if (!valid) {
         setErro(typeof data?.erro === 'string' ? capitalize(data.erro) : FAIL_CLOSED);
+        scrollToResult();
         return;
       }
       if (data.contingencia && typeof data.contingencia.ativo === 'boolean') {
@@ -472,9 +496,11 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
       }
       setResult(data as PublicAnalysis & { contingencia?: CircuitBreakerSnapshot });
       setFeito({ em: new Date(), ms: Math.round(performance.now() - t0) });
+      scrollToResult();
     } catch {
       if (ac.signal.aborted || reqId !== requestIdRef.current) return;
       setErro(FAIL_CLOSED);
+      scrollToResult();
     } finally {
       if (reqId === requestIdRef.current) {
         setLoading(false);
@@ -502,7 +528,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
   return (
     <div className="stage-narrow">
       <div className="page-head">
-        <p className="module-tag">Verificar canal ou mensagem</p>
+        <p className="module-tag">Passo 01 · Verificar canal ou mensagem</p>
         <h1>Isto é oficial?</h1>
       </div>
 
@@ -514,8 +540,10 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                 {isSoc ? 'Modo de contingência ativo · Circuit Breaker' : 'Canal suspenso preventivamente pela equipe'}
               </span>
               <p style={{ margin: '6px 0 0' }}>
-                {contingencia.motivo}. Código <span className="mono">{contingencia.canalRevogado?.value ?? 'IS-482913'}</span>{' '}
-                revogado preventivamente.
+                {isSoc
+                  ? contingencia.motivo
+                  : 'Simulação de contenção ativa: este código foi suspenso temporariamente para proteger investidores.'}{' '}
+                Código <span className="mono">{contingencia.canalRevogado?.value ?? 'IS-482913'}</span> revogado.
               </p>
             </div>
             <button type="button" onClick={() => void restaurarContingencia()}>
@@ -541,11 +569,20 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
             </p>
             <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>
               {isSoc
-                ? 'Modo SOC e Engenharia ativo: assinatura Ed25519, motivos técnicos e registro ficam expandidos após clicar em Verificar.'
+                ? 'Modo SOC e Engenharia ativo: detalhes criptográficos (Ed25519), motivos técnicos e matriz de avaliação aparecem expandidos no parecer.'
                 : 'Eu comparo links, carteiras, chaves Pix, CNPJs e códigos de atendimento com o registro oficial da Aurora e mostro o que fazer.'}
             </p>
           </div>
         </div>
+
+        {isSoc && (
+          <div className="soc-status-strip">
+            <span>ENGINE: determinístico</span>
+            <span>REGISTRO: Ed25519 v3 (anti-rollback)</span>
+            <span>POLÍTICA: fail-closed</span>
+            <span>LOOKUPS: RDAP + Receita/BrasilAPI (timeout 3 s)</span>
+          </div>
+        )}
 
         <div className="work-surface-field">
           <div className="entrada-head" style={{ marginBottom: 8 }}>
@@ -555,6 +592,9 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               </label>
               {origemExemplo === 'aurora' && <span className="chip pending">Exemplo fictício da Aurora</span>}
               {origemExemplo === 'real' && <span className="chip ok">Consulta real ao vivo</span>}
+              {selectedExampleLabel && (
+                <span className="selected-example-pill">Selecionado: {selectedExampleLabel}</span>
+              )}
               {simularRegistro && (
                 <span className="chip fail">
                   Simulação: {simularRegistro === 'expirado' ? 'registro vencido' : 'assinatura adulterada'}
@@ -578,7 +618,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
             <div id="exemplos-painel" className="example-picker" role="region" aria-label="Exemplos prontos para preencher o campo">
               <div className="entrada-head" style={{ marginBottom: 8 }}>
                 <span className="muted" style={{ fontSize: '0.84rem' }}>
-                  Escolher um exemplo preenche o campo abaixo para você revisar antes de clicar em <strong>Verificar</strong>.
+                  Escolher um exemplo preenche o campo abaixo e fecha este painel para você clicar em <strong>Verificar</strong>.
                 </span>
                 <select
                   aria-label="Mais exemplos"
@@ -621,11 +661,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
 
               <div className="row examples">
                 {FEATURED_EXAMPLES.map((ex) => (
-                  <button
-                    key={ex.id}
-                    type="button"
-                    onClick={() => applyExample(ex, false)}
-                  >
+                  <button key={ex.id} type="button" onClick={() => applyExample(ex, false)}>
                     {ex.label}
                   </button>
                 ))}
@@ -642,6 +678,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               invalidateResult();
               setEntrada(val);
               setSelectedExtra('');
+              setSelectedExampleLabel(null);
               setSimularRegistro(undefined);
               if (!val.trim()) setOrigemExemplo(null);
             }}
@@ -671,8 +708,8 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
         </details>
       </form>
 
-      {/* Resultado abaixo do formulário: preserva a entrada visível e evita salto da página */}
-      <section aria-live="polite" className="lina-stage result-stage">
+      {/* Resultado abaixo do formulário */}
+      <section ref={resultSectionRef} aria-live="polite" className="lina-stage result-stage">
         {loading && (
           <div className="card lina idle">
             <div className="row">
@@ -770,7 +807,11 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               </div>
             </div>
 
-            <details className="card disclosure" open={isSoc}>
+            <details
+              className="card disclosure"
+              open={detailsOpen}
+              onToggle={(e) => setDetailsOpen(e.currentTarget.open)}
+            >
               <summary>Detalhes da verificação</summary>
               <div className="disclosure-body">
                 {result.itens.length === 0 ? (
@@ -838,6 +879,18 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
           </>
         )}
       </section>
+
+      <aside className="journey-next" aria-label="Próximo passo da jornada">
+        <div>
+          <p className="journey-next-kicker">Próximo passo · 02 de 04</p>
+          <p className="journey-next-desc">
+            Entendeu como conferir links e mensagens? Agora simule o que muda na carteira antes de assinar um pedido Web3.
+          </p>
+        </div>
+        <Link href="/carteira" className="button-link">
+          Ir para Assinatura Web3 →
+        </Link>
+      </aside>
     </div>
   );
 }

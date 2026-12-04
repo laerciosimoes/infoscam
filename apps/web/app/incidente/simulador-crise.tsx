@@ -101,6 +101,21 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
           </div>
         </div>
 
+        <div className="mini-timeline-3" aria-label="Como funciona este exercício em 3 momentos">
+          <div className="mini-timeline-step">
+            <span>0–5 min · Conter</span>
+            <p>Simule a suspensão preventiva do código suspeito para interromper novos golpes.</p>
+          </div>
+          <div className="mini-timeline-step">
+            <span>5–15 min · Revogar</span>
+            <p>O sistema registra a revogação e preserva os eventos do incidente para a equipe.</p>
+          </div>
+          <div className="mini-timeline-step">
+            <span>15–30 min · Conferir</span>
+            <p>Volte ao Verificador e comprove o aviso de Canal revogado na consulta do investidor.</p>
+          </div>
+        </div>
+
         {erro && <p className="error" style={{ margin: '8px 0 0' }}>{erro}</p>}
 
         <div className="row" style={{ marginTop: 14 }}>

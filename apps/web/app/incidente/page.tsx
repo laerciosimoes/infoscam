@@ -16,7 +16,7 @@ export default async function IncidentePage({
   return (
     <div className="stage-narrow">
       <div className="page-head">
-        <p className="module-tag">Resposta em 30 min · Playbook operacional</p>
+        <p className="module-tag">Passo 04 · Resposta em 30 min · Playbook operacional</p>
         <h1>O que a equipe faz quando um canal é comprometido?</h1>
       </div>
 

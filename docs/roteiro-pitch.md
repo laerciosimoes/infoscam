@@ -2,11 +2,11 @@
 
 Hacklab GLINA 2026 · Desafio 10 "Não caia no golpe nem deixe invadir" · Equipe InfoScam
 
-Duração-alvo: 2min50s (limite do edital: 3 minutos). As falas somam cerca de 340 palavras, uns 2min20s em leitura normal; o resto é tempo para os cliques da demonstração. Cada bloco diz o que aparece na tela (TELA) e o que falar (FALA). Os slides são os do deck do pitch; as demonstrações usam https://infoscam.vercel.app.
+Duração-alvo: 2min50s (limite: 3 minutos). As falas somam cerca de 340 palavras (~2min20s em leitura normal); o restante é tempo para os cliques da demonstração ao vivo em `https://infoscam.vercel.app`.
 
 ## 0:00–0:10 · Abertura
-TELA: slide 1 (capa)
-FALA: Somos a equipe InfoScam, no Desafio 10: não cair no golpe nem deixar invadir. Nosso propósito é transformar a confiança digital em algo verificável.
+TELA: slide 1 (capa) ou página inicial `https://infoscam.vercel.app`
+FALA: Somos a equipe InfoScam. O InfoScam ajuda o investidor a conferir quem enviou uma mensagem e o que uma assinatura permitiria. Se um canal for comprometido, mostra como a equipe reage e como isso afeta a próxima consulta.
 
 ## 0:10–0:25 · Problema
 TELA: slide 2
@@ -14,34 +14,29 @@ FALA: O golpe raramente quebra a blockchain. Ele ataca o que está em volta: a m
 
 ## 0:25–0:40 · Solução
 TELA: slide 3
-FALA: O InfoScam coloca uma verificação antes de cada decisão. Antes de confiar, conferir se o canal é oficial. Antes de autorizar, entender o que a transação faz. E, na instituição, impedir que a API aceite abuso.
+FALA: O InfoScam coloca uma verificação antes de cada decisão. Antes de confiar, conferir se o canal é oficial. Antes de autorizar, entender o que a assinatura permite. E, na instituição, impedir que a API aceite abuso e conter canais comprometidos.
 
-## 0:40–1:05 · Demo: Isto é oficial?
-TELA: infoscam.vercel.app/verificar. Escolha "Golpe com marca e CNPJ reais" e clique em Verificar. Mostre o resultado e a linha "Consultado em…".
-FALA: A base é um registro oficial assinado com Ed25519, com revogação e proteção contra versões antigas. Aqui, um site usa o nome do Nubank num domínio que não é dele. O motor confere no registro, consulta o domínio no RDAP e o CNPJ na Receita ao vivo, e mostra a fonte de cada achado. O que não está no registro é "não reconhecido", nunca "golpe" sem prova.
+## 0:40–1:05 · Demo 01: Verificar ("Isto é oficial?")
+TELA: `https://infoscam.vercel.app/` → clique em **Usar um exemplo** → escolha **Link de resgate recebido por mensagem** (ou em **Mais exemplos**, **Mensagem citando marca e CNPJ reais com link externo**) → clique em **Verificar**. Mostre o destaque em vermelho (`-resgate`) comparando **Recebido** vs. **Registrado** (e, no caso real, a linha `Consultado em…`).
+FALA: A base é um registro oficial assinado com Ed25519, com revogação e proteção contra versões antigas. Escolher um exemplo apenas preenche o campo para a pessoa revisar antes de consultar. Ao clicar em Verificar, a Lina destaca exatamente o trecho diferente do domínio oficial — ou consulta o domínio no RDAP e o CNPJ na Receita ao vivo, mostrando a fonte de cada achado. O que não está no registro é "não reconhecido", nunca "golpe" sem prova.
 
-## 1:05–1:25 · Demo: Tradutor Web3
-TELA: /carteira. Escolha "Aprovação ilimitada" e mostre o antes e depois e o texto da Lina.
-FALA: Muitas perdas acontecem numa assinatura que a pessoa não entende. O tradutor decodifica o pedido da carteira e mostra o saldo e as permissões antes e depois. A Lina explica em português simples, com textos fixos: nenhuma IA decide nada em tempo de execução.
+## 1:05–1:25 · Demo 02: Assinatura Web3 ("O que muda se eu assinar?")
+TELA: clique em **02 Assinatura Web3** (`/carteira`) → selecione **Autorização de gasto** → clique em **Simular assinatura**. Mostre a tabela **Antes / Depois** (`Saldo agora: 1.250 USDC → 1.250 USDC` e `Permissão de gasto: nenhuma → ilimitado`) e a explicação da Lina.
+FALA: Muitas perdas acontecem numa assinatura que a pessoa não entende. O tradutor prepara a solicitação e, ao simular, mostra duas linhas claras: o saldo agora continua igual, mas a permissão de gasto mudaria para ilimitada. A Lina explica em português simples com regras fixas: nenhuma IA decide nada em tempo de execução.
 
-## 1:25–1:50 · Demo: Laboratório e disjuntor
-TELA: /laboratorio. Rode uma falha na versão vulnerável e na corrigida; depois clique em "Simular ataque DDoS (60 req)".
-FALA: Do lado da infraestrutura, a API vulnerável e a corrigida ficam lado a lado, com seis falhas ordenadas por gravidade. Exploradas antes, bloqueadas depois. Numa rajada de ataque, o disjuntor bloqueia, revoga o código exposto e abre o roteiro de resposta em 30 minutos.
+## 1:25–1:55 · Demo 03 e 04: Laboratório e Resposta em 30 min
+TELA: clique em **03 Laboratório** (`/laboratorio`) → no caso **Ordens de terceiros**, clique em **Conferir a correção** (mostrando **Resultado de referência** vs. **Resultado desta sessão**). Em seguida clique em **Ver resposta ao incidente →** (`/incidente`) → clique em **Simular contenção** → clique em **Conferir o canal após a contenção (IS-482913) →** → clique em **Verificar**.
+FALA: Do lado da infraestrutura, o laboratório separa a evidência de referência da execução ao vivo nesta sessão, com seis falhas ordenadas por gravidade. Quando um incidente acontece, a equipe simula a contenção em 30 minutos, suspende o código suspeito e fecha o ciclo no Verificador: o investidor passa a ver imediatamente "Canal revogado".
 
-## 1:50–2:10 · Validação
-TELA: slide 10
-FALA: Medimos o motor com 81 casos. Detectou 27 de 27 golpes, com 1 falso positivo em 54 legítimos, dentro das metas que declaramos antes. E publicamos onde o motor ainda erra, com a consequência de cada erro.
+## 1:55–2:15 · Validação
+TELA: `/metricas` ou slide 10
+FALA: Medimos o motor com 81 casos de calibração: detectou 27 de 27 casos maliciosos, com 1 falso positivo em 54 legítimos, dentro das metas declaradas. E publicamos à parte onde o motor ainda erra e qual a consequência de cada erro.
 
-## 2:10–2:30 · Diferenciais
-TELA: slide 11
-FALA: Confiança por evidência criptográfica, não por palpite. Veredito determinístico e auditável. As duas frentes do desafio, investidor e infraestrutura. E tudo no navegador, sem instalar nada, com código aberto.
-
-## 2:30–2:45 · Fechamento
-TELA: slide 12
-FALA: Teste agora em infoscam.vercel.app, sem cadastro. O código está no GitHub, e declaramos o uso de IA no desenvolvimento. Obrigado.
+## 2:15–2:45 · Fechamento
+TELA: slide 12 ou `/checklist`
+FALA: Confiança por evidência criptográfica, veredito determinístico no navegador, sem instalar nada e sem cadastro. O código está no GitHub com licenças permissivas e declaração completa de IA. Teste agora em `infoscam.vercel.app`. Obrigado.
 
 ## Dicas de gravação
-- Antes de gravar, deixe abertos o deck e as abas /verificar, /carteira e /laboratorio, já com o acesso demo, para não perder tempo carregando página.
-- No macOS, Cmd+Shift+5 e "Gravar a tela inteira", com o microfone ativado em "Opções".
-- Se passar de 3 minutos, corte o bloco "Diferenciais" (2:10–2:30): o restante se sustenta sem ele.
-- Publique no YouTube como "Não listado" e confira que o link abre numa aba anônima antes de colar no formulário de entrega.
+- Antes de gravar, deixe o site em **Investidor** (e, se quiser mostrar a visão técnica rapidamente, clique em **SOC e Engenharia** no cabeçalho para exibir o modo técnico).
+- Depois de gravar ou demonstrar o passo 4, clique em **Restaurar operação normal** no banner de contingência para deixar a demo limpa.
+- Publique o vídeo como "Não listado" e confira que o link abre em aba anônima antes de enviar.

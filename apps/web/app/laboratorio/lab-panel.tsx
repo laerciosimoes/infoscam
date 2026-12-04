@@ -99,6 +99,13 @@ export function LabPanel({ initial }: { initial: LabReport }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [erroSessao, setErroSessao] = useState<string | null>(null);
   const [erroCb, setErroCb] = useState<string | null>(null);
+  const [evidenceOpen, setEvidenceOpen] = useState(isSoc);
+  const [suiteOpen, setSuiteOpen] = useState(isSoc);
+
+  useEffect(() => {
+    setEvidenceOpen(isSoc || Boolean(singleResult));
+    setSuiteOpen(isSoc);
+  }, [isSoc, singleResult]);
 
   useEffect(() => {
     fetch('/api/circuit-breaker', { cache: 'no-store' })
@@ -200,10 +207,18 @@ export function LabPanel({ initial }: { initial: LabReport }) {
     <div className="stage-narrow">
       <div className="page-head">
         <p className="module-tag">
-          {isSoc ? `Laboratório Antes vs. Depois · ${report.alvo}` : 'Laboratório · Comparação em ambiente isolado'}
+          {isSoc ? `Passo 03 · Laboratório Antes vs. Depois · ${report.alvo}` : 'Passo 03 · Laboratório · Comparação em ambiente isolado'}
         </p>
         <h1>Como a correção protege os dados?</h1>
       </div>
+
+      {isSoc && (
+        <div className="soc-status-strip" style={{ marginBottom: 14 }}>
+          <span>AMBIENTE: Aurora Ledger Bridge (em memória)</span>
+          <span>CONTROLES: OWASP ASVS 5.0 · CWE · CVSS</span>
+          <span>ISOLAMENTO: sem exposição de sistema real</span>
+        </div>
+      )}
 
       {/* Lina apresentando o caso selecionado (sem declarar resultado desta sessão antes da execução) */}
       <section aria-live="polite" className="lina-stage">
@@ -448,7 +463,11 @@ export function LabPanel({ initial }: { initial: LabReport }) {
       </section>
 
       {/* Evidência técnica, código, logs e suíte completa (abertos automaticamente no modo SOC) */}
-      <details className="card disclosure" open={isSoc || Boolean(activeResult)}>
+      <details
+        className="card disclosure"
+        open={evidenceOpen}
+        onToggle={(e) => setEvidenceOpen(e.currentTarget.open)}
+      >
         <summary>
           {isSoc
             ? `Evidência técnica, código e logs sanitizados (${selecionado.spec.id})`
@@ -488,7 +507,11 @@ export function LabPanel({ initial }: { initial: LabReport }) {
         </div>
       </details>
 
-      <details className="card disclosure" open={isSoc}>
+      <details
+        className="card disclosure"
+        open={suiteOpen}
+        onToggle={(e) => setSuiteOpen(e.currentTarget.open)}
+      >
         <summary>
           {sessionSuiteRanAt
             ? `Bateria completa executada nesta sessão (${report.corrigidasDepois}/${report.totalFalhas})`
@@ -548,6 +571,18 @@ export function LabPanel({ initial }: { initial: LabReport }) {
           </div>
         </div>
       </details>
+
+      <aside className="journey-next" aria-label="Próximo passo da jornada">
+        <div>
+          <p className="journey-next-kicker">Próximo passo · 04 de 04</p>
+          <p className="journey-next-desc">
+            Quando um ataque acontece em produção, veja como a equipe suspende o canal em até 30 minutos.
+          </p>
+        </div>
+        <Link href="/incidente?origem=laboratorio" className="button-link">
+          Ir para Resposta em 30 min →
+        </Link>
+      </aside>
     </div>
   );
 }
