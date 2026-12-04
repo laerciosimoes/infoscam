@@ -6,6 +6,7 @@ export const LAB_FINDINGS: readonly LabFindingSpec[] = [
     titulo: 'Controle de acesso quebrado (IDOR / BOLA) em carteira de cotas',
     cwe: 'CWE-639',
     asvs: 'OWASP ASVS V8.2',
+    cvss: 8.8,
     severidade: 'Crítica',
     componente: 'Aurora Ledger Bridge · GET/POST /bridge/wallets/:investorId',
     causaRaiz:
@@ -22,6 +23,7 @@ export const LAB_FINDINGS: readonly LabFindingSpec[] = [
     titulo: 'Injeção em filtro de consulta de ordens off-chain',
     cwe: 'CWE-89 / CWE-943',
     asvs: 'OWASP ASVS V1.2 / V5.3',
+    cvss: 9.8,
     severidade: 'Alta',
     componente: 'Aurora Ledger Bridge · GET /bridge/orders?q=...',
     causaRaiz:
@@ -38,6 +40,7 @@ export const LAB_FINDINGS: readonly LabFindingSpec[] = [
     titulo: 'Segredo hardcoded, hash SHA-256 sem salt e emissão admin sem MFA',
     cwe: 'CWE-798 / CWE-916 / CWE-306',
     asvs: 'OWASP ASVS V6.2 / V13.3',
+    cvss: 9.4,
     severidade: 'Crítica',
     componente: 'Aurora Ledger Bridge · Auth & Admin Mint',
     causaRaiz:
@@ -54,6 +57,7 @@ export const LAB_FINDINGS: readonly LabFindingSpec[] = [
     titulo: 'Aceitação de sessão expirada e token revogado após logout',
     cwe: 'CWE-613',
     asvs: 'OWASP ASVS V7.2 / V7.4',
+    cvss: 8.1,
     severidade: 'Alta',
     componente: 'Aurora Ledger Bridge · Validador de Sessão',
     causaRaiz:
@@ -70,6 +74,7 @@ export const LAB_FINDINGS: readonly LabFindingSpec[] = [
     titulo: 'Ausência de limite de requisições (força bruta no login)',
     cwe: 'CWE-307',
     asvs: 'OWASP ASVS V2.4',
+    cvss: 7.5,
     severidade: 'Média',
     componente: 'Aurora Ledger Bridge · POST /bridge/login',
     causaRaiz:
@@ -86,6 +91,7 @@ export const LAB_FINDINGS: readonly LabFindingSpec[] = [
     titulo: 'Vazamento de senha, token e CPF em logs mutáveis sem cadeia',
     cwe: 'CWE-532 / CWE-117',
     asvs: 'OWASP ASVS V16.2 / OWASP Logging Cheat Sheet',
+    cvss: 7.8,
     severidade: 'Alta',
     componente: 'Aurora Ledger Bridge · Logger de Auditoria',
     causaRaiz:

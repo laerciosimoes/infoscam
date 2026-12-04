@@ -118,6 +118,13 @@ export { sentinelObservation, type SentinelObservation } from './sentinel/observ
 export { CENARIOS, SIM_IP, isCenario, type Cenario } from './sentinel/simulate';
 export { clientIpFrom, validWebhookUrl, IP_DESCONHECIDO, type IpTrust } from './sentinel/net';
 export {
+  CircuitBreaker,
+  CODIGO_CONTINGENCIA_PADRAO,
+  type CircuitBreakerSnapshot,
+  type DdosBurstStats,
+  type EtapaContingencia,
+} from './sentinel/circuit-breaker';
+export {
   appendShared,
   upsertShared,
   mergeIncident,

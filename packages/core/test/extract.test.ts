@@ -20,7 +20,7 @@ describe('extractEntities', () => {
       { tipo: 'carteira', value: '0xe4b5a0590002bc1c9d0e5f4fd98749ffd51d5451' },
     ]);
     expect(extractEntities('is-482913')).toMatchObject([{ tipo: 'codigo', value: 'IS-482913' }]);
-    expect(extractEntities('pf-482913')).toMatchObject([{ tipo: 'codigo', value: 'PF-482913' }]);
+    expect(extractEntities('IS-482913')).toMatchObject([{ tipo: 'codigo', value: 'IS-482913' }]);
   });
 
   it('detects bare hosts only on known or reserved TLDs', () => {

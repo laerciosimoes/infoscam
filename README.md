@@ -1,30 +1,29 @@
 # InfoScam
 
-**Transformar a confiança digital em algo verificável.**
+**Sistema Imunológico Bidirecional Web2 ↔ Web3 — Desafio D-10 ("Não caia no golpe nem deixe invadir").**
 
-**Demonstração pública:** https://infoscam.vercel.app (abre direto no navegador, sem instalação nem cadastro).
+**Demonstração pública:** https://infoscam.vercel.app (abre direto em aba anônima no navegador, sem instalação nem cadastro).
 
-O **InfoScam** é uma plataforma de verificação criptográfica de canais, análise determinística de risco antifraude e proteção de infraestrutura off-chain para operações financeiras e ativos digitais. O sistema permite confirmar, em segundos, se um link, CNPJ, chave Pix, endereço de carteira, código de sessão, comunicado oficial ou transação Web3 é autêntico e autorizado, comparando cada elemento com um registro institucional assinado digitalmente (`Ed25519` v3 com revogação ativa e proteção anti-rollback).
+O **InfoScam** protege investidores e infraestrutura em três frentes simultâneas: **autenticidade criptográfica de comunicação** (`Ed25519` v3 com TTL, anti-rollback e revogação instantânea), **Firewall Cognitivo pré-assinatura Web3** (decodificação ABI/EIP-712 + simulação Antes/Depois com a assistente **Lina**) e **defesa ativa de backend Web2 ↔ Web3** (laboratório interativo ordenado por CVSS + **Circuit Breaker** autônomo conectado ao roteiro de 30 minutos).
 
-> **Ambiente de demonstração com dados sintéticos:** A instituição **Aurora Investimentos S.A.**, os domínios `.example`, o CNPJ `12.345.678/0001-95` (dígitos verificadores válidos para teste), as chaves Pix, os endereços de carteira/contrato (estilo Sepolia testnet), os códigos de sessão e o serviço **Aurora Ledger Bridge** existem exclusivamente para simulação local e demonstração funcional.
+> **Ambiente de demonstração com dados sintéticos:** A instituição **Aurora Investimentos S.A.**, os domínios `.example`, o CNPJ `12.345.678/0001-95` (dígitos verificadores válidos para teste), as chaves Pix, os endereços de carteira/contrato (estilo Sepolia testnet), os códigos de sessão `IS-*` e o serviço **Aurora Ledger Bridge** existem exclusivamente para simulação local e demonstração funcional.
 
-## Arquitetura funcional
+## Arquitetura em 4 Abas (Zero Atrito)
 
-O fluxo de defesa é estruturado em três momentos operacionais e cinco módulos integrados, complementados pelo laboratório isolado de segurança:
-
-| Momento operacional | Pergunta respondida | Módulos | Rotas principais |
+| Aba | Pergunta respondida | Módulos e diferenciais | Rota |
 |---|---|---|---|
-| **Antes de confiar** | O canal, link, CNPJ, Pix ou atendente pertence à instituição? Há sinais de fraude? | InfoScam Trust, Shield, Guardian | `/oficial`, `/comunicados`, `/verificar`, `/investigacao`, `/protocolo`, `/assessor` |
-| **Antes de autorizar** | Qual será o impacto real no saldo e nas permissões da carteira ao assinar? | InfoScam SafeSign, Guardian | `/carteira` |
-| **Antes de registrar** | A API e o backend off-chain bloqueiam abuso, escalada de privilégio e vazamentos? | InfoScam Sentinel, Security Lab | `/sentinel`, `/laboratorio`, `/incidente` |
+| **1. Isto é Oficial?** | O link, carteira, código ou comunicado consta no manifesto assinado? | Manifesto `Ed25519`, **Incerteza Honesta** (4 estados: `OFICIAL`, `REVOGADO`, `NÃO RECONHECIDO`, `INDISPONÍVEL`) e Matriz de Acurácia | `/verificar` |
+| **2. Tradutor Web3 (Lina)** | O que esta transação ou assinatura faz no meu saldo e permissões? | Decodificador (`approve`, `transfer`, `setApprovalForAll`, `permit`, `Permit2`, `mintQuota`), Split-Screen Hex × Lina (Iniciante/Avançado) | `/carteira` |
+| **3. Laboratório & Disjuntor** | A API off-chain bloqueia exploits e reage a ataques? | Auditoria ao vivo por falha ordenada por **CVSS** (`9.8` a `7.5`), logs OWASP sanitizados e **Circuit Breaker** DDoS Web2 ↔ Web3 | `/laboratorio` |
+| **4. Resposta 30 min & SOC** | Como conter, revogar e avisar investidores em até 30 min? | Simulador de crise automatizado (0–30 min), checklist operacional e logs encadeados `SHA-256` | `/incidente` |
 
 ## Capacidades técnicas por módulo
 
 - **InfoScam Trust (`/oficial`, `/comunicados`, `GET /api/registro`):**
   - Registro oficial schema `v3` assinado em Ed25519 (`kid: is-demo-2026-12`), com chave pública e versão mínima fixadas no código (`PINNED_MIN_VERSION = 3`) para impedir ataques de rollback.
-  - Lista de revogação explícita (`revoked[]`) que invalida imediatamente domínios, chaves Pix, carteiras ou comunicados descomissionados (`NAO_RECONHECIDO` com classificação `perigo`).
-  - Distribuição via `/api/registro` com cabeçalho `Cache-Control: no-store, max-age=0, must-revalidate`, evitando propagação de estado revogado em cache, além de simulador de falhas criptográficas no navegador (`/oficial`).
-  - Chave de assinatura vazada: registros assinados por um `kid` listado em `REVOKED_KIDS` são recusados (`revoked_key`) antes mesmo da conferência da assinatura. O `kid` `pf-demo-2026-10-vazada` é fictício e existe só para demonstração e testes. `/oficial` também memoriza no navegador a maior versão já conferida e recusa versões anteriores (cache desatualizado ou reenvio de registro anterior a uma revogação).
+  - Lista de revogação explícita (`revoked[]`) que invalida imediatamente domínios, chaves Pix, carteiras, códigos ou comunicados descomissionados (`STATUS: REVOGADO`).
+  - Distribuição via `/api/registro` com cabeçalho `Cache-Control: no-store, max-age=0, must-revalidate`, evitando propagação de estado revogado em cache, além de simulador de falhas criptográficas no navegador (`/oficial` e `/verificar`).
+  - Chave de assinatura vazada: registros assinados por um `kid` listado em `REVOKED_KIDS` são recusados (`revoked_key`) antes mesmo da conferência da assinatura. O `kid` `is-demo-2026-10-vazada` é fictício e existe só para demonstração e testes. `/oficial` também memoriza no navegador a maior versão já conferida e recusa versões anteriores (cache desatualizado ou reenvio de registro anterior a uma revogação).
 - **InfoScam Shield (`/verificar`, `/investigacao`, `/protocolo`, `/assessor`):**
   - Motor determinístico de verificação de links, domínios (detecção de homóglifos e imitação de marca), CNPJ, chaves Pix, BR Code EMV, carteiras e comunicados oficiais (`IS-C-*`), além de cruzamento entre CNPJ declarado e favorecido real do Pix (`/investigacao`) com emissão de laudo verificável por SHA-256 canônico.
   - Fluxo de abertura de incidente pelo investidor (`POST /api/denunciar`) a partir de `/verificar`, `/investigacao` e `/carteira`, com geração de protocolo `DEN-*`, mascaramento de PII (LGPD) e registro no Sentinel.
@@ -33,14 +32,14 @@ O fluxo de defesa é estruturado em três momentos operacionais e cinco módulos
   - **Marcas reais imitadas:** domínios que usam o nome de bancos, carteiras e serviços muito imitados em golpes no Brasil (Itaú, Bradesco, Nubank, Caixa, Banco do Brasil, Santander, gov.br, Correios e outros, em `packages/core/src/analyzers/known-brands.ts`) sem ser deles recebem o sinal "usa o nome … num domínio que não é da marca". A lista não torna nada oficial; só o registro assinado faz isso.
   - "Não reconhecido neste registro" não equivale a golpe comprovado: o verificador orienta a confirmar pelo canal oficial e exibe a versão e a validade do registro conferido. `/metricas` publica à parte os casos em que o motor ainda erra (`fixtures/casos/dificeis/`), com a consequência de cada erro para o usuário, e `/protocolo` aponta para os fascículos da Cartilha de Segurança do CERT.br.
 - **InfoScam Guardian (`packages/core/src/lina`):**
-  - Camada de explicabilidade determinística (**Lina**), que traduz vereditos técnicos e simulações de risco para português claro com base em templates fixos e verificáveis.
+  - Camada de explicabilidade determinística (**Lina**), que traduz vereditos técnicos e simulações de risco para português claro (Modo Iniciante e Modo Avançado) com base em templates fixos e verificáveis.
 - **InfoScam SafeSign (`/carteira`, `POST /api/transacao/decodificar`):**
-  - Decodificador de transações EVM e assinaturas tipadas EIP-712 (`approve`, `transfer`, `setApprovalForAll`, EIP-2612 `permit` e `Permit2`) com simulação de impacto antes/depois sobre saldos e permissões.
+  - Decodificador de transações EVM e assinaturas tipadas EIP-712 (`approve`, `transfer`, `setApprovalForAll`, `mintQuota`, EIP-2612 `permit` e `Permit2`) com simulação Split-Screen Antes/Depois sobre saldos e permissões.
   - **Carteira real (só leitura):** com o endereço público da carteira (`"carteira": "0x…"`) e a rede (`ethereum`, `base`, `polygon`, `arbitrum` ou `sepolia`), o servidor lê de um RPC público, num único bloco, o saldo nativo, o tipo dos contratos envolvidos (ERC-20, ERC-721 por ERC-165, ERC-1155, Permit2), símbolo e decimais, os saldos, as permissões ERC-20 e Permit2 já existentes, a posse dos NFTs e os operadores. A mesma simulação determinística roda sobre esse estado, e a transação é executada com `eth_call` a partir da carteira para mostrar se a rede a recusaria. Nada é assinado nem enviado. Sem `carteira`, a demonstração usa a carteira de teste fictícia na Sepolia. `INFOSCAM_RPC_<REDE>` troca o RPC e `INFOSCAM_LIVE_CHAIN=0` desliga a consulta.
-- **InfoScam Sentinel (`/sentinel`, `/incidente`):**
-  - Rate limiting por IP e global por rota, trilha de auditoria encadeada por `SHA-256` com mascaramento automático de dados pessoais, isolamento de eventos de simulação em buffer dedicado e roteiro interativo de resposta a incidentes nos primeiros 30 minutos (`/incidente`).
+- **InfoScam Sentinel & Circuit Breaker (`/sentinel`, `/incidente`, `POST /api/circuit-breaker`):**
+  - Rate limiting por IP e global por rota, trilha de auditoria encadeada por `SHA-256` com mascaramento automático de dados pessoais, isolamento de eventos de simulação em buffer dedicado, **Disjuntor autônomo Web2 ↔ Web3** (rajada DDoS → HTTP 429 + revogação preventiva de `IS-482913` + modo de contingência no Verificador) e roteiro interativo dos primeiros 30 minutos (`/incidente`).
 - **InfoScam Security Lab (`/laboratorio`, `packages/security-lab`):**
-  - Suíte isolada em memória que modela a API off-chain **Aurora Ledger Bridge** nas variantes **vulnerável** e **corrigida (`hardened`)**, cobrindo 6 classes de falha mapeadas a CWE e OWASP ASVS 5.0 (`LAB-01` a `LAB-06`: IDOR/BOLA, injeção em filtro de consulta, segredo hardcoded + hash fraco + ausência de MFA admin, aceitação de sessão expirada/revogada, ausência de rate limit em login e vazamento de credenciais/PII em logs mutáveis).
+  - Suíte isolada em memória que modela a API off-chain **Aurora Ledger Bridge** nas variantes **vulnerável** e **corrigida (`hardened`)**, cobrindo 6 classes de falha ordenadas por **CVSS** (`9.8` a `7.5`) e mapeadas a CWE e OWASP ASVS 5.0 (`LAB-01` a `LAB-06`: SQLi/NoSQLi, segredo hardcoded + hash fraco + ausência de MFA admin, IDOR/BOLA, aceitação de sessão expirada/revogada, vazamento de credenciais/PII em logs mutáveis e ausência de rate limit).
   - Complemento com aplicação real de terceiros (`lab/`, `pnpm lab`): **OWASP Juice Shop v19.2.1** (MIT), executado apenas em `127.0.0.1` com digest de imagem fixado. Quatro falhas exploradas na versão original e bloqueadas na corrigida (`lab/patches/`): acesso à cesta de outro usuário (IDOR), SQL injection no login, sessão sem expiração com aceitação de token sem assinatura (`alg: none`) e chave privada do JWT no código. O mesmo teste roda antes (porta 3001) e depois (porta 3002), sem quebrar o uso legítimo. Metodologia em [`docs/laboratorio.md`](docs/laboratorio.md) e último resultado em [`docs/laboratorio-resultados.md`](docs/laboratorio-resultados.md).
 
 ## Estrutura do repositório

@@ -124,7 +124,7 @@ function contractsOf(input: TxInput, efeitos: Effect[]): string[] {
   else if (typeof input.typedData.domain.verifyingContract === 'string') out.add(lc(input.typedData.domain.verifyingContract));
   for (const e of efeitos) {
     if (e.tipo === 'envio' && e.ativo !== 'nativo') out.add(e.ativo);
-    if (e.tipo === 'saque_assinado' || e.tipo === 'permissao') out.add(e.token);
+    if (e.tipo === 'saque_assinado' || e.tipo === 'permissao' || e.tipo === 'emissao') out.add(e.token);
     if (e.tipo === 'envio_nft' || e.tipo === 'permissao_nft' || e.tipo === 'operador') out.add(e.colecao);
   }
   return [...out].slice(0, MAX_CONTRATOS);

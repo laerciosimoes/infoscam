@@ -8,6 +8,7 @@ import {
   sentinelObservation,
 } from '@infoscam/core';
 import { readBodyCapped } from '@/lib/body';
+import { applyContingencyToAnalysis, getCircuitBreaker } from '@/lib/circuit-breaker';
 import { getSignedRegistry } from '@/lib/registry';
 import { worldProvider } from '@/lib/world';
 import { getSessionSecret } from '@/lib/session';
@@ -43,23 +44,39 @@ export async function POST(request: Request) {
 
   try {
     const sessionSecret = getSessionSecret();
-    const result = await analyzeInput(req.entrada, getSignedRegistry(), new Date(), provider, {
+    const signed = getSignedRegistry();
+    let checkNow = new Date();
+    if (req.simularRegistro === 'expirado') {
+      checkNow = new Date('2027-02-01T00:00:00Z');
+    } else if (req.simularRegistro === 'adulterado') {
+      const payload = signed.payload as { domains?: string[] };
+      if (Array.isArray(payload.domains)) payload.domains.push('canal-falso.example');
+    }
+
+    const result = await analyzeInput(req.entrada, signed, checkNow, provider, {
       sessionSecret,
       minRegistryVersion: PINNED_MIN_VERSION,
     });
-    const obs = sentinelObservation(result);
-    if (obs.tipo === 'registro_nao_confiavel') {
-      console.error('[verificar] registry not trusted', result.registro);
-      observe((s, now) => s.registryUntrusted(ipHash, ROTA, obs.motivo, now));
-    } else {
-      // Sentinel sees only verdict counts; the input is used in memory for the probing check.
-      observe((s, now) => [
-        ...s.observeVerification(ipHash, ROTA, { naoReconhecido: obs.naoReconhecido, sample: req.entrada }, now),
-        ...s.observeCodeChecks(ipHash, ROTA, obs.codeFailures, now),
-      ]);
+
+    if (!req.simularRegistro) {
+      const obs = sentinelObservation(result);
+      if (obs.tipo === 'registro_nao_confiavel') {
+        console.error('[verificar] registry not trusted', result.registro);
+        observe((s, now) => s.registryUntrusted(ipHash, ROTA, obs.motivo, now));
+      } else {
+        // Sentinel sees only verdict counts; the input is used in memory for the probing check.
+        observe((s, now) => [
+          ...s.observeVerification(ipHash, ROTA, { naoReconhecido: obs.naoReconhecido, sample: req.entrada }, now),
+          ...s.observeCodeChecks(ipHash, ROTA, obs.codeFailures, now),
+        ]);
+      }
     }
+
+    const basePublic = publicAnalysis(result);
+    const finalPublic = req.simularRegistro ? basePublic : applyContingencyToAnalysis(basePublic);
+    const contingencia = getCircuitBreaker().snapshot();
     // The numeric score never leaves the server.
-    return Response.json(publicAnalysis(result), { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json({ ...finalPublic, contingencia }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     // Fail-closed without leaking internals; never OFICIAL.
     console.error('[verificar] analysis error', err);

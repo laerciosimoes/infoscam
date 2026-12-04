@@ -25,7 +25,7 @@ function fail(msg: string): never {
   process.exit(1);
 }
 
-const keyHex = (process.env.INFOSCAM_SIGNING_KEY ?? process.env.PEGAFRAUDE_SIGNING_KEY ?? '').trim().toLowerCase();
+const keyHex = (process.env.INFOSCAM_SIGNING_KEY ?? '').trim().toLowerCase();
 if (!keyHex) fail('INFOSCAM_SIGNING_KEY is not set (hex Ed25519 private key). See .env.example.');
 if (!/^[0-9a-f]{64}$/.test(keyHex)) fail('INFOSCAM_SIGNING_KEY must be 32 bytes in hex (64 chars).');
 

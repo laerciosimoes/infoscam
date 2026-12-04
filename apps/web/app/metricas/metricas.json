@@ -7,14 +7,14 @@
   "deteccaoPct": 100,
   "falsosPositivosPct": 1.9,
   "faixaExata": {
-    "iguais": 80,
-    "total": 80
+    "iguais": 81,
+    "total": 81
   },
   "total": {
     "detectados": 27,
     "maliciosos": 27,
     "falsosPositivos": 1,
-    "legitimos": 53
+    "legitimos": 54
   },
   "mensagens": {
     "detectados": 18,
@@ -26,7 +26,7 @@
     "detectados": 9,
     "maliciosos": 9,
     "falsosPositivos": 0,
-    "legitimos": 7
+    "legitimos": 8
   },
   "casos": [
     {
@@ -638,6 +638,14 @@
       "obtido": "baixo"
     },
     {
+      "id": "transacoes/legitimas/mint-cota-oficial",
+      "descricao": "Compra de cota oficial (mintQuota de 100 AURX) no contrato assinado",
+      "tipo": "transacao",
+      "grupo": "legitimo",
+      "esperado": "baixo",
+      "obtido": "baixo"
+    },
+    {
       "id": "transacoes/legitimas/pagamento-usdc-tesouraria",
       "descricao": "Pagamento de 100 USDC para a Tesouraria Aurora",
       "tipo": "transacao",
@@ -722,12 +730,12 @@
   },
   "comDificeis": {
     "deteccaoPct": 93.1,
-    "falsosPositivosPct": 5.5,
+    "falsosPositivosPct": 5.4,
     "total": {
       "detectados": 27,
       "maliciosos": 29,
       "falsosPositivos": 3,
-      "legitimos": 55
+      "legitimos": 56
     }
   }
 }

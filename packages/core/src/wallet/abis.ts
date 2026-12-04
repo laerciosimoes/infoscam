@@ -18,7 +18,8 @@ export type FuncId =
   | 'safeTransferFrom1155'
   | 'safeBatchTransferFrom1155'
   | 'permit'
-  | 'permit2Approve';
+  | 'permit2Approve'
+  | 'mintQuota';
 
 const SIGNATURES: Record<FuncId, string> = {
   transfer: 'function transfer(address to, uint256 amount)',
@@ -33,6 +34,7 @@ const SIGNATURES: Record<FuncId, string> = {
   /** EIP-2612 permit submitted on-chain (the signature is already inside the call). */
   permit: 'function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s)',
   permit2Approve: 'function approve(address token, address spender, uint160 amount, uint48 expiration)',
+  mintQuota: 'function mintQuota(uint256 amount)',
 };
 
 export interface KnownFunction {

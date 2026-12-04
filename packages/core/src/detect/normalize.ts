@@ -51,13 +51,13 @@ export function normalizePixEvp(input: string): string {
 
 export function normalizeSessionCode(input: string): string | null {
   const c = input.trim().toUpperCase();
-  return /^(?:IS|PF)-\d{6}$/.test(c) ? c : null;
+  return /^IS-\d{6}$/.test(c) ? c : null;
 }
 
-/** Official communication id → "IS-C-2026-001" (accepts legacy "PF-C-..."). */
+/** Official communication id → "IS-C-2026-001". */
 export function normalizeComunicadoId(input: string): string | null {
   const c = input.trim().toUpperCase();
-  return /^(?:IS|PF)-C-\d{4}-\d{3}$/.test(c) ? c : null;
+  return /^IS-C-\d{4}-\d{3}$/.test(c) ? c : null;
 }
 
 /** Validates a CPF by its two check digits (punctuation allowed). */

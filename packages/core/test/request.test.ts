@@ -3,7 +3,7 @@ import { MAX_INPUT_CHARS, parseVerifyRequest } from '../src/request';
 
 describe('parseVerifyRequest (I/O matrix: bad request)', () => {
   it('accepts a valid body and trims it', () => {
-    expect(parseVerifyRequest('{"entrada":"  PF-482913 "}')).toEqual({ ok: true, entrada: 'PF-482913' });
+    expect(parseVerifyRequest('{"entrada":"  IS-482913 "}')).toEqual({ ok: true, entrada: 'IS-482913' });
   });
 
   it('rejects empty input', () => {

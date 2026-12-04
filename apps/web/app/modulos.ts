@@ -1,6 +1,20 @@
-/** The product narrative: five InfoScam modules across three moments. Single source for home and nav. */
+/** The product narrative: bidirectional Web2 <-> Web3 immune system for Hackathon D-10. */
 
-export const PROPOSITO = 'Transformar a confiança digital em algo verificável';
+export const PROPOSITO = 'Defesa ativa bidirecional Web2 ↔ Web3';
+
+export interface AbaPrincipal {
+  href: string;
+  num: string;
+  label: string;
+  sub: string;
+}
+
+export const ABAS_PRINCIPAIS: readonly AbaPrincipal[] = [
+  { href: '/verificar', num: '1', label: 'Isto é Oficial?', sub: 'Manifesto Ed25519 + Matriz' },
+  { href: '/carteira', num: '2', label: 'Tradutor Web3 (Lina)', sub: 'Simulador Pré-Assinatura' },
+  { href: '/laboratorio', num: '3', label: 'Laboratório & Disjuntor', sub: 'CVSS Antes/Depois + DDoS' },
+  { href: '/incidente', num: '4', label: 'Resposta 30 min & SOC', sub: 'Playbook + Sentinel' },
+];
 
 export type ModuloId = 'trust' | 'shield' | 'guardian' | 'safesign' | 'sentinel';
 
@@ -24,19 +38,19 @@ export const MOMENTOS: Momento[] = [
   {
     id: 'confiar',
     titulo: 'Antes de confiar',
-    pergunta: 'A mensagem, o link ou a carteira são reconhecidos pela instituição? Existem indícios de golpe?',
+    pergunta: 'A mensagem, o link ou a carteira são reconhecidos no manifesto assinado? Há sinais de phishing?',
     modulos: ['trust', 'shield', 'guardian'],
   },
   {
     id: 'autorizar',
     titulo: 'Antes de autorizar',
-    pergunta: 'O que acontecerá com meu dinheiro e meus ativos se eu confirmar esta transação?',
+    pergunta: 'O que acontece com meu saldo e permissões se eu assinar esta transação Web3?',
     modulos: ['safesign', 'guardian'],
   },
   {
     id: 'registrar',
     titulo: 'Antes de registrar',
-    pergunta: 'O sistema que escreve na blockchain tem controles capazes de impedir operações indevidas?',
+    pergunta: 'A API off-chain bloqueia exploits clássicos e dispara o disjuntor se sofrer ataque?',
     modulos: ['sentinel'],
   },
 ];
@@ -46,9 +60,9 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     id: 'trust',
     nome: 'InfoScam Trust',
     curto: 'Trust',
-    papel: 'Infraestrutura de confiança digital',
+    papel: 'Identidade criptográfica descentralizada (Ed25519)',
     descricao:
-      'Registro oficial da empresa com assinatura Ed25519, validade, proteção anti-rollback e revogação efetiva: domínios, CNPJ, Pix, carteiras, assessores e comunicados com selo. Seu navegador confere a assinatura sozinho.',
+      'Manifesto JSON assinado em Ed25519 com TTL, proteção anti-rollback e revogação instantânea de domínios, carteiras, chaves Pix e códigos de sessão. Implementa Incerteza Honesta (fail-closed).',
     links: [
       { href: '/oficial', label: 'Registro oficial' },
       { href: '/comunicados', label: 'Comunicados' },
@@ -58,9 +72,9 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     id: 'shield',
     nome: 'InfoScam Shield',
     curto: 'Shield',
-    papel: 'Central de proteção ao investidor',
+    papel: 'Verificador em 10 segundos e análise de risco',
     descricao:
-      'Cole a mensagem inteira: links, CNPJ, Pix, carteiras e códigos são conferidos contra o registro assinado, com sinais de golpe, denúncia em 1 clique e o que fazer agora. Na visão do analista, cruza o CNPJ que o site declara com o destinatário real do Pix.',
+      'Extrai links, carteiras, códigos, CNPJs e chaves Pix de mensagens inteiras, confere contra o manifesto assinado e cruza indícios de homóglifos, imitação de marca e engenharia social.',
     links: [
       { href: '/verificar', label: 'Verificar' },
       { href: '/investigacao', label: 'Investigação' },
@@ -72,41 +86,43 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     id: 'guardian',
     nome: 'InfoScam Guardian',
     curto: 'Guardian',
-    papel: 'Assistente de segurança (a Lina)',
+    papel: 'Firewall cognitivo determinístico (a Lina)',
     descricao:
-      'A Lina explica cada resultado em linguagem simples, usando só informações verificáveis. As frases saem de modelos fixos e testados: a autenticidade nunca depende de uma IA adivinhando.',
+      'A Lina traduz riscos e simulações Web3 para português claro (Modo Iniciante ou Avançado) com templates fixos e auditáveis — zero alucinação de LLM em runtime.',
     links: [],
   },
   safesign: {
     id: 'safesign',
     nome: 'InfoScam SafeSign',
     curto: 'SafeSign',
-    papel: 'Proteção antes da assinatura',
+    papel: 'Decodificador e simulador pré-assinatura Web3',
     descricao:
-      'Traduz a transação ou assinatura para português: o que sai da carteira, para quem e que permissão fica. Aponta aprovações ilimitadas e contratos fora do registro, na carteira de teste ou na sua carteira real (só leitura, em Ethereum, Base, Polygon, Arbitrum ou Sepolia).',
-    links: [{ href: '/carteira', label: 'Antes de assinar' }],
+      'Decodifica approve, transfer, setApprovalForAll, permit, Permit2 e mintQuota, simulando saldos e permissões Antes vs. Depois em tela dividida antes da assinatura.',
+    links: [{ href: '/carteira', label: 'Tradutor Web3' }],
   },
   sentinel: {
     id: 'sentinel',
-    nome: 'InfoScam Sentinel',
+    nome: 'InfoScam Sentinel & Lab',
     curto: 'Sentinel',
-    papel: 'Monitoramento e defesa da aplicação',
+    papel: 'Defesa ativa, Circuit Breaker e resposta em 30 min',
     descricao:
-      'Limite de requisições em toda API, log de tentativas suspeitas encadeado por hash e sem dados pessoais, abertura de incidentes por denúncia, laboratório de vulnerabilidades (Antes/Depois) e roteiro dos primeiros 30 minutos.',
+      'Laboratório interativo Antes/Depois ordenado por CVSS, logs sanitizados OWASP em cadeia SHA-256 e Disjuntor (Circuit Breaker) que revoga credenciais e aciona o roteiro de 30 min.',
     links: [
-      { href: '/sentinel', label: 'Sentinel' },
       { href: '/laboratorio', label: 'Laboratório' },
-      { href: '/incidente', label: 'Incidente' },
+      { href: '/incidente', label: 'Resposta 30 min' },
+      { href: '/sentinel', label: 'Sentinel SOC' },
     ],
   },
 };
 
-/** Nav order: modules that have pages (Guardian lives inside the Lina boxes). */
 export const NAV: ModuloId[] = ['trust', 'shield', 'safesign', 'sentinel'];
 
 /** Supporting validation and governance pages linked from the home page and footer. */
 export const ENTREGA: { href: string; label: string; descricao: string }[] = [
-  { href: '/laboratorio', label: 'Laboratório de segurança', descricao: 'validação prática de 6 vulnerabilidades antes e depois das correções na bridge off-chain' },
-  { href: '/metricas', label: 'Métricas de detecção', descricao: 'taxas de detecção, falsos positivos e análise de casos-limite sobre a base de testes' },
-  { href: '/checklist', label: 'Matriz de controles', descricao: 'rastreabilidade de arquitetura, requisitos funcionais e controles de segurança' },
+  { href: '/oficial', label: 'Registro assinado (Ed25519)', descricao: 'inspeção criptográfica no navegador e simulador de falhas' },
+  { href: '/sentinel', label: 'Monitoramento Sentinel', descricao: 'logs sanitizados em cadeia SHA-256 e limites ativos' },
+  { href: '/metricas', label: 'Matriz de acurácia', descricao: 'taxas de detecção, falsos positivos e casos-limite' },
+  { href: '/checklist', label: 'Matriz de controles', descricao: 'rastreabilidade de arquitetura, requisitos e segurança' },
+  { href: '/protocolo', label: 'Protocolo & selos', descricao: 'fluxo de verificação e comunicados oficiais' },
+  { href: '/assessor', label: 'App do assessor', descricao: 'gerador TOTP de código temporário IS-*' },
 ];

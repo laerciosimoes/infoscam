@@ -3,24 +3,28 @@ import Link from 'next/link';
 import { LinaPose } from '../lina-pose';
 import { Checklist, ModeloCard } from './checklist';
 import { AJUDA, ETAPAS, EVIDENCIAS, MODELOS, PAPEIS } from './roteiro';
+import { SimuladorCrise } from './simulador-crise';
 
-export const metadata: Metadata = { title: 'InfoScam Sentinel · Roteiro de incidente' };
+export const metadata: Metadata = { title: 'InfoScam · Aba 4: Resposta 30 min & SOC' };
 
 export default function IncidentePage() {
   return (
-    <>
-      <p className="module-tag">InfoScam Sentinel · Antes de registrar</p>
+    <div className="wide">
+      <p className="module-tag">Aba 4 · InfoScam Sentinel · Resposta a Incidentes</p>
       <div className="hero">
         <LinaPose pose="alerta" />
-        <h1>Golpe em andamento: os primeiros 30 minutos</h1>
+        <h1>Golpe ou invasão em andamento: os primeiros 30 minutos</h1>
       </div>
       <p className="muted">
-        Roteiro de resposta da empresa quando um golpe usa a sua marca. Os modelos estão prontos para copiar e completar.
-        Nada é enviado por esta página: as marcações ficam só neste navegador. Versão em texto:{' '}
+        Simulador automatizado conectado ao Circuit Breaker e roteiro passo a passo da equipe (quem assume, como
+        preservar evidências na cadeia SHA-256, como revogar o manifesto assinado e como avisar investidores em até 30
+        minutos). Versão em texto:{' '}
         <a href="https://github.com/laerciosimoes/infoscam/blob/main/docs/roteiro-30-min.md">docs/roteiro-30-min.md</a>.
       </p>
 
-      <h2>Papéis</h2>
+      <SimuladorCrise />
+
+      <h2>Papéis na sala de crise</h2>
       <div className="grid-cards">
         {PAPEIS.map((p) => (
           <div className="card" key={p.nome} style={{ margin: 0 }}>
@@ -30,10 +34,10 @@ export default function IncidentePage() {
         ))}
       </div>
 
-      <h2>Linha do tempo</h2>
+      <h2>Linha do tempo operacional (0 → 30 min)</h2>
       <Checklist etapas={ETAPAS} />
 
-      <h2>Modelos prontos</h2>
+      <h2>Modelos prontos de comunicação e derrubada</h2>
       <p className="muted">Troque o que está entre colchetes. Use só os canais oficiais para enviar.</p>
       {MODELOS.map((m) => (
         <ModeloCard key={m.id} modelo={m} />
@@ -66,9 +70,10 @@ export default function IncidentePage() {
         </table>
       </div>
       <p>
-        Veja também: <Link href="/protocolo">protocolo “Isto é oficial?”</Link>, <Link href="/comunicados">comunicados oficiais</Link>{' '}
-        e <Link href="/assessor">app do assessor</Link>.
+        Veja também: <Link href="/sentinel">Monitoramento Sentinel SOC</Link>,{' '}
+        <Link href="/protocolo">protocolo “Isto é oficial?”</Link>,{' '}
+        <Link href="/comunicados">comunicados oficiais</Link> e <Link href="/assessor">app do assessor</Link>.
       </p>
-    </>
+    </div>
   );
 }

@@ -4,7 +4,7 @@ export const IP_DESCONHECIDO = 'desconhecido';
 export interface IpTrust {
   /** Running on Vercel: the platform sets x-vercel-forwarded-for and x-real-ip itself. */
   vercel: boolean;
-  /** PEGAFRAUDE_TRUST_PROXY=1: a reverse proxy we control sets x-forwarded-for. */
+  /** INFOSCAM_TRUST_PROXY=1: a reverse proxy we control sets x-forwarded-for. */
   trustProxy: boolean;
 }
 

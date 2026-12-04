@@ -28,7 +28,7 @@ export interface ResultItem {
 
 export interface OracleOptions {
   /**
-   * Server secret for live session codes (INFOSCAM_SESSION_SECRET / PEGAFRAUDE_SESSION_SECRET).
+   * Server secret for live session codes (INFOSCAM_SESSION_SECRET).
    * Missing -> live codes are NAO_FOI_POSSIVEL_CONFIRMAR (static registry codes are still checked).
    */
   sessionSecret?: Uint8Array | null;

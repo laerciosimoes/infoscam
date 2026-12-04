@@ -1,45 +1,58 @@
 'use client';
 
-import Link from 'next/link';
-import { PAPEIS_DEMO, ROTULO_PAPEL, type PapelDemo } from '@infoscam/core/acesso';
+import { usePathname } from 'next/navigation';
+import type { PapelDemo } from '@infoscam/core/acesso';
 
 interface Props {
   papelAtual: PapelDemo;
   clerkEnabled?: boolean;
 }
 
+const MODOS: { papel: PapelDemo; label: string }[] = [
+  { papel: 'investidor', label: 'Modo Investidor' },
+  { papel: 'analista', label: 'Modo SOC / Eng.' },
+];
+
 /**
- * Header role selector: lets users switch instantly between Investidor, Assessor and
- * Analista SOC in 1 click without creating accounts or external logins.
+ * Header mode switcher: lets evaluators switch instantly between Investidor and SOC/Engenharia
+ * in 1 click without login screens or leaving the current tab.
  */
-export function AuthSlot({ papelAtual, clerkEnabled = false }: Props) {
+export function AuthSlot({ papelAtual }: Props) {
+  const pathname = usePathname() || '/';
+  const qsFor = (papel: PapelDemo) => {
+    const p = new URLSearchParams({ papel });
+    if (pathname.startsWith('/') && !pathname.startsWith('/api')) p.set('redirect_url', pathname);
+    return `/api/demo?${p.toString()}`;
+  };
+
   return (
-    <div className="auth-slot" aria-label="Perfil de demonstração">
-      <span className="muted" style={{ fontSize: '0.8rem' }}>
-        Perfil demo:
-      </span>
+    <div className="auth-slot" aria-label="Modo de visualização">
       <span className="row" style={{ gap: 6 }}>
-        {PAPEIS_DEMO.map((p) => {
-          const ativo = p === papelAtual;
+        {MODOS.map((m) => {
+          const ativo = papelAtual === m.papel || (m.papel === 'investidor' && papelAtual === 'assessor');
           return (
             <a
-              key={p}
-              href={`/api/demo?papel=${p}`}
+              key={m.papel}
+              href={qsFor(m.papel)}
               rel="nofollow"
               className={ativo ? 'auth-cta' : undefined}
               aria-current={ativo ? 'true' : undefined}
-              style={!ativo ? { fontSize: '0.82rem', padding: '3px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius)' } : { fontSize: '0.82rem' }}
+              style={
+                !ativo
+                  ? {
+                      fontSize: '0.82rem',
+                      padding: '4px 10px',
+                      border: '1px solid var(--border)',
+                      borderRadius: 'var(--radius)',
+                    }
+                  : { fontSize: '0.82rem' }
+              }
             >
-              {ROTULO_PAPEL[p]}
+              {m.label}
             </a>
           );
         })}
       </span>
-      {clerkEnabled && (
-        <Link href="/entrar" style={{ fontSize: '0.82rem' }}>
-          Conta Clerk
-        </Link>
-      )}
     </div>
   );
 }
