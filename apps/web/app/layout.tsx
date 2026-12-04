@@ -55,9 +55,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="wrap footer-compact">
           <div className="footer-compact-brand">
             <BrandMark size={24} />
-            <span className="footer-credit" style={{ margin: 0 }}>
-              Hacklab Glina · Desafio D-10
-            </span>
+            <div className="footer-compact-brand-stack">
+              <span className="footer-credit" style={{ margin: 0 }}>
+                Hacklab Glina · Desafio D-10
+              </span>
+              <span className="muted footer-compact-desc">
+                Verificação de canais de investimento, simulação de assinaturas Web3 e resposta a incidentes.
+              </span>
+            </div>
           </div>
           <nav className="footer-compact-links" aria-label="Documentação e código">
             <Link href="/protocolo">Como funciona</Link>

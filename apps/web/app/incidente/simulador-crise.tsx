@@ -13,24 +13,26 @@ const timeFmt = new Intl.DateTimeFormat('pt-BR', {
 });
 
 export function SimuladorCrise({ origem }: { origem?: string }) {
-  const { notifyContainmentChange } = useViewMode();
+  const { notifyContainmentChange, syncContainmentActive } = useViewMode();
   const [cb, setCb] = useState<CircuitBreakerSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [simulatedThisSession, setSimulatedThisSession] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  async function load() {
-    try {
-      const r = await fetch('/api/circuit-breaker', { cache: 'no-store' });
-      if (r.ok) setCb((await r.json()) as CircuitBreakerSnapshot);
-    } catch {
-      /* ignore */
-    }
-  }
-
   useEffect(() => {
-    void load();
-  }, []);
+    let cancelled = false;
+    fetch('/api/circuit-breaker', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((snap: CircuitBreakerSnapshot | null) => {
+        if (cancelled || !snap) return;
+        setCb(snap);
+        syncContainmentActive(Boolean(snap.ativo));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [syncContainmentActive]);
 
   async function acionar(acao: 'disparar_ddos' | 'restaurar') {
     setBusy(true);
@@ -49,6 +51,7 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
       const snap = (await r.json()) as CircuitBreakerSnapshot;
       setCb(snap);
       setSimulatedThisSession(acao === 'disparar_ddos');
+      syncContainmentActive(Boolean(snap.ativo));
       notifyContainmentChange(snap.canalRevogado?.value ?? 'IS-482913');
     } catch {
       setErro('Não foi possível atualizar a contenção agora.');
@@ -74,9 +77,10 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
               {origem === 'laboratorio' && <span className="chip pending">Aberto a partir do Laboratório</span>}
             </div>
             <p className="lina-lead-title">
+              <strong>Lina:</strong>{' '}
               {ativo
-                ? `Lina: O código ${targetChannel} foi suspenso pelo sistema. Confira agora o alerta que o investidor recebe.`
-                : `Lina: O código ${targetChannel} ainda consta como ativo. Consulte o código atual ou simule a contenção para revogá-lo.`}
+                ? `O código ${targetChannel} foi suspenso pelo sistema. Confira agora o alerta que o investidor recebe.`
+                : `O código ${targetChannel} ainda consta como ativo. Consulte o código atual ou simule a contenção para revogá-lo.`}
             </p>
           </div>
         </div>
@@ -102,16 +106,27 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
         {erro && <p className="error" style={{ margin: '8px 0 0' }}>{erro}</p>}
 
         <div className="row" style={{ marginTop: 12 }}>
-          <Link href={`/verificar?q=${encodeURIComponent(targetChannel)}`} className="button-link">
-            {ativo ? 'Consultar código suspenso' : 'Consultar código ativo'}
-          </Link>
-          <button type="button" className="primary" disabled={busy} onClick={() => void acionar('disparar_ddos')}>
-            {busy ? 'Executando…' : ativo ? 'Reexecutar contenção' : 'Simular contenção'}
-          </button>
-          {ativo && (
-            <button type="button" disabled={busy} onClick={() => void acionar('restaurar')}>
-              Restaurar operação normal
-            </button>
+          {ativo ? (
+            <>
+              <Link href={`/verificar?q=${encodeURIComponent(targetChannel)}`} className="button-link primary">
+                Ver o alerta que o investidor recebe →
+              </Link>
+              <button type="button" disabled={busy} onClick={() => void acionar('disparar_ddos')}>
+                {busy ? 'Executando…' : 'Reexecutar contenção'}
+              </button>
+              <button type="button" disabled={busy} onClick={() => void acionar('restaurar')}>
+                Restaurar operação normal
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href={`/verificar?q=${encodeURIComponent(targetChannel)}`} className="button-link">
+                Consultar código ativo
+              </Link>
+              <button type="button" className="primary" disabled={busy} onClick={() => void acionar('disparar_ddos')}>
+                {busy ? 'Executando…' : 'Simular contenção'}
+              </button>
+            </>
           )}
         </div>
 
@@ -151,12 +166,6 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
                 ))}
               </div>
             )}
-
-            <div className="row" style={{ marginTop: 14 }}>
-              <Link href={`/verificar?q=${encodeURIComponent(targetChannel)}`} className="button-link primary">
-                Ver o alerta que o investidor recebe →
-              </Link>
-            </div>
           </div>
         )}
       </section>

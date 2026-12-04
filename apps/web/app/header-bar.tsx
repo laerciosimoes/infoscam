@@ -54,7 +54,7 @@ function tourStepForPath(pathname: string): {
 
 export function HeaderBar() {
   const pathname = usePathname() ?? '/';
-  const { area, demoTourActive, stopDemoTour } = useViewMode();
+  const { area, demoTourStage, containmentActiveInSession, stopDemoTour } = useViewMode();
   const activeTabs = AREA_TABS[area];
   const tour = tourStepForPath(pathname);
 
@@ -105,26 +105,76 @@ export function HeaderBar() {
         </nav>
       </div>
 
-      {demoTourActive && (
+      {demoTourStage !== 'off' && (
         <div className="demo-tour-bar" role="region" aria-label="Demonstração em 4 passos">
           <div className="wrap demo-tour-inner">
-            <span className="demo-tour-status">
-              <strong>Demonstração em 4 passos:</strong> Passo {tour.step}/4 · {tour.label}
-              {tour.step === 1 && (
-                <span className="muted">
-                  {' '}
-                  — Confira canais, simule assinaturas e acompanhe a resposta a incidentes.
+            {demoTourStage === 'completed' ? (
+              <>
+                <span className="demo-tour-status">
+                  <strong>Demonstração concluída</strong>
+                  <span className="muted">
+                    {' '}
+                    — Você percorreu verificação de canais, simulação Web3, laboratório e contenção de incidente.
+                  </span>
                 </span>
-              )}
-            </span>
-            <div className="row" style={{ gap: 8 }}>
-              <Link href={tour.nextHref} className="demo-tour-next">
-                {tour.nextLabel} →
-              </Link>
-              <button type="button" className="demo-tour-close" onClick={stopDemoTour}>
-                Encerrar
-              </button>
-            </div>
+                <div className="row" style={{ gap: 8 }}>
+                  <button type="button" className="demo-tour-next" onClick={stopDemoTour}>
+                    Encerrar
+                  </button>
+                </div>
+              </>
+            ) : demoTourStage === 'final_check' ? (
+              <>
+                <span className="demo-tour-status">
+                  <strong>Demonstração em 4 passos:</strong> Última conferência
+                  <span className="muted"> — Clique em Verificar para conferir o alerta de canal revogado.</span>
+                </span>
+                <div className="row" style={{ gap: 8 }}>
+                  <button type="button" className="demo-tour-close" onClick={stopDemoTour}>
+                    Encerrar
+                  </button>
+                </div>
+              </>
+            ) : tour.step === 4 ? (
+              <>
+                <span className="demo-tour-status">
+                  <strong>Demonstração em 4 passos:</strong> Passo 4/4 · Resposta a incidentes
+                  {!containmentActiveInSession && (
+                    <span className="muted"> — Simule a contenção para conferir o efeito no investidor.</span>
+                  )}
+                </span>
+                <div className="row" style={{ gap: 8 }}>
+                  {containmentActiveInSession && (
+                    <Link href="/verificar?q=IS-482913" className="demo-tour-next">
+                      Ver o alerta que o investidor recebe →
+                    </Link>
+                  )}
+                  <button type="button" className="demo-tour-close" onClick={stopDemoTour}>
+                    Encerrar
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <span className="demo-tour-status">
+                  <strong>Demonstração em 4 passos:</strong> Passo {tour.step}/4 · {tour.label}
+                  {tour.step === 1 && (
+                    <span className="muted">
+                      {' '}
+                      — O InfoScam verifica canais, simula assinaturas Web3 e coordena a resposta a incidentes.
+                    </span>
+                  )}
+                </span>
+                <div className="row" style={{ gap: 8 }}>
+                  <Link href={tour.nextHref} className="demo-tour-next">
+                    {tour.nextLabel} →
+                  </Link>
+                  <button type="button" className="demo-tour-close" onClick={stopDemoTour}>
+                    Encerrar
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

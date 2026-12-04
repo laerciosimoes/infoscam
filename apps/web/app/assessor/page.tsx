@@ -39,8 +39,8 @@ export default function AssessorPage() {
 
       <p className="muted">
         No app oficial, o assessor da Aurora (instituição fictícia da demo) vê um código <span className="mono">IS-</span>{' '}
-        de 6 dígitos que muda a cada 5 minutos. Durante a ligação, ele lê o código e você confere em{' '}
-        <Link href="/verificar">/verificar</Link>. Se o nome do assessor aparecer como oficial, é ele mesmo.
+        de 6 dígitos que muda a cada 5 minutos. Durante a ligação, ele lê o código e você confere no{' '}
+        <Link href="/verificar">Verificador de mensagens</Link>. O código corresponde a uma sessão registrada para este assessor.
       </p>
 
       {!trusted ? (
@@ -58,7 +58,7 @@ export default function AssessorPage() {
       <ol>
         <li>Escolha um assessor fictício e copie o código mostrado (identificado como demonstração da Aurora).</li>
         <li>
-          Abra <Link href="/verificar">/verificar</Link>, cole o código no campo e clique em <strong>Verificar</strong>.
+          Abra o <Link href="/verificar">Verificador de mensagens</Link>, cole o código no campo e clique em <strong>Verificar</strong>.
         </li>
         <li>O resultado mostra o canal oficial com o nome do assessor e até quando o código vale.</li>
       </ol>

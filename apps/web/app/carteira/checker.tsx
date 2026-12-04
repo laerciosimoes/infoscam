@@ -134,12 +134,12 @@ function buildWalletLinaSummary(
     const saldoTxt = saldoRow && saldoRow.depois !== 'Sem alteração imediata' ? saldoRow.depois : null;
     const tokenSym = permEffect.ativo.split(/\s+/)[0] || 'ativos';
     if (saldoTxt) {
-      return `Lina: Seu saldo continuaria em ${saldoTxt}. Se você assinar, este endereço poderá movimentar seus ${tokenSym} até você cancelar a permissão.`;
+      return `Seu saldo continuaria em ${saldoTxt}. Se você assinar, este endereço poderá movimentar seus ${tokenSym} até você cancelar a permissão.`;
     }
-    return `Lina: Seu saldo não mudaria agora. Se você assinar, este endereço poderá movimentar seus ${tokenSym} até você cancelar a permissão.`;
+    return `Seu saldo não mudaria agora. Se você assinar, este endereço poderá movimentar seus ${tokenSym} até você cancelar a permissão.`;
   }
 
-  return `Lina: ${result.lina}`;
+  return result.lina;
 }
 
 export function WalletChecker({
@@ -507,7 +507,7 @@ export function WalletChecker({
             <LinaPose pose={linaPose} />
             <div>
               <p className="lina-lead-title">
-                Lina: Antes de assinar, eu comparo o saldo atual da carteira com o que pode mudar depois.
+                <strong>Lina:</strong> Antes de assinar, eu comparo o saldo atual da carteira com o que pode mudar depois.
               </p>
               <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>
                 Clique em <strong>Simular assinatura</strong> acima para distinguir gasto imediato de permissão futura.
@@ -540,7 +540,9 @@ export function WalletChecker({
                   <span className={`chip risk ${result.risco}`}>{RISK_LABEL[result.risco]}</span>
                   {result.fonte === 'demo' && <span className="chip pending">Carteira fictícia da demo</span>}
                 </div>
-                <p className="lina-lead-title">{linaSummary}</p>
+                <p className="lina-lead-title">
+                  <strong>Lina:</strong> {linaSummary}
+                </p>
               </div>
             </div>
 

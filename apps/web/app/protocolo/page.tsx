@@ -21,8 +21,10 @@ export default function ProtocoloPage() {
         <h1>Isto é oficial? Confira em 3 passos</h1>
       </div>
       <p className="muted">
-        Recebeu mensagem, ligação ou comunicado em nome da Aurora Investimentos? Antes de pagar, assinar ou informar
-        qualquer dado, siga estes passos. Leva menos de um minuto.
+        O <strong>InfoScam</strong> ajuda investidores a conferir mensagens, links, códigos e assinaturas Web3 antes de
+        agir, e apoia a equipe de segurança a testar correções e conter incidentes. Os exemplos desta demonstração usam a{' '}
+        <strong>Aurora Investimentos</strong>, uma instituição fictícia. Antes de pagar, assinar ou informar qualquer dado,
+        siga estes 3 passos.
       </p>
 
       <ol className="steps">
@@ -36,18 +38,19 @@ export default function ProtocoloPage() {
         <li className="card">
           <h2 className="card-title">2. Cole no verificador.</h2>
           <p>
-            Em <Link href="/verificar">/verificar</Link>, cole a mensagem inteira, o link, o CNPJ, a chave Pix, a carteira ou
-            o número do comunicado (<span className="mono">IS-C-…</span>). Só é OFICIAL o que consta no registro oficial
-            assinado da empresa e não foi revogado.
+            Abra o <Link href="/verificar">Verificador de mensagens</Link> e cole a mensagem inteira, o link, o CNPJ, a
+            chave Pix, a carteira ou o número do comunicado (<span className="mono">IS-C-…</span>). Só consta como
+            reconhecido o canal que está no registro oficial assinado da empresa e não foi revogado.
           </p>
         </li>
         <li className="card">
           <h2 className="card-title">3. Na ligação, peça o código de sessão e confira.</h2>
           <p>
             Peça ao assessor o código <span className="mono">IS-</span> de 6 dígitos que aparece no app oficial dele e
-            confira em <Link href="/verificar">/verificar</Link>. O resultado precisa mostrar OFICIAL e o nome de quem está
-            falando com você. O código muda a cada 5 minutos e funciona contra voz clonada quando vem do app oficial
-            autenticado do assessor. Veja a <Link href="/assessor">demonstração do app do assessor</Link>.
+            use <Link href="/verificar">Verificar um código de sessão</Link>. O resultado confirma que o código
+            corresponde a uma sessão registrada para esse assessor. O código muda a cada 5 minutos e ajuda contra voz
+            clonada quando vem do app oficial autenticado do assessor. Veja a{' '}
+            <Link href="/assessor">demonstração do app do assessor</Link>.
           </p>
           <p className="muted" style={{ fontSize: '0.9rem', marginBottom: 0 }}>
             Neste ambiente de demonstração, o app do assessor está aberto para simulação. Em produção, o código só aparece no app
@@ -74,11 +77,12 @@ export default function ProtocoloPage() {
 
       <h2>Como funciona o selo dos comunicados</h2>
       <p>
-        Todo comunicado oficial termina com um selo: o número <span className="mono">IS-C-AAAA-NNN</span> e o caminho{' '}
-        <span className="mono">/verificar?c=número</span>. Digite o endereço do InfoScam, abra esse caminho (ou cole o
-        número no verificador) e veja o que o comunicado oficial diz, direto do registro assinado. Se a mensagem que você
-        recebeu pede qualquer coisa que não está ali (taxa, Pix, senha, clicar num link), ela não é oficial, mesmo com o
-        número certo. Número que não existe = comunicado falso.
+        Todo comunicado oficial termina com um selo: o número <span className="mono">IS-C-AAAA-NNN</span> e o link para{' '}
+        <Link href="/comunicados">Comunicados oficiais</Link>. Para conferir, abra{' '}
+        <Link href="/verificar">Verificar um comunicado</Link>, cole o número no verificador e veja o que o comunicado
+        registrado diz. Se a mensagem que você recebeu pede qualquer coisa que não está ali (taxa, Pix, senha, clicar num
+        link), evite seguir o pedido. Se o número não aparecer na consulta: este número não consta no registro
+        consultado. Confirme pelo canal oficial.
       </p>
       <p className="card">
         <strong>Uma imagem de selo, sozinha, não prova nada.</strong> Qualquer pessoa copia um logotipo ou um selo. O que

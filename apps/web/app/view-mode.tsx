@@ -85,6 +85,8 @@ function isPrimaryTaskRoute(pathname: string, area: Area): string | null {
   return null;
 }
 
+export type DemoTourStage = 'off' | 'tour' | 'final_check' | 'completed';
+
 interface ViewModeValue {
   area: Area;
   papel: PapelDemo;
@@ -97,6 +99,10 @@ interface ViewModeValue {
   setWalletDraft: React.Dispatch<React.SetStateAction<WalletDraft | null>>;
   containmentEpoch: number;
   notifyContainmentChange: (channelCode: string) => void;
+  demoTourStage: DemoTourStage;
+  containmentActiveInSession: boolean;
+  syncContainmentActive: (active: boolean) => void;
+  completeDemoTour: () => void;
   demoTourActive: boolean;
   startDemoTour: () => void;
   stopDemoTour: () => void;
@@ -114,6 +120,10 @@ const ViewModeContext = createContext<ViewModeValue>({
   setWalletDraft: () => {},
   containmentEpoch: 0,
   notifyContainmentChange: () => {},
+  demoTourStage: 'off',
+  containmentActiveInSession: false,
+  syncContainmentActive: () => {},
+  completeDemoTour: () => {},
   demoTourActive: false,
   startDemoTour: () => {},
   stopDemoTour: () => {},
@@ -145,7 +155,10 @@ export function ViewModeProvider({
   const [verifierDraft, setVerifierDraft] = useState<VerifierDraft>(EMPTY_VERIFIER_DRAFT);
   const [walletDraft, setWalletDraft] = useState<WalletDraft | null>(null);
   const [containmentEpoch, setContainmentEpoch] = useState(0);
-  const [demoTourActive, setDemoTourActive] = useState(false);
+  const [demoTourStage, setDemoTourStage] = useState<DemoTourStage>('off');
+  const [containmentActiveInSession, setContainmentActiveInSession] = useState(false);
+  const [containmentSimulatedDuringTour, setContainmentSimulatedDuringTour] = useState(false);
+  const demoTourActive = demoTourStage !== 'off';
 
   const routeArea = areaForPathname(pathname);
   const area: Area = routeArea ?? lastArea;
@@ -162,6 +175,16 @@ export function ViewModeProvider({
       setLastRouteByArea((prev) => (prev[a] === taskRoute ? prev : { ...prev, [a]: taskRoute }));
     }
   }, [pathname]);
+
+  useEffect(() => {
+    if (
+      demoTourStage === 'tour' &&
+      containmentSimulatedDuringTour &&
+      (pathname === '/' || pathname === '/verificar')
+    ) {
+      setDemoTourStage('final_check');
+    }
+  }, [demoTourStage, containmentSimulatedDuringTour, pathname]);
 
   useEffect(() => {
     document.documentElement.dataset.mode = area;
@@ -206,8 +229,23 @@ export function ViewModeProvider({
     });
   }, []);
 
+  const syncContainmentActive = useCallback(
+    (active: boolean) => {
+      setContainmentActiveInSession(active);
+      if (active && demoTourStage === 'tour') {
+        setContainmentSimulatedDuringTour(true);
+      }
+    },
+    [demoTourStage],
+  );
+
+  const completeDemoTour = useCallback(() => {
+    setDemoTourStage((prev) => (prev === 'final_check' ? 'completed' : prev));
+  }, []);
+
   const startDemoTour = useCallback(() => {
-    setDemoTourActive(true);
+    setDemoTourStage('tour');
+    setContainmentSimulatedDuringTour(false);
     if (pathname !== '/' && pathname !== '/verificar') {
       setLastArea('investidor');
       syncCookie('investidor');
@@ -216,7 +254,8 @@ export function ViewModeProvider({
   }, [pathname, router, syncCookie]);
 
   const stopDemoTour = useCallback(() => {
-    setDemoTourActive(false);
+    setDemoTourStage('off');
+    setContainmentSimulatedDuringTour(false);
   }, []);
 
   return (
@@ -233,6 +272,10 @@ export function ViewModeProvider({
         setWalletDraft,
         containmentEpoch,
         notifyContainmentChange,
+        demoTourStage,
+        containmentActiveInSession,
+        syncContainmentActive,
+        completeDemoTour,
         demoTourActive,
         startDemoTour,
         stopDemoTour,

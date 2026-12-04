@@ -95,7 +95,7 @@ function formatReadableDate(iso: string): string {
 }
 
 export function LabPanel({ initial }: { initial: LabReport }) {
-  const { notifyContainmentChange, demoTourActive, startDemoTour } = useViewMode();
+  const { notifyContainmentChange, syncContainmentActive, demoTourActive, startDemoTour } = useViewMode();
   const [report, setReport] = useState<LabReport>(initial);
   const [selectedId, setSelectedId] = useState<LabFindingSpec['id']>(initial.cenarios[0]?.spec.id ?? 'LAB-02');
   const [singleResult, setSingleResult] = useState<LabSingleExecutionResult | null>(null);
@@ -110,10 +110,14 @@ export function LabPanel({ initial }: { initial: LabReport }) {
     fetch('/api/circuit-breaker', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((snap) => {
-        if (snap && typeof snap.ativo === 'boolean') setCb(snap as CircuitBreakerSnapshot);
+        if (snap && typeof snap.ativo === 'boolean') {
+          const parsed = snap as CircuitBreakerSnapshot;
+          setCb(parsed);
+          syncContainmentActive(Boolean(parsed.ativo));
+        }
       })
       .catch(() => {});
-  }, []);
+  }, [syncContainmentActive]);
 
   async function executarBateria() {
     setBusy('suite');
@@ -175,6 +179,7 @@ export function LabPanel({ initial }: { initial: LabReport }) {
       }
       const snap = data as CircuitBreakerSnapshot;
       setCb(snap);
+      syncContainmentActive(Boolean(snap.ativo));
       notifyContainmentChange(snap.canalRevogado?.value ?? 'IS-482913');
     } catch {
       setErroCb('Não foi possível atualizar o estado de contenção.');
@@ -218,7 +223,7 @@ export function LabPanel({ initial }: { initial: LabReport }) {
           <div>
             {!activeResult && !erroSessao && (
               <p className="lina-lead-title">
-                Lina: Escolha um caso para comparar o que acontecia antes e depois da correção.
+                <strong>Lina:</strong> Escolha um caso para comparar o que acontecia antes e depois da correção.
               </p>
             )}
 
@@ -227,7 +232,9 @@ export function LabPanel({ initial }: { initial: LabReport }) {
                 <div className="row" style={{ marginBottom: 6 }}>
                   <span className="chip fail session-badge">Resultado desta sessão · Indisponível</span>
                 </div>
-                <p className="lina-lead-title">Lina: Não foi possível concluir a execução nesta sessão.</p>
+                <p className="lina-lead-title">
+                  <strong>Lina:</strong> Não foi possível concluir a execução nesta sessão.
+                </p>
                 <p className="error" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>{erroSessao}</p>
               </>
             )}
@@ -243,11 +250,11 @@ export function LabPanel({ initial }: { initial: LabReport }) {
                   )}
                 </div>
                 <p className="lina-lead-title">
+                  <strong>Lina:</strong>{' '}
                   {activeResult.explorado
-                    ? 'Lina: Na simulação vulnerável desta sessão, a falha permitiu expor os dados ou burlar o controle.'
-                    : 'Lina: Neste cenário, o teste desta sessão confirmou a correção.'}
+                    ? 'Na simulação vulnerável desta sessão, a falha permitiu expor os dados ou burlar o controle.'
+                    : 'Neste cenário, o teste desta sessão confirmou a correção. O detalhe completo aparece abaixo.'}
                 </p>
-                <p style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>{activeResult.resumo}</p>
               </>
             )}
           </div>

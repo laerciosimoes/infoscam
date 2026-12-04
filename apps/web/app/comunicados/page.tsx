@@ -16,13 +16,14 @@ export default function ComunicadosPage() {
       <p className="module-tag">InfoScam Trust · Antes de confiar</p>
       <h1>Comunicados oficiais</h1>
       <p className="muted">
-        Estes são os comunicados que constam no registro oficial assinado. Cada um tem um selo com o número{' '}
-        <span className="mono">IS-C-…</span>. Para conferir um comunicado que você recebeu, digite o endereço do
-        InfoScam e cole o número em <Link href="/verificar">/verificar</Link>.
+        Estes são os comunicados publicados no registro assinado da <strong>Aurora Investimentos</strong> (instituição
+        fictícia da demonstração). Cada um tem um selo com o número <span className="mono">IS-C-…</span>. Para conferir
+        um comunicado que você recebeu, abra <Link href="/verificar">Verificar um comunicado</Link> e cole o número.
       </p>
       <p className="card">
         <strong>Uma imagem de selo, sozinha, não prova nada.</strong> Só vale a conferência do número no InfoScam: o texto
-        que aparece lá é o oficial. Número que não existe = comunicado falso.
+        que aparece lá é o oficial. Se o número não aparecer na consulta: este número não consta no registro consultado.
+        Confirme pelo canal oficial.
       </p>
       {!reg ? (
         <p className="card">
@@ -31,8 +32,7 @@ export default function ComunicadosPage() {
         </p>
       ) : reg.comunicados.length === 0 ? (
         <p className="card">
-          Nenhum comunicado consta no registro oficial agora. Qualquer mensagem com um número <span className="mono">IS-C-…</span>{' '}
-          é falsa até aparecer aqui.
+          Nenhum comunicado consta no registro consultado agora. Confirme pelo canal oficial.
         </p>
       ) : (
         reg.comunicados.map((c) => (
@@ -58,7 +58,7 @@ export default function ComunicadosPage() {
         ))
       )}
       <p className="muted">
-        Teste com um número falso: <Link href={sealPath('IS-C-2026-999')}>{sealPath('IS-C-2026-999')}</Link>
+        Teste com um número fora do registro: <Link href={sealPath('IS-C-2026-999')}>Verificar comunicado IS-C-2026-999</Link>
       </p>
     </>
   );

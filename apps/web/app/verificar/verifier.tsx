@@ -265,6 +265,8 @@ interface VerifierGuidance {
   indicio: string;
   proximoPasso: string;
   imitationLink?: string;
+  showReport: boolean;
+  showOfficialChannelsLink?: boolean;
 }
 
 function clarifySignalOrigin(reason: string, result: PublicAnalysis): string {
@@ -322,13 +324,15 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       pose: 'alerta',
       tone: 'perigo',
       canalResumo: 'Canal revogado',
-      tituloEstado: 'Lina: Este canal foi desativado. Consulte os canais ativos.',
+      tituloEstado: 'Este canal foi desativado. Consulte os canais ativos.',
       indicio:
         motivosItens.length > 0
           ? capitalize(motivosItens[0]!) + '.'
           : 'Este item consta na lista de revogações do registro assinado.',
-      proximoPasso: 'Não interaja nem envie valores. Confira os canais ativos publicados no registro oficial.',
+      proximoPasso: 'Não interaja nem envie valores. Consulte os canais ativos no registro oficial.',
       imitationLink: imitation?.valor,
+      showReport: true,
+      showOfficialChannelsLink: true,
     };
   }
 
@@ -338,12 +342,13 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       pose: 'alerta',
       tone: 'perigo',
       canalResumo: 'Link reconhecido · Pedido suspeito',
-      tituloEstado: 'Lina: O endereço consta no registro, mas a mensagem pede sua senha. Não envie a senha.',
+      tituloEstado: 'O endereço consta no registro, mas a mensagem pede sua senha. Não envie a senha.',
       indicio:
         motivosUnicos.length > 0
           ? capitalize(motivosUnicos.join('; ')) + '.'
           : 'Instituições não solicitam senha nem palavras de recuperação por mensagem.',
       proximoPasso: 'Não responda à mensagem e acesse diretamente o canal oficial digitando o endereço no navegador.',
+      showReport: true,
     };
   }
 
@@ -353,9 +358,11 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       pose: 'pensando',
       tone: 'atencao',
       canalResumo: 'Consulta indisponível',
-      tituloEstado: 'Lina: Não consegui confirmar este canal.',
+      tituloEstado: 'Não consegui confirmar este canal.',
       indicio: `Causa observada: ${causaIndisponivel}`,
-      proximoPasso: 'Não faça pagamentos com base nesta consulta. Confirme diretamente pelo aplicativo ou telefone oficial.',
+      proximoPasso:
+        'Confirme por um canal que você já conhece (aplicativo oficial ou telefone já salvo) antes de fazer pagamentos ou enviar dados.',
+      showReport: pedeSenhaOuSeed,
     };
   }
 
@@ -371,10 +378,10 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       const fullCmp = diffParts.map((p) => p.text).join('');
       const diffText = diffParts.filter((p) => p.diff).map((p) => p.text).join('');
       const tituloImitacao = hasHomoglyph
-        ? 'Lina: O endereço recebido usa caracteres parecidos com o domínio oficial e não consta no registro da Aurora. Evite usar esse link e procure a instituição por um canal que você já conhece.'
+        ? 'O endereço recebido usa caracteres parecidos com o domínio oficial e não consta no registro da Aurora. Evite usar esse link e procure a instituição por um canal que você já conhece.'
         : diffText && diffText !== fullCmp
-          ? `Lina: O endereço recebido inclui “${diffText}” e não consta no registro da Aurora. Evite usar esse link e procure a instituição por um canal que você já conhece.`
-          : 'Lina: O endereço recebido não consta no registro da Aurora. Evite usar esse link e procure a instituição por um canal que você já conhece.';
+          ? `O endereço recebido inclui “${diffText}” e não consta no registro da Aurora. Evite usar esse link e procure a instituição por um canal que você já conhece.`
+          : 'O endereço recebido não consta no registro da Aurora. Evite usar esse link e procure a instituição por um canal que você já conhece.';
       return {
         pose: result.geral.risco === 'perigo' ? 'alerta' : 'pensando',
         tone: result.geral.risco === 'perigo' ? 'perigo' : 'atencao',
@@ -383,6 +390,7 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
         indicio: ind,
         proximoPasso: 'Procure a instituição por um aplicativo ou endereço que você já utiliza, sem clicar no link recebido.',
         imitationLink: imitation.valor,
+        showReport: result.geral.risco !== 'baixo',
       };
     }
 
@@ -390,9 +398,10 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       pose: result.geral.risco === 'perigo' ? 'alerta' : 'pensando',
       tone: result.geral.risco === 'perigo' ? 'perigo' : 'atencao',
       canalResumo: result.geral.risco === 'perigo' ? 'Não reconhecido · Indício de risco' : 'Não reconhecido no registro',
-      tituloEstado: 'Lina: Não encontrei este endereço no registro consultado. Confirme pelo canal oficial antes de continuar.',
+      tituloEstado: 'Não encontrei este endereço no registro consultado. Confirme pelo canal oficial antes de continuar.',
       indicio: ind,
       proximoPasso: 'Não estar no registro impede confirmação automática; confirme pelo canal oficial antes de responder ou pagar.',
+      showReport: result.geral.risco !== 'baixo',
     };
   }
 
@@ -403,9 +412,10 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
         pose: 'alerta',
         tone: 'atencao',
         canalResumo: 'Reconhecido com alerta no texto',
-        tituloEstado: 'Lina: Este endereço consta no registro da Aurora usado na demonstração.',
+        tituloEstado: 'Este endereço consta no registro da Aurora usado na demonstração.',
         indicio: capitalize(motivosUnicos.join('; ') || result.geral.lina) + '.',
         proximoPasso: 'Valide o pedido diretamente dentro do canal oficial antes de agir.',
+        showReport: true,
       };
     }
 
@@ -413,9 +423,10 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       pose: 'explicando',
       tone: 'baixo',
       canalResumo: 'Reconhecido no registro',
-      tituloEstado: 'Lina: Este endereço consta no registro da Aurora usado na demonstração.',
+      tituloEstado: 'Este endereço consta no registro da Aurora usado na demonstração.',
       indicio: 'Assinatura digital do registro conferida sem sinais de pedido suspeito na mensagem.',
       proximoPasso: 'Mesmo em canais reconhecidos, nunca compartilhe senha nem palavras de recuperação.',
+      showReport: false,
     };
   }
 
@@ -423,9 +434,10 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
     pose: 'pensando',
     tone: result.geral.risco,
     canalResumo: 'Sem identificador verificável',
-    tituloEstado: 'Lina: Não consegui confirmar este canal.',
+    tituloEstado: 'Não consegui confirmar este canal.',
     indicio: 'Nenhum link, carteira, chave Pix, CNPJ ou código verificável foi encontrado na mensagem.',
     proximoPasso: 'Cole a mensagem completa com o endereço ou código recebido e clique em Verificar.',
+    showReport: false,
   };
 }
 
@@ -436,7 +448,7 @@ function StatusIcon({ tone }: { tone: 'baixo' | 'atencao' | 'perigo' }) {
 }
 
 export function Verifier({ inicial }: { inicial?: string } = {}) {
-  const { verifierDraft, setVerifierDraft, containmentEpoch, demoTourActive, startDemoTour } = useViewMode();
+  const { verifierDraft, setVerifierDraft, containmentEpoch, demoTourActive, demoTourStage, completeDemoTour, startDemoTour } = useViewMode();
 
   // If `inicial` (?q= or ?c=) is passed (e.g. from "Ver o que aparece para o investidor"), it takes priority.
   const hasInitialParam = Boolean(inicial);
@@ -599,6 +611,9 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
       const ms = Math.round(performance.now() - t0);
       setResult(typedResult);
       setFeito({ em: doneAt, ms });
+      if (demoTourStage === 'final_check') {
+        completeDemoTour();
+      }
       setVerifierDraft((prev) => ({
         ...prev,
         entrada: text,
@@ -672,8 +687,8 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
             <LinaPose pose="ola" />
             <div>
               <p className="lina-lead-title">
-                Lina: Oi! Eu sou a Lina, sua assistente virtual no InfoScam. Cole a mensagem que você recebeu ou escolha
-                um exemplo. Vou conferir os links e códigos que aparecem nela e explicar o que encontrei.
+                <strong>Lina:</strong> Oi! Eu sou a Lina, sua assistente virtual no InfoScam. Cole a mensagem que você
+                recebeu ou escolha um exemplo. Vou conferir os links e códigos que aparecem nela e explicar o que encontrei.
               </p>
             </div>
           </div>
@@ -698,7 +713,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
           </div>
 
           <p className="muted" style={{ margin: '0 0 10px', fontSize: '0.84rem' }}>
-            Os exemplos usam dados da Aurora Investimentos, uma instituição fictícia.
+            Os exemplos da Aurora usam uma instituição fictícia.
           </p>
           {(selectedExampleLabel || simularRegistro) && (
             <p className="selected-example-line" style={{ marginBottom: 10 }}>
@@ -713,53 +728,64 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
 
           {examplesOpen && (
             <div id="exemplos-painel" className="example-picker" role="region" aria-label="Exemplos prontos para preencher o campo">
-              <div className="entrada-head" style={{ marginBottom: 8 }}>
-                <span className="muted" style={{ fontSize: '0.84rem' }}>
-                  <strong>Exemplos fictícios da Aurora</strong> (clique para preencher e depois clique em Verificar):
-                </span>
-                <select
-                  aria-label="Mais exemplos"
-                  className="exemplo-select"
-                  value={selectedExtra}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    const found = ALL_SELECT_EXAMPLES.find((ex) => ex.id === id);
-                    if (!found) {
-                      setSelectedExtra('');
-                      return;
-                    }
-                    applyExample(found, true);
-                  }}
-                >
-                  <option value="">Mais exemplos ({ALL_SELECT_EXAMPLES.length})</option>
-                  <optgroup label="Exemplos fictícios da Aurora">
-                    {EXTRA_MANIFESTO.map((ex) => (
-                      <option key={ex.id} value={ex.id}>
-                        {ex.label}
-                      </option>
-                    ))}
-                    {EXTRA_MESSAGES.map((ex) => (
-                      <option key={ex.id} value={ex.id}>
-                        {ex.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Consultas a dados públicos (RDAP e CNPJ)">
-                    {REAL_EXAMPLES.map((ex) => (
-                      <option key={ex.id} value={ex.id}>
-                        {ex.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
+              <div className="example-picker-group">
+                <div className="entrada-head" style={{ marginBottom: 2 }}>
+                  <p className="example-picker-title">Cenários da demonstração (Aurora Investimentos, fictícia)</p>
+                  <select
+                    aria-label="Mais exemplos"
+                    className="exemplo-select"
+                    value={selectedExtra}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      const found = ALL_SELECT_EXAMPLES.find((ex) => ex.id === id);
+                      if (!found) {
+                        setSelectedExtra('');
+                        return;
+                      }
+                      applyExample(found, true);
+                    }}
+                  >
+                    <option value="">Mais exemplos ({ALL_SELECT_EXAMPLES.length})</option>
+                    <optgroup label="Cenários da demonstração">
+                      {EXTRA_MANIFESTO.map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          {ex.label}
+                        </option>
+                      ))}
+                      {EXTRA_MESSAGES.map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          {ex.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Consultas a dados públicos">
+                      {REAL_EXAMPLES.map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          {ex.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div className="row examples">
+                  {FEATURED_EXAMPLES.map((ex) => (
+                    <button key={ex.id} type="button" onClick={() => applyExample(ex, false)}>
+                      {ex.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="row examples">
-                {FEATURED_EXAMPLES.map((ex) => (
-                  <button key={ex.id} type="button" onClick={() => applyExample(ex, false)}>
-                    {ex.label}
-                  </button>
-                ))}
+              <div className="example-picker-group">
+                <p className="example-picker-title">Consultas a dados públicos (RDAP e CNPJ ao vivo)</p>
+                <div className="row examples">
+                  {REAL_EXAMPLES.map((ex) => (
+                    <button key={ex.id} type="button" onClick={() => applyExample(ex, false)}>
+                      {ex.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -840,7 +866,9 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                   </span>
                   {result.ficticio && <span className="chip pending">Exemplo fictício da Aurora</span>}
                 </div>
-                <p className="lina-lead-title">{guidance.tituloEstado}</p>
+                <p className="lina-lead-title">
+                  <strong>Lina:</strong> {guidance.tituloEstado}
+                </p>
                 <dl className="lina-steps-dl">
                   <div>
                     <dt>Indício encontrado</dt>
@@ -901,7 +929,26 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                   </div>
                 )}
 
-                {result.geral.risco !== 'baixo' && (
+                {guidance.showOfficialChannelsLink && (
+                  <div className="row" style={{ marginTop: 12 }}>
+                    <Link href="/oficial" className="button-link">
+                      Consultar canais ativos →
+                    </Link>
+                  </div>
+                )}
+
+                {!guidance.showReport &&
+                  result.itens.some((i) => !i.revogado && i.veredito === 'NAO_FOI_POSSIVEL_CONFIRMAR') && (
+                    <div className="subpanel" style={{ marginTop: 12, borderLeft: '3px solid var(--warning)' }}>
+                      <strong>Confirme por um canal que você já conhece</strong>
+                      <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.88rem' }}>
+                        A indisponibilidade ou o vencimento do registro impede a confirmação automática, mas por si só não indica
+                        fraude na mensagem.
+                      </p>
+                    </div>
+                  )}
+
+                {guidance.showReport && (
                   <div style={{ marginTop: 12 }}>
                     <ReportButton
                       origem="verificar"
