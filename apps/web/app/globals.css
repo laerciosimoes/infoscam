@@ -1416,6 +1416,16 @@ table.sim tr.changed td:last-child {
   min-height: 1.3em;
 }
 
+.inv-cenario-nota {
+  margin: 4px 0 12px;
+  color: var(--primary-text);
+}
+
+.inv-cenario-nota:empty {
+  min-height: 0;
+  margin-bottom: 8px;
+}
+
 .split-screen {
   display: grid;
   gap: 20px;
