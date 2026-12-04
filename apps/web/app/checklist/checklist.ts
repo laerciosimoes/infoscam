@@ -48,7 +48,7 @@ export const SECOES: Secao[] = [
         titulo: '3. Laboratório de segurança: 6 vulnerabilidades reproduzidas, corrigidas e validadas antes/depois na bridge off-chain',
         status: 'feito',
         href: '/laboratorio',
-        evidencia: 'InfoScam Security Lab (packages/security-lab): 6 vulnerabilidades (LAB-01..LAB-06) na cópia isolada Aurora Ledger Bridge reproduzidas antes e bloqueadas depois com testes Vitest e execução ao vivo em /laboratorio. Complemento com aplicação real de terceiros: OWASP Juice Shop v19.2.1 (MIT), só em 127.0.0.1, com 4 falhas (IDOR, SQLi no login, sessão sem prazo e token sem assinatura, chave privada no código) exploradas antes e bloqueadas depois por pnpm lab (docs/laboratorio.md).',
+        evidencia: 'Na demo pública (/laboratorio), simulação didática estritamente em memória sobre dados sintéticos (Aurora Ledger Bridge, 6 falhas LAB-01..LAB-06, sem expor sistema real na internet). Em complemento exclusivamente local (127.0.0.1 via pnpm lab, item 4.5), aplicação de treino substituta OWASP Juice Shop v19.2.1 (MIT) com 4 falhas (IDOR, SQLi no login, sessão sem prazo/alg:none, chave privada no código) exploradas antes e bloqueadas depois (docs/laboratorio.md).',
       },
       {
         id: 'fase-4',
@@ -209,14 +209,15 @@ export const SECOES: Secao[] = [
       },
       {
         id: 'entrega-licencas',
-        titulo: 'Licenciamento permissivo (MIT, sem dependências copyleft) + arquivo LICENSE na raiz',
+        titulo: 'Licenciamento permissivo (MIT, zero copyleft no runtime/bundle) + arquivo LICENSE e tabela de dev tools',
         status: 'feito',
         href: blob('LICENSE'),
+        evidencia: 'Todas as dependências de produção são permissivas (MIT/Apache-2.0/BSD/ISC/0BSD/SIL OFL), com sharp bloqueado em pnpm-workspace.yaml. Ferramentas usadas apenas em dev/testes locais (incluindo vitest/vite com lightningcss MPL-2.0) não integram o bundle e estão declaradas no README.',
       },
       {
         id: 'entrega-ia',
         titulo: 'Transparência e uso supervisionado de IA declarados no README',
-        evidencia: 'Ferramentas nomeadas no README (Claude Code e ChatGPT), com o uso de cada uma; o produto não usa IA em tempo de execução.',
+        evidencia: 'Ferramentas nomeadas no README (Claude Code da Anthropic, ChatGPT da OpenAI e Google Antigravity / Gemini do Google), com finalidade de cada uma e conformidade com os termos de uso (item 9.4); o produto não usa IA em tempo de execução.',
         status: 'feito',
         href: `${blob('README.md')}#declaração-de-uso-de-ia`,
       },
