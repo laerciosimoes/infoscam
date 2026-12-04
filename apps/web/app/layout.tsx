@@ -121,7 +121,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang="pt-BR"
-      data-mode={papelAtual === 'analista' ? 'soc' : 'investidor'}
+      data-mode={papelAtual === 'analista' ? 'equipe' : 'investidor'}
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
       <body>

@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Terminal } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { AuthSlot } from './auth-slot';
 import { BrandMark } from './brand-mark';
-import { ABAS_PRINCIPAIS } from './modulos';
+import { AREA_TABS } from './modulos';
 import { useViewMode } from './view-mode';
 
 function isTabActive(pathname: string, href: string): boolean {
@@ -15,9 +15,49 @@ function isTabActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function tourStepForPath(pathname: string): {
+  step: number;
+  label: string;
+  nextHref: string;
+  nextLabel: string;
+} {
+  if (pathname === '/carteira') {
+    return {
+      step: 2,
+      label: 'Simular assinatura',
+      nextHref: '/laboratorio',
+      nextLabel: 'Continuar a demonstração',
+    };
+  }
+  if (pathname === '/laboratorio') {
+    return {
+      step: 3,
+      label: 'Laboratório',
+      nextHref: '/incidente?origem=laboratorio',
+      nextLabel: 'Continuar a demonstração',
+    };
+  }
+  if (pathname === '/incidente') {
+    return {
+      step: 4,
+      label: 'Resposta a incidentes',
+      nextHref: '/verificar?q=IS-482913',
+      nextLabel: 'Continuar a demonstração',
+    };
+  }
+  return {
+    step: 1,
+    label: 'Verificar mensagem',
+    nextHref: '/carteira',
+    nextLabel: 'Continuar a demonstração',
+  };
+}
+
 export function HeaderBar() {
   const pathname = usePathname() ?? '/';
-  const { isSoc, setPapel } = useViewMode();
+  const { area, demoTourActive, stopDemoTour } = useViewMode();
+  const activeTabs = AREA_TABS[area];
+  const tour = tourStepForPath(pathname);
 
   return (
     <header className="site no-print">
@@ -27,8 +67,8 @@ export function HeaderBar() {
             <BrandMark size={28} />
           </Link>
 
-          <nav className="primary-nav" aria-label="Percursos principais">
-            {ABAS_PRINCIPAIS.map((aba) => {
+          <nav className="primary-nav" aria-label={area === 'equipe' ? 'Tarefas da equipe de segurança' : 'Tarefas do investidor'}>
+            {activeTabs.map((aba) => {
               const active = isTabActive(pathname, aba.href);
               return (
                 <Link
@@ -38,7 +78,6 @@ export function HeaderBar() {
                   aria-current={active ? 'page' : undefined}
                   title={aba.sub}
                 >
-                  <span className="tab-num" aria-hidden="true">{aba.num}</span>
                   {aba.label}
                 </Link>
               );
@@ -50,8 +89,8 @@ export function HeaderBar() {
           </div>
         </div>
 
-        <nav className="mobile-tabs-2x2" aria-label="Percursos no celular">
-          {ABAS_PRINCIPAIS.map((aba) => {
+        <nav className="mobile-tabs-1x2" aria-label={area === 'equipe' ? 'Tarefas da equipe no celular' : 'Tarefas do investidor no celular'}>
+          {activeTabs.map((aba) => {
             const active = isTabActive(pathname, aba.href);
             return (
               <Link
@@ -60,7 +99,6 @@ export function HeaderBar() {
                 className={`mobile-tab-item${active ? ' is-active' : ''}`}
                 aria-current={active ? 'page' : undefined}
               >
-                <span className="tab-num" aria-hidden="true">{aba.num}</span>
                 {aba.label}
               </Link>
             );
@@ -68,22 +106,33 @@ export function HeaderBar() {
         </nav>
       </div>
 
-      {isSoc && (
+      {area === 'equipe' && (
         <div className="soc-banner" role="status">
           <div className="wrap soc-banner-inner">
             <span className="soc-banner-text">
-              <Terminal size={14} aria-hidden="true" />
+              <Shield size={14} aria-hidden="true" />
               <span>
-                <strong>Modo SOC e Engenharia ativo</strong> · Assinaturas Ed25519, ABI, CVSS e logs técnicos expandidos
+                <strong>Equipe de segurança</strong> · SOC e Engenharia (área de trabalho da demonstração)
               </span>
             </span>
-            <button
-              type="button"
-              className="soc-banner-exit"
-              onClick={() => setPapel('investidor')}
-            >
-              Voltar ao modo Investidor
-            </button>
+          </div>
+        </div>
+      )}
+
+      {demoTourActive && (
+        <div className="demo-tour-bar" role="region" aria-label="Demonstração em 4 passos">
+          <div className="wrap demo-tour-inner">
+            <span className="demo-tour-status">
+              <strong>Demonstração em 4 passos:</strong> Passo {tour.step}/4 · {tour.label}
+            </span>
+            <div className="row" style={{ gap: 8 }}>
+              <Link href={tour.nextHref} className="demo-tour-next">
+                {tour.nextLabel} →
+              </Link>
+              <button type="button" className="demo-tour-close" onClick={stopDemoTour}>
+                Encerrar
+              </button>
+            </div>
           </div>
         </div>
       )}

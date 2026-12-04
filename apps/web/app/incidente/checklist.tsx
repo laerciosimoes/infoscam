@@ -1,30 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CopyButton } from '../copy-button';
 import { useViewMode } from '../view-mode';
 import type { Etapa, Modelo, Papel } from './roteiro';
 
-interface TimelineMeta {
-  faixaLabel: string;
-  tituloGuia: string;
+interface StageTitle {
+  tituloCompleto: string;
   defaultOpen?: boolean;
 }
 
-const META_BY_STAGE: Record<string, TimelineMeta> = {
+const STAGE_TITLES: Record<string, StageTitle> = {
   e1: {
-    faixaLabel: '0–5 min',
-    tituloGuia: 'Detectar e conter',
+    tituloCompleto: '0–5 min · Detectar e conter',
     defaultOpen: true,
   },
   e2: {
-    faixaLabel: '5–15 min',
-    tituloGuia: 'Revogar e preservar evidências',
+    tituloCompleto: '5–15 min · Revogar e preservar evidências',
   },
   e3: {
-    faixaLabel: '15–30 min',
-    tituloGuia: 'Avisar investidores',
+    tituloCompleto: '15–30 min · Avisar investidores e conferir o alerta',
   },
 };
 
@@ -41,14 +37,9 @@ export function IncidentTimeline({
   evidencias: string[];
   ajuda: { passo: string; como: string }[];
 }) {
-  const { isSoc } = useViewMode();
+  const { demoTourActive, startDemoTour } = useViewMode();
   const [feitos, setFeitos] = useState<Set<string>>(() => new Set());
-  const [openStages, setOpenStages] = useState<Record<string, boolean>>({ e1: true, e2: isSoc, e3: isSoc, roles: isSoc });
   const total = etapas.reduce((n, e) => n + e.passos.length, 0);
-
-  useEffect(() => {
-    setOpenStages({ e1: true, e2: isSoc, e3: isSoc, roles: isSoc });
-  }, [isSoc]);
 
   const toggle = (id: string) =>
     setFeitos((prev) => {
@@ -70,15 +61,15 @@ export function IncidentTimeline({
         <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
           <div>
             <h2 id="timeline-heading" style={{ margin: 0 }}>
-              Linha do tempo em três etapas
+              Roteiro dos primeiros 30 minutos
             </h2>
             <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.84rem' }}>
-              Tarefas manuais da equipe de resposta (independentes dos eventos automáticos do sistema)
+              Marcações manuais do operador (distintas dos eventos confirmados automaticamente pelo sistema acima)
             </p>
           </div>
           <div className="row">
             <span className="chip mod" aria-live="polite">
-              Checklist do operador: {feitos.size} de {total} marcadas manualmente
+              Marcação manual: {feitos.size} de {total} tarefas
             </span>
             {feitos.size > 0 && (
               <button type="button" onClick={() => setFeitos(new Set())}>
@@ -89,32 +80,26 @@ export function IncidentTimeline({
         </div>
 
         {etapas.map((e) => {
-          const meta = META_BY_STAGE[e.id] ?? { faixaLabel: e.faixa, tituloGuia: e.titulo };
+          const meta = STAGE_TITLES[e.id] ?? { tituloCompleto: `${e.faixa} · ${e.titulo}` };
           const stageModels = modelosPorEtapa[e.id] ?? [];
           const stageHelp = ajuda.filter((a) => a.passo.startsWith(e.faixa));
-          const isOpen = Boolean(openStages[e.id]);
           const doneInStage = e.passos.filter((p) => feitos.has(p.id)).length;
 
           return (
-            <details
-              className="card disclosure"
-              key={e.id}
-              open={isOpen}
-              onToggle={(ev) => {
-                const open = ev.currentTarget.open;
-                setOpenStages((prev) => ({ ...prev, [e.id]: open }));
-              }}
-            >
+            <details className="card disclosure" key={e.id} open={Boolean(meta.defaultOpen)}>
               <summary>
                 <span className="row" style={{ gap: 10 }}>
-                  <span className="chip pending">{meta.faixaLabel}</span>
-                  <span>{meta.tituloGuia}</span>
+                  <span>{meta.tituloCompleto}</span>
                   <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 400 }}>
-                    ({doneInStage}/{e.passos.length} tarefas do operador)
+                    ({doneInStage}/{e.passos.length} tarefas manuais)
                   </span>
                 </span>
               </summary>
               <div className="disclosure-body">
+                <p className="muted" style={{ margin: '0 0 10px', fontSize: '0.86rem' }}>
+                  <strong>{meta.tituloCompleto}</strong>
+                </p>
+
                 <ul className="checklist" style={{ marginTop: 0 }}>
                   {e.passos.map((p) => (
                     <li key={p.id}>
@@ -171,14 +156,7 @@ export function IncidentTimeline({
         })}
       </section>
 
-      <details
-        className="card disclosure"
-        open={Boolean(openStages.roles)}
-        onToggle={(ev) => {
-          const open = ev.currentTarget.open;
-          setOpenStages((prev) => ({ ...prev, roles: open }));
-        }}
-      >
+      <details className="card disclosure">
         <summary>Papéis na sala de crise e registros operacionais</summary>
         <div className="disclosure-body">
           <div className="grid-cards">
@@ -190,9 +168,6 @@ export function IncidentTimeline({
             ))}
           </div>
           <div className="row" style={{ marginTop: 14 }}>
-            <Link href="/verificar?q=IS-482913" className="button-link">
-              Consultar estado atual (IS-482913) →
-            </Link>
             <Link href="/sentinel">Monitoramento Sentinel →</Link>
             <a
               href="https://github.com/laerciosimoes/infoscam/blob/main/docs/roteiro-30-min.md"
@@ -205,17 +180,28 @@ export function IncidentTimeline({
         </div>
       </details>
 
-      <aside className="journey-next" aria-label="Fechar o ciclo da demonstração">
-        <div>
-          <p className="journey-next-kicker">Fechar o ciclo · 04 → 01</p>
-          <p className="journey-next-desc">
-            Após simular a contenção acima, abra o Verificador com o código preenchido e confira a mudança de estado.
-          </p>
+      <div className="card" style={{ marginTop: 18 }}>
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <div>
+            <strong>Conferir efeito na visão do investidor</strong>
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.88rem' }}>
+              Abre o verificador com o código IS-482913 preenchido e aguarda você clicar em Verificar.
+            </p>
+          </div>
+          <Link href="/verificar?q=IS-482913" className="button-link primary">
+            Ver o que aparece para o investidor →
+          </Link>
         </div>
-        <Link href="/verificar?q=IS-482913" className="button-link primary">
-          Conferir IS-482913 no Verificador →
-        </Link>
-      </aside>
+      </div>
+
+      {!demoTourActive && (
+        <div className="tour-offer">
+          <span className="muted">Avaliando o projeto?</span>
+          <button type="button" onClick={startDemoTour}>
+            Percorrer a demonstração em 4 passos
+          </button>
+        </div>
+      )}
     </>
   );
 }

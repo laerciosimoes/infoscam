@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { PublicTxAssessment, Risco, SimRow, TxKind, WalletView } from '@infoscam/core';
 import { MAX_TX_DATA_CHARS as MAX_CHARS } from '@infoscam/core/limits';
@@ -81,9 +80,12 @@ function shortAddr(addr: string) {
 
 /**
  * Ensures permission-only simulations also display an explicit "Saldo agora" comparison row
- * before the "Permissão de gasto" row, matching the UX audit.
+ * before the "Permissão de gasto" row, reading values from the active scenario.
  */
-function buildDisplayRows(result: PublicTxAssessment, wallet: WalletView): { ativo: string; efeito: string; antes: string; depois: string; changed: boolean }[] {
+function buildDisplayRows(
+  result: PublicTxAssessment,
+  wallet: WalletView,
+): { ativo: string; efeito: string; antes: string; depois: string; changed: boolean }[] {
   const rows: { ativo: string; efeito: string; antes: string; depois: string; changed: boolean }[] = [];
   const hasBalanceRow = result.efeitos.some((e) => e.tipo === 'saldo');
   const firstPerm = result.efeitos.find((e) => e.tipo === 'permissao');
@@ -113,6 +115,17 @@ function buildDisplayRows(result: PublicTxAssessment, wallet: WalletView): { ati
   return rows;
 }
 
+function formatSpenderExplanation(result: PublicTxAssessment): string | null {
+  const permParam = result.parametros.find((p) => p.nome === 'spender' || p.nome === 'operator');
+  const receiver = permParam?.valor ?? result.contrato?.endereco;
+  const hasPerm = result.efeitos.some((e) => e.tipo === 'permissao' || e.tipo === 'operador');
+  if (!hasPerm || !receiver) return null;
+  if (result.risco === 'baixo') {
+    return `Quem receberia a permissão: ${receiver}, dentro do limite informado para esta operação.`;
+  }
+  return `Quem receberia a permissão: ${receiver}. Com essa autorização ativa, esse endereço poderia movimentar seus ativos sem pedir uma nova assinatura depois.`;
+}
+
 export function WalletChecker({
   wallet,
   examples,
@@ -124,45 +137,55 @@ export function WalletChecker({
   liveExamples?: Example[];
   inicialCenario?: string;
 }) {
-  const { isSoc } = useViewMode();
+  const { walletDraft, setWalletDraft, demoTourActive, startDemoTour } = useViewMode();
   const featuredSlugs = ['mint-cota', 'aprovacao-ilimitada', 'transferencia'];
   const featured = examples.filter((e) => e.slug && featuredSlugs.includes(e.slug));
   const extraExamples = [...examples.filter((e) => !e.slug || !featuredSlugs.includes(e.slug)), ...liveExamples];
   const allExamples = [...examples, ...liveExamples];
 
-  const initialExample =
-    (inicialCenario ? allExamples.find((e) => e.slug === inicialCenario) : undefined) ?? featured[1] ?? featured[0];
+  const paramExample = inicialCenario ? allExamples.find((e) => e.slug === inicialCenario) : undefined;
+  const fallbackExample = paramExample ?? featured[1] ?? featured[0];
+  const useRestored = !paramExample && walletDraft !== null;
 
-  const [selectedKey, setSelectedKey] = useState<string>(initialExample?.slug ?? initialExample?.label ?? '');
-  const [selectedLabel, setSelectedLabel] = useState<string>(initialExample?.label ?? '');
-  const [selectedResumo, setSelectedResumo] = useState<string>(initialExample?.resumo ?? '');
-  const [selectedOrigem, setSelectedOrigem] = useState<'aurora' | 'real'>(initialExample?.origem ?? 'aurora');
-  const [selectedBody, setSelectedBody] = useState<unknown>(initialExample?.body ?? null);
-  const [isManualEdited, setIsManualEdited] = useState(false);
+  const [selectedKey, setSelectedKey] = useState<string>(
+    useRestored ? walletDraft.selectedKey : (fallbackExample?.slug ?? fallbackExample?.label ?? ''),
+  );
+  const [selectedLabel, setSelectedLabel] = useState<string>(
+    useRestored ? walletDraft.selectedLabel : (fallbackExample?.label ?? ''),
+  );
+  const [selectedResumo, setSelectedResumo] = useState<string>(
+    useRestored ? walletDraft.selectedResumo : (fallbackExample?.resumo ?? ''),
+  );
+  const [selectedOrigem, setSelectedOrigem] = useState<'aurora' | 'real'>(
+    useRestored ? walletDraft.selectedOrigem : (fallbackExample?.origem ?? 'aurora'),
+  );
+  const [selectedBody, setSelectedBody] = useState<unknown>(
+    useRestored ? walletDraft.selectedBody : (fallbackExample?.body ?? null),
+  );
+  const [isManualEdited, setIsManualEdited] = useState(useRestored ? walletDraft.isManualEdited : false);
 
-  const [mode, setMode] = useState<Mode>('chamada');
-  const [fonte, setFonte] = useState<Fonte>('demo');
-  const [carteira, setCarteira] = useState('');
-  const [rede, setRede] = useState('ethereum');
-  const [para, setPara] = useState('');
-  const [data, setData] = useState('');
-  const [valor, setValor] = useState('');
-  const [typed, setTyped] = useState('');
+  const [mode, setMode] = useState<Mode>(useRestored ? walletDraft.mode : 'chamada');
+  const [fonte, setFonte] = useState<Fonte>(useRestored ? walletDraft.fonte : 'demo');
+  const [carteira, setCarteira] = useState(useRestored ? walletDraft.carteira : '');
+  const [rede, setRede] = useState(useRestored ? walletDraft.rede : 'ethereum');
+  const [para, setPara] = useState(useRestored ? walletDraft.para : '');
+  const [data, setData] = useState(useRestored ? walletDraft.data : '');
+  const [valor, setValor] = useState(useRestored ? walletDraft.valor : '');
+  const [typed, setTyped] = useState(useRestored ? walletDraft.typed : '');
   const [selectedSlug, setSelectedSlug] = useState(
-    initialExample && !featuredSlugs.includes(initialExample.slug ?? '') ? (initialExample.slug ?? '') : '',
+    useRestored
+      ? walletDraft.selectedSlug
+      : fallbackExample && !featuredSlugs.includes(fallbackExample.slug ?? '')
+        ? (fallbackExample.slug ?? '')
+        : '',
   );
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<PublicTxAssessment | null>(null);
+  const [result, setResult] = useState<PublicTxAssessment | null>(useRestored ? walletDraft.result : null);
   const [erro, setErro] = useState<string | null>(null);
-  const [techOpen, setTechOpen] = useState(isSoc);
 
   const requestIdRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const resultSectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    setTechOpen(isSoc);
-  }, [isSoc]);
 
   function scrollToResult() {
     requestAnimationFrame(() => {
@@ -170,6 +193,122 @@ export function WalletChecker({
       resultSectionRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
     });
   }
+
+  function computeFields(body: unknown) {
+    const next: {
+      fonte: Fonte;
+      carteira: string;
+      rede: string;
+      mode: Mode;
+      typed: string;
+      para: string;
+      data: string;
+      valor: string;
+    } = {
+      fonte: 'demo',
+      carteira: '',
+      rede: 'ethereum',
+      mode: 'chamada',
+      typed: '',
+      para: '',
+      data: '',
+      valor: '',
+    };
+    if (isObj(body) && isStr(body.carteira)) {
+      next.fonte = 'rede';
+      next.carteira = body.carteira;
+      if (isStr(body.rede)) next.rede = body.rede;
+    }
+    if (isObj(body) && 'typedData' in body) {
+      next.mode = 'assinatura';
+      next.typed = JSON.stringify(body.typedData, null, 2);
+    } else if (isObj(body)) {
+      next.mode = 'chamada';
+      next.para = isStr(body.para) ? body.para : '';
+      next.data = isStr(body.data) ? body.data : '';
+      next.valor = isStr(body.valor) ? body.valor : '';
+    }
+    return next;
+  }
+
+  function applyComputedFields(f: ReturnType<typeof computeFields>) {
+    setFonte(f.fonte);
+    setCarteira(f.carteira);
+    setRede(f.rede);
+    setMode(f.mode);
+    setTyped(f.typed);
+    setPara(f.para);
+    setData(f.data);
+    setValor(f.valor);
+  }
+
+  // Initialize form fields from prepared scenario on first load (never auto-submits).
+  const initializedRef = useRef(false);
+  useEffect(() => {
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      if (!useRestored && fallbackExample) {
+        const f = computeFields(fallbackExample.body);
+        applyComputedFields(f);
+        setWalletDraft({
+          selectedKey: fallbackExample.slug ?? fallbackExample.label,
+          selectedLabel: fallbackExample.label,
+          selectedResumo: fallbackExample.resumo ?? '',
+          selectedOrigem: fallbackExample.origem ?? 'aurora',
+          selectedBody: fallbackExample.body,
+          isManualEdited: false,
+          selectedSlug: !featuredSlugs.includes(fallbackExample.slug ?? '') ? (fallbackExample.slug ?? '') : '',
+          ...f,
+          result: null,
+        });
+      }
+    }
+    return () => {
+      abortRef.current?.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persist draft edits in memory across area switches.
+  useEffect(() => {
+    if (!initializedRef.current) return;
+    setWalletDraft({
+      selectedKey,
+      selectedLabel,
+      selectedResumo,
+      selectedOrigem,
+      selectedBody,
+      isManualEdited,
+      mode,
+      fonte,
+      carteira,
+      rede,
+      para,
+      data,
+      valor,
+      typed,
+      selectedSlug,
+      result,
+    });
+  }, [
+    selectedKey,
+    selectedLabel,
+    selectedResumo,
+    selectedOrigem,
+    selectedBody,
+    isManualEdited,
+    mode,
+    fonte,
+    carteira,
+    rede,
+    para,
+    data,
+    valor,
+    typed,
+    selectedSlug,
+    result,
+    setWalletDraft,
+  ]);
 
   function invalidateResult() {
     requestIdRef.current += 1;
@@ -180,38 +319,6 @@ export function WalletChecker({
     setErro(null);
   }
 
-  function fillFields(body: unknown) {
-    if (isObj(body) && isStr(body.carteira)) {
-      setFonte('rede');
-      setCarteira(body.carteira);
-      if (isStr(body.rede)) setRede(body.rede);
-    } else {
-      setFonte('demo');
-    }
-    if (isObj(body) && 'typedData' in body) {
-      setMode('assinatura');
-      setTyped(JSON.stringify(body.typedData, null, 2));
-    } else if (isObj(body)) {
-      setMode('chamada');
-      setPara(isStr(body.para) ? body.para : '');
-      setData(isStr(body.data) ? body.data : '');
-      setValor(isStr(body.valor) ? body.valor : '');
-    }
-  }
-
-  // Initialize form fields from the prepared scenario on mount (never auto-submits).
-  const initializedRef = useRef(false);
-  useEffect(() => {
-    if (!initializedRef.current && initialExample) {
-      initializedRef.current = true;
-      fillFields(initialExample.body);
-    }
-    return () => {
-      abortRef.current?.abort();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   function selectScenario(ex: Example, fromSelect: boolean) {
     invalidateResult();
     setIsManualEdited(false);
@@ -221,7 +328,7 @@ export function WalletChecker({
     setSelectedOrigem(ex.origem ?? 'aurora');
     setSelectedBody(ex.body);
     setSelectedSlug(fromSelect ? (ex.slug ?? ex.label) : '');
-    fillFields(ex.body);
+    applyComputedFields(computeFields(ex.body));
   }
 
   async function submit(body: unknown) {
@@ -272,9 +379,8 @@ export function WalletChecker({
   const semCarteira = fonte === 'rede' && !carteira.trim();
   const selectorHex = mode === 'chamada' && data.trim().startsWith('0x') && data.trim().length >= 10 ? data.trim().slice(0, 10) : null;
   const displayRows = result ? buildDisplayRows(result, wallet) : [];
-  const temPermissaoFutura = Boolean(result?.efeitos.some((e) => e.tipo === 'permissao' || e.tipo === 'operador'));
-  const temMovimentoSaldo = Boolean(result?.efeitos.some((e) => e.tipo === 'saldo' && e.antes !== e.depois));
-  const linaPose = result ? (result.risco === 'perigo' ? 'alerta' : 'comparando') : isSoc ? 'bracos-cruzados' : 'comparando';
+  const spenderNote = result ? formatSpenderExplanation(result) : null;
+  const linaPose = result ? (result.risco === 'perigo' ? 'alerta' : 'comparando') : 'comparando';
 
   const preparedPayload = !isManualEdited && selectedBody ? selectedBody : manualBody();
   const canSimulate = !loading && !semCarteira && (mode === 'chamada' ? Boolean(para.trim()) : Boolean(typed.trim()));
@@ -282,24 +388,17 @@ export function WalletChecker({
   return (
     <div className="stage-narrow">
       <div className="page-head">
-        <p className="module-tag">{isSoc ? 'Passo 02 · Assinatura Web3 · SafeSign' : 'Passo 02 · Assinatura Web3'}</p>
+        <p className="module-tag">Investidor · Simular assinatura</p>
         <h1>O que muda se eu assinar?</h1>
       </div>
 
-      {/* Superfície única de preparação: carteira em 1 linha + escolha de cenário + resumo + Simular assinatura */}
+      {/* Superfície de preparação: carteira fictícia em 1 linha + escolha de pedido + Simular assinatura */}
       <section className="card work-surface" aria-labelledby="web3-exemplos">
-        {isSoc && (
-          <div className="soc-status-strip">
-            <span>DECODIFICADOR: viem ABI + EIP-712 / Permit2</span>
-            <span>SIMULAÇÃO: determinística em memória</span>
-            <span>REDE REAL: somente leitura (eth_call)</span>
-          </div>
-        )}
         <div className="wallet-strip">
           <div className="row" style={{ gap: 8 }}>
             <strong>{wallet.rotulo}</strong>
             <span className="mono muted">{shortAddr(wallet.endereco)}</span>
-            <span className="chip pending">Dados fictícios da Aurora</span>
+            <span className="chip pending">Carteira fictícia da demonstração</span>
           </div>
           <CopyButton text={wallet.endereco} label="Copiar carteira" />
         </div>
@@ -307,10 +406,10 @@ export function WalletChecker({
         <div className="entrada-head" style={{ marginTop: 14 }}>
           <div>
             <h2 id="web3-exemplos" style={{ margin: 0, fontSize: '1.05rem' }}>
-              Escolha uma solicitação para simular
+              Escolha uma solicitação para preparar
             </h2>
             <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.84rem' }}>
-              Selecionar prepara o pedido abaixo. Clique em <strong>Simular assinatura</strong> para conferir o efeito.
+              Selecionar prepara o pedido. Clique em <strong>Simular assinatura</strong> para conferir os efeitos.
             </p>
           </div>
           <select
@@ -362,16 +461,12 @@ export function WalletChecker({
           </div>
           <p className="muted" style={{ margin: '0 0 12px', fontSize: '0.9rem' }}>
             {isManualEdited
-              ? 'Os dados hexadecimais ou EIP-712 foram alterados na entrada manual.'
+              ? 'Os dados hexadecimais ou EIP-712 foram editados manualmente abaixo.'
               : selectedResumo || 'Revise os dados da solicitação e clique em Simular assinatura.'}
           </p>
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <span className="muted" style={{ fontSize: '0.84rem' }}>
-              {fonte === 'rede'
-                ? `Rede selecionada: ${REDE_NOME[rede] ?? rede}`
-                : isSoc
-                  ? `Simulação determinística em ${wallet.rede}`
-                  : 'Simulação segura antes de assinar'}
+              {fonte === 'rede' ? `Rede selecionada: ${REDE_NOME[rede] ?? rede}` : 'Simulação segura antes de assinar'}
             </span>
             <button
               type="button"
@@ -385,18 +480,17 @@ export function WalletChecker({
         </div>
       </section>
 
-      {/* Parecer da Lina + Tabela Antes / Depois PRIMEIRO + Destino e Reportar DEPOIS */}
+      {/* Fala da Lina + Tabela Antes / Depois ANTES do destino e da ação de reporte */}
       <section ref={resultSectionRef} aria-live="polite" className="lina-stage">
         {!result && !erro && !loading && (
           <div className="card lina with-pose idle">
             <LinaPose pose={linaPose} />
             <div>
               <p className="lina-lead-title">
-                Antes de assinar, eu comparo seu saldo atual com o que pode mudar depois.
+                Lina — Antes de assinar, eu comparo o saldo atual da carteira com o que pode mudar depois.
               </p>
               <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>
-                Clique em <strong>Simular assinatura</strong> acima para ver o quadro Antes / Depois entre saldo agora e
-                permissão futura.
+                Clique em <strong>Simular assinatura</strong> acima para distinguir gasto imediato de permissão futura.
               </p>
             </div>
           </div>
@@ -406,9 +500,7 @@ export function WalletChecker({
           <div className="card lina idle">
             <strong>Simulando assinatura…</strong>
             <p className="muted" style={{ margin: '4px 0 0' }}>
-              {isSoc
-                ? 'Decodificando ABI e simulando saldos e permissões Antes → Depois.'
-                : 'Comparando saldo atual e permissões futuras desta solicitação.'}
+              Comparando saldo agora e permissões futuras desta solicitação.
             </p>
           </div>
         )}
@@ -428,16 +520,11 @@ export function WalletChecker({
                   <span className={`chip risk ${result.risco}`}>{RISK_LABEL[result.risco]}</span>
                   {result.fonte === 'demo' && <span className="chip pending">Carteira fictícia da demo</span>}
                 </div>
-                {temPermissaoFutura && !temMovimentoSaldo && result.risco === 'perigo' ? (
-                  <>
-                    <p className="lina-lead-title">
-                      Seu saldo continua igual agora. Essa permissão permitiria que o endereço indicado movimentasse seus
-                      ativos depois.
-                    </p>
-                    <p style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>{result.lina}</p>
-                  </>
-                ) : (
-                  <p className="lina-lead-title">{result.lina}</p>
+                <p className="lina-lead-title">{result.lina}</p>
+                {spenderNote && (
+                  <p style={{ margin: '8px 0 0', fontSize: '0.92rem' }}>
+                    {spenderNote}
+                  </p>
                 )}
                 {result.motivos.length > 0 && (
                   <ul className="plain motivos" style={{ marginTop: 8 }}>
@@ -456,7 +543,7 @@ export function WalletChecker({
               </p>
             )}
 
-            {/* Evidência principal primeiro: Tabela Antes / Depois */}
+            {/* Tabela Antes / Depois ANTES da ação de reporte */}
             <div className="card">
               <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
                 <h2 className="card-title" style={{ margin: 0 }}>
@@ -498,7 +585,6 @@ export function WalletChecker({
               )}
             </div>
 
-            {/* Destino, endereço completo sob demanda e ação de reportar DEPOIS da comparação */}
             {(result.contrato || result.risco !== 'baixo') && (
               <div className="card">
                 {result.contrato && (
@@ -532,13 +618,9 @@ export function WalletChecker({
         )}
       </section>
 
-      {/* Entrada manual e dados técnicos acessíveis por expansão (abertos no modo SOC) */}
-      <details
-        className="card disclosure"
-        open={techOpen}
-        onToggle={(e) => setTechOpen(e.currentTarget.open)}
-      >
-        <summary>{isSoc ? 'Detalhes técnicos (ABI, parâmetros e entrada manual)' : 'Entrada manual e detalhes técnicos'}</summary>
+      {/* Dados brutos e entrada manual sob demanda */}
+      <details className="card disclosure">
+        <summary>Dados técnicos e entrada manual</summary>
         <div className="disclosure-body">
           {result && (
             <div className="subpanel" style={{ marginBottom: 16 }}>
@@ -749,17 +831,14 @@ export function WalletChecker({
         </div>
       </details>
 
-      <aside className="journey-next" aria-label="Próximo passo da jornada">
-        <div>
-          <p className="journey-next-kicker">Próximo passo · 03 de 04</p>
-          <p className="journey-next-desc">
-            Depois de proteger quem assina, veja como a correção impede que falhas no servidor exponham dados.
-          </p>
+      {!demoTourActive && (
+        <div className="tour-offer">
+          <span className="muted">Avaliando o projeto?</span>
+          <button type="button" onClick={startDemoTour}>
+            Percorrer a demonstração em 4 passos
+          </button>
         </div>
-        <Link href="/laboratorio" className="button-link">
-          Ir para Laboratório →
-        </Link>
-      </aside>
+      )}
     </div>
   );
 }

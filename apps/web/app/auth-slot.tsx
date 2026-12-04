@@ -2,32 +2,32 @@
 
 import { useViewMode } from './view-mode';
 
-const MODOS: { papel: 'investidor' | 'analista'; label: string; short: string }[] = [
-  { papel: 'investidor', label: 'Investidor', short: 'Investidor' },
-  { papel: 'analista', label: 'SOC e Engenharia', short: 'SOC / Eng.' },
+const AREAS: { area: 'investidor' | 'equipe'; label: string; short: string; title?: string }[] = [
+  { area: 'investidor', label: 'Investidor', short: 'Investidor', title: 'Área do investidor: verificar mensagens e simular assinaturas' },
+  { area: 'equipe', label: 'Equipe de segurança', short: 'Equipe', title: 'SOC e Engenharia: laboratório de correções e resposta a incidentes' },
 ];
 
 /**
- * Vision switcher: preserves the current scenario and results immediately in React state
- * while syncing the demo role cookie for subsequent navigations.
+ * Global work-area switcher (`Investidor | Equipe de segurança`).
  */
 export function AuthSlot() {
-  const { isSoc, setPapel } = useViewMode();
+  const { area, switchArea } = useViewMode();
 
   return (
-    <div className="mode-switch" role="group" aria-label="Visão da interface">
-      {MODOS.map((m) => {
-        const ativo = m.papel === 'analista' ? isSoc : !isSoc;
+    <div className="mode-switch" role="group" aria-label="Área de trabalho">
+      {AREAS.map((item) => {
+        const ativo = area === item.area;
         return (
           <button
-            key={m.papel}
+            key={item.area}
             type="button"
-            onClick={() => setPapel(m.papel)}
+            title={item.title}
+            onClick={() => switchArea(item.area)}
             className={`mode-switch-item${ativo ? ' is-active' : ''}`}
             aria-pressed={ativo}
           >
-            <span className="mode-label-full">{m.label}</span>
-            <span className="mode-label-short">{m.short}</span>
+            <span className="mode-label-full">{item.label}</span>
+            <span className="mode-label-short">{item.short}</span>
           </button>
         );
       })}

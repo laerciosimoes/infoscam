@@ -1,19 +1,55 @@
-/** Product narrative and primary flows for InfoScam (Hackathon D-10). */
+/** Product narrative and two-area navigation for InfoScam. */
 
-export const PROPOSITO = 'Verificação criptográfica de canais e transações Web3';
+export const PROPOSITO = 'Verificação criptográfica de canais, análise pré-assinatura Web3 e resposta a incidentes';
+
+export type Area = 'investidor' | 'equipe';
 
 export interface AbaPrincipal {
   href: string;
   num: string;
   label: string;
   sub: string;
+  area: Area;
 }
 
+export const AREA_TABS: Record<Area, readonly AbaPrincipal[]> = {
+  investidor: [
+    {
+      href: '/verificar',
+      num: '01',
+      label: 'Verificar mensagem',
+      sub: 'Este canal é reconhecido? Há um pedido suspeito?',
+      area: 'investidor',
+    },
+    {
+      href: '/carteira',
+      num: '02',
+      label: 'Simular assinatura',
+      sub: 'O que muda na carteira se eu assinar?',
+      area: 'investidor',
+    },
+  ],
+  equipe: [
+    {
+      href: '/laboratorio',
+      num: '01',
+      label: 'Laboratório',
+      sub: 'Como a correção protege os dados?',
+      area: 'equipe',
+    },
+    {
+      href: '/incidente',
+      num: '02',
+      label: 'Resposta a incidentes',
+      sub: 'O que a equipe faz quando um canal é comprometido?',
+      area: 'equipe',
+    },
+  ],
+};
+
 export const ABAS_PRINCIPAIS: readonly AbaPrincipal[] = [
-  { href: '/verificar', num: '01', label: 'Verificar', sub: 'Isto é oficial? Conferência no registro assinado' },
-  { href: '/carteira', num: '02', label: 'Assinatura Web3', sub: 'O que muda no saldo e nas permissões antes de assinar' },
-  { href: '/laboratorio', num: '03', label: 'Laboratório', sub: 'Comparação vulnerável vs. corrigida e Circuit Breaker' },
-  { href: '/incidente', num: '04', label: 'Resposta em 30 min', sub: 'Linha do tempo da equipe, evidências e revogação' },
+  ...AREA_TABS.investidor,
+  ...AREA_TABS.equipe,
 ];
 
 export type ModuloId = 'trust' | 'shield' | 'guardian' | 'safesign' | 'sentinel';
@@ -38,7 +74,7 @@ export const MOMENTOS: Momento[] = [
   {
     id: 'confiar',
     titulo: 'Antes de confiar',
-    pergunta: 'A mensagem, o link ou a carteira constam no manifesto assinado? Há sinais de phishing?',
+    pergunta: 'A mensagem, o link ou a carteira constam no registro assinado? Há sinais suspeitos?',
     modulos: ['trust', 'shield', 'guardian'],
   },
   {
@@ -50,7 +86,7 @@ export const MOMENTOS: Momento[] = [
   {
     id: 'registrar',
     titulo: 'Antes de registrar',
-    pergunta: 'A API off-chain bloqueia explorações conhecidas e aciona o disjuntor em caso de rajada?',
+    pergunta: 'Como a aplicação impede explorações conhecidas e contém incidentes em um canal?',
     modulos: ['sentinel'],
   },
 ];
@@ -62,7 +98,7 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     curto: 'Trust',
     papel: 'Identidade criptográfica em Ed25519',
     descricao:
-      'Manifesto JSON assinado com TTL, proteção anti-rollback e revogação imediata de domínios, carteiras, chaves Pix e códigos de sessão em modo fail-closed.',
+      'Registro JSON assinado com validade, proteção anti-rollback e revogação imediata de domínios, carteiras, chaves Pix e códigos de sessão em modo fail-closed.',
     links: [
       { href: '/oficial', label: 'Registro oficial' },
       { href: '/comunicados', label: 'Comunicados' },
@@ -74,9 +110,9 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     curto: 'Shield',
     papel: 'Extração e verificação de canais e mensagens',
     descricao:
-      'Extrai links, carteiras, códigos, CNPJs e chaves Pix de textos inteiros, confere no manifesto assinado e aponta homóglifos e imitação de marca.',
+      'Extrai links, carteiras, códigos, CNPJs e chaves Pix de textos inteiros, confere no registro assinado e aponta homóglifos e imitação de marca.',
     links: [
-      { href: '/verificar', label: 'Verificar' },
+      { href: '/verificar', label: 'Verificar mensagem' },
       { href: '/investigacao', label: 'Investigação' },
       { href: '/protocolo', label: 'Protocolo' },
       { href: '/assessor', label: 'App do assessor' },
@@ -88,7 +124,7 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     curto: 'Guardian',
     papel: 'Explicação determinística de riscos (Lina)',
     descricao:
-      'Traduz riscos e efeitos de transações Web3 para português direto (modo iniciante ou avançado) usando regras fixas e auditáveis, sem LLM em runtime.',
+      'Traduz riscos e efeitos de transações Web3 para português direto usando regras fixas e auditáveis, sem dependência de LLM em runtime.',
     links: [],
   },
   safesign: {
@@ -98,19 +134,19 @@ export const MODULOS: Record<ModuloId, Modulo> = {
     papel: 'Decodificador e simulador pré-assinatura Web3',
     descricao:
       'Decodifica approve, transfer, setApprovalForAll, permit, Permit2 e mintQuota, exibindo saldos e permissões Antes vs. Depois antes da assinatura.',
-    links: [{ href: '/carteira', label: 'Tradutor Web3' }],
+    links: [{ href: '/carteira', label: 'Simular assinatura' }],
   },
   sentinel: {
     id: 'sentinel',
     nome: 'InfoScam Sentinel & Lab',
     curto: 'Sentinel',
-    papel: 'Defesa ativa, Circuit Breaker e resposta em 30 min',
+    papel: 'Defesa ativa, contenção e resposta a incidentes',
     descricao:
-      'Laboratório Antes/Depois ordenado por CVSS, trilha de auditoria sanitizada OWASP em cadeia SHA-256 e disjuntor conectado ao roteiro de 30 minutos.',
+      'Simulação Antes/Depois ordenada por gravidade, trilha de auditoria sanitizada em cadeia SHA-256 e contenção conectada ao roteiro dos primeiros 30 minutos.',
     links: [
       { href: '/laboratorio', label: 'Laboratório' },
-      { href: '/incidente', label: 'Resposta 30 min' },
-      { href: '/sentinel', label: 'Sentinel SOC' },
+      { href: '/incidente', label: 'Resposta a incidentes' },
+      { href: '/sentinel', label: 'Sentinel' },
     ],
   },
 };
@@ -119,12 +155,12 @@ export const NAV: ModuloId[] = ['trust', 'shield', 'safesign', 'sentinel'];
 
 /** Documentation and governance routes grouped cleanly in the footer. */
 export const ENTREGA: { href: string; label: string; descricao: string }[] = [
-  { href: '/oficial', label: 'Registro assinado (Ed25519)', descricao: 'inspeção criptográfica no navegador e simulador de falhas' },
-  { href: '/comunicados', label: 'Comunicados oficiais', descricao: 'alertas assinados da instituição demo' },
-  { href: '/investigacao', label: 'Investigação técnica', descricao: 'análise detalhada para analistas SOC' },
-  { href: '/sentinel', label: 'Monitoramento Sentinel', descricao: 'logs sanitizados em cadeia SHA-256 e limites ativos' },
-  { href: '/metricas', label: 'Matriz de acurácia', descricao: 'taxas de detecção, falsos positivos e casos-limite' },
-  { href: '/checklist', label: 'Matriz de controles', descricao: 'rastreabilidade de arquitetura, requisitos e segurança' },
-  { href: '/protocolo', label: 'Protocolo & selos', descricao: 'fluxo de verificação e comunicados oficiais' },
-  { href: '/assessor', label: 'App do assessor', descricao: 'gerador TOTP de código temporário IS-*' },
+  { href: '/oficial', label: 'Registro oficial (Ed25519)', descricao: 'inspeção criptográfica no navegador e simulador de falhas' },
+  { href: '/comunicados', label: 'Comunicados oficiais', descricao: 'alertas assinados da instituição fictícia da demo' },
+  { href: '/investigacao', label: 'Investigação técnica', descricao: 'cruzamento detalhado de CNPJ, Pix e domínio' },
+  { href: '/sentinel', label: 'Monitoramento Sentinel', descricao: 'eventos sanitizados em cadeia SHA-256 e limites ativos' },
+  { href: '/metricas', label: 'Métricas (81 casos)', descricao: 'taxas de detecção, falsos positivos e casos-limite' },
+  { href: '/checklist', label: 'Matriz de controles', descricao: 'rastreabilidade de requisitos, controles e evidências' },
+  { href: '/protocolo', label: 'Protocolo (3 passos)', descricao: 'guia de verificação de mensagens e selos' },
+  { href: '/assessor', label: 'App do assessor', descricao: 'demonstração de código temporário IS-*' },
 ];

@@ -9,31 +9,31 @@ const CHIP: Record<Status, string> = { feito: 'ok', parcial: 'pending', pendente
 const INDICE_BANCA: { requisito: string; onde: string; href: string; evidencia: string; versao: string }[] = [
   {
     requisito: 'Conferir canal, link, código ou mensagem no registro oficial',
-    onde: 'Verificar',
+    onde: 'Investidor · Verificar mensagem',
     href: '/verificar',
     evidencia: 'Parecer da Lina, comparação de domínio e detalhes assinados',
     versao: 'Registro v3 (Ed25519)',
   },
   {
     requisito: 'Simular saldo imediato vs. permissão futura antes de assinar',
-    onde: 'Assinatura Web3',
+    onde: 'Investidor · Simular assinatura',
     href: '/carteira',
     evidencia: 'Tabela Antes / Depois com saldo agora e permissão de gasto',
     versao: 'SafeSign · ABI / EIP-712',
   },
   {
     requisito: 'Comparar falha explorada vs. versão corrigida em memória',
-    onde: 'Laboratório',
+    onde: 'Equipe de segurança · Laboratório',
     href: '/laboratorio',
-    evidencia: '6 cenários Antes / Depois com execução isolada nesta sessão',
+    evidencia: '6 cenários Antes / Depois com referência documentada e sessão ao vivo',
     versao: 'Security Lab (6/6)',
   },
   {
     requisito: 'Suspender canal comprometido e conferir impacto na consulta',
-    onde: 'Resposta em 30 min',
+    onde: 'Equipe de segurança · Resposta a incidentes',
     href: '/incidente',
-    evidencia: 'Eventos do sistema + retorno ao Verificador com código revogado',
-    versao: 'Playbook 30 min · IS-482913',
+    evidencia: 'Eventos confirmados pelo sistema + Ver o que aparece para o investidor',
+    versao: 'Roteiro 30 min · IS-482913',
   },
 ];
 

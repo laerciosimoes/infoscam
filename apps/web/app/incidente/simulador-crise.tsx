@@ -13,7 +13,7 @@ const timeFmt = new Intl.DateTimeFormat('pt-BR', {
 });
 
 export function SimuladorCrise({ origem }: { origem?: string }) {
-  const { isSoc } = useViewMode();
+  const { notifyContainmentChange } = useViewMode();
   const [cb, setCb] = useState<CircuitBreakerSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [simulatedThisSession, setSimulatedThisSession] = useState(false);
@@ -46,8 +46,10 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
         setErro('Não foi possível atualizar a contenção agora.');
         return;
       }
-      setCb((await r.json()) as CircuitBreakerSnapshot);
+      const snap = (await r.json()) as CircuitBreakerSnapshot;
+      setCb(snap);
       setSimulatedThisSession(acao === 'disparar_ddos');
+      notifyContainmentChange(snap.canalRevogado?.value ?? 'IS-482913');
     } catch {
       setErro('Não foi possível atualizar a contenção agora.');
     } finally {
@@ -67,58 +69,42 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
           <div>
             <div className="row" style={{ marginBottom: 6 }}>
               <span className={`chip ${ativo ? 'fail' : 'ok'}`}>
-                {ativo ? `Contenção ativa · Código ${targetChannel} suspenso` : 'Estado atual do canal · Operação normal'}
+                {ativo ? `Canal revogado · ${targetChannel}` : `Operação normal · ${targetChannel}`}
               </span>
-              {origem === 'laboratorio' && (
-                <span className="chip pending">Contexto mantido do Laboratório</span>
-              )}
+              {origem === 'laboratorio' && <span className="chip pending">Aberto a partir do Laboratório</span>}
             </div>
             <p className="lina-lead-title">
               {ativo
-                ? `O código ${targetChannel} foi suspenso pelo sistema. Confira na próxima consulta o que o investidor passa a ver.`
-                : 'Neste exercício, a equipe vai suspender um código suspeito e conferir o que o investidor passa a ver.'}
-            </p>
-            <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>
-              {ativo
-                ? 'Abaixo estão os eventos confirmados pelo sistema e o roteiro de 30 minutos para a equipe acompanhar.'
-                : 'Antes de simular, você pode consultar o estado atual do código ou clicar em Simular contenção.'}
+                ? `Lina — O código ${targetChannel} foi suspenso pelo sistema. Confira agora o que aparece para o investidor.`
+                : `Lina — O código ${targetChannel} ainda consta como ativo. Clique em Simular contenção para revogá-lo e conferir o efeito na próxima consulta.`}
             </p>
           </div>
         </div>
       </section>
 
       <section className="card" aria-labelledby="crise-sim-heading">
-        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
           <div>
             <h2 id="crise-sim-heading" style={{ margin: '0 0 4px', fontSize: '1.08rem' }}>
-              Canal do exercício: código <span className="mono">{targetChannel}</span> (Aurora Investimentos)
+              Código do exercício: <span className="mono">{targetChannel}</span>
             </h2>
             <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
               {ativo
-                ? `Incidente ativo${acionadoEmFmt ? ` desde ${acionadoEmFmt}` : ''}: o código ${targetChannel} passou a constar como REVOGADO no verificador.`
-                : `Atualmente o código ${targetChannel} consta como ativo para fins de demonstração. Simule a contenção para revogá-lo preventivamente.`}
+                ? `Revogação confirmada${acionadoEmFmt ? ` em ${acionadoEmFmt}` : ''}: consultas ao código ${targetChannel} passam a indicar canal desativado.`
+                : `Estado atual: ativo no registro de demonstração. Você pode consultar o estado antes ou simular a contenção agora.`}
             </p>
           </div>
-        </div>
-
-        <div className="mini-timeline-3" aria-label="Como funciona este exercício em 3 momentos">
-          <div className="mini-timeline-step">
-            <span>0–5 min · Conter</span>
-            <p>Simule a suspensão preventiva do código suspeito para interromper novos golpes.</p>
-          </div>
-          <div className="mini-timeline-step">
-            <span>5–15 min · Revogar</span>
-            <p>O sistema registra a revogação e preserva os eventos do incidente para a equipe.</p>
-          </div>
-          <div className="mini-timeline-step">
-            <span>15–30 min · Conferir</span>
-            <p>Volte ao Verificador e comprove o aviso de Canal revogado na consulta do investidor.</p>
-          </div>
+          <span className={`chip ${ativo ? 'fail' : 'ok'}`}>
+            {ativo ? 'Revogado' : 'Ativo'}
+          </span>
         </div>
 
         {erro && <p className="error" style={{ margin: '8px 0 0' }}>{erro}</p>}
 
-        <div className="row" style={{ marginTop: 14 }}>
+        <div className="row" style={{ marginTop: 12 }}>
+          <Link href={`/verificar?q=${encodeURIComponent(targetChannel)}`} className="button-link">
+            Consultar estado atual
+          </Link>
           <button type="button" className="primary" disabled={busy} onClick={() => void acionar('disparar_ddos')}>
             {busy ? 'Executando…' : ativo ? 'Reexecutar contenção' : 'Simular contenção'}
           </button>
@@ -127,11 +113,6 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
               Restaurar operação normal
             </button>
           )}
-          <Link href={`/verificar?q=${encodeURIComponent(targetChannel)}`} className="button-link">
-            {ativo
-              ? `Conferir o canal após a contenção (${targetChannel}) →`
-              : `Consultar estado atual (${targetChannel}) →`}
-          </Link>
         </div>
 
         {ativo && (
@@ -140,12 +121,12 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
               <strong>
                 {simulatedThisSession ? 'Eventos confirmados pelo sistema nesta sessão' : 'Eventos confirmados pelo sistema'}
               </strong>
-              <span className="chip fail">Estado observado: REVOGADO</span>
+              <span className="chip fail">Canal revogado: {targetChannel}</span>
             </div>
             <dl className="kv" style={{ marginBottom: cb?.etapas30Min?.length ? 12 : 0 }}>
-              <dt>Canal afetado</dt>
+              <dt>Código suspenso</dt>
               <dd className="mono">{targetChannel}</dd>
-              {isSoc && cb?.incidenteId && (
+              {cb?.incidenteId && (
                 <>
                   <dt>Incidente</dt>
                   <dd className="mono">{cb.incidenteId}</dd>
@@ -153,25 +134,29 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
               )}
               {acionadoEmFmt && (
                 <>
-                  <dt>Contido em</dt>
+                  <dt>Horário da revogação</dt>
                   <dd>{acionadoEmFmt}</dd>
                 </>
               )}
-              <dt>Efeito na consulta</dt>
-              <dd>O verificador preenche {targetChannel} e passa a exibir Canal revogado ao clicar em Verificar.</dd>
             </dl>
 
             {cb?.etapas30Min && cb.etapas30Min.length > 0 && (
               <div className="grid-cards">
                 {cb.etapas30Min.map((e) => (
                   <div className="subpanel" key={e.faixa}>
-                    <span className="chip ok">{e.faixa} · Confirmada pelo sistema</span>
+                    <span className="chip ok">{e.faixa} · Confirmado pelo sistema</span>
                     <h3 className="card-title" style={{ marginTop: 8 }}>{e.titulo}</h3>
                     <p className="muted" style={{ margin: 0, fontSize: '0.86rem' }}>{e.detalhe}</p>
                   </div>
                 ))}
               </div>
             )}
+
+            <div className="row" style={{ marginTop: 14 }}>
+              <Link href={`/verificar?q=${encodeURIComponent(targetChannel)}`} className="button-link primary">
+                Ver o que aparece para o investidor →
+              </Link>
+            </div>
           </div>
         )}
       </section>

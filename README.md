@@ -10,14 +10,14 @@ O **InfoScam** protege investidores e infraestrutura em três frentes simultâne
 
 > **Ambiente de demonstração com dados sintéticos:** A instituição **Aurora Investimentos S.A.**, os domínios `.example`, o CNPJ `12.345.678/0001-95` (dígitos verificadores válidos para teste), as chaves Pix, os endereços de carteira/contrato de teste, os códigos de sessão `IS-*` e o serviço **Aurora Ledger Bridge** existem exclusivamente para simulação local e demonstração funcional.
 
-## Fluxo em 4 abas (`escolher → executar → entender → consultar a prova`)
+## Áreas e tarefas (`Investidor` | `Equipe de segurança`)
 
-| Aba | Pergunta respondida | O que faz na prática | Rota |
+| Área no seletor | Tarefa no menu | Pergunta da tela | Rota |
 |---|---|---|---|
-| **01. Verificar** | Isto é oficial? | Conferência explícita de links, carteiras, chaves Pix, CNPJs e códigos contra registro `Ed25519` v3, com comparação letra a letra de domínios parecidos e visão **Investidor** / **SOC e Engenharia**. | `/` e `/verificar` |
-| **02. Assinatura Web3** | O que muda se eu assinar? | Decodificador (`approve`, `transfer`, `setApprovalForAll`, `permit`, `Permit2`, `mintQuota`) com preparação explícita + simulação **Antes / Depois** (`Saldo agora` vs. `Permissão de gasto`). | `/carteira` |
-| **03. Laboratório** | Como a correção protege os dados? | Simulação didática **em memória** sobre dados sintéticos (separando `Resultado de referência` de `Resultado desta sessão`), com 6 casos ordenados por **CVSS** e ligação com contenção. | `/laboratorio` |
-| **04. Resposta em 30 min** | O que acontece quando um canal é comprometido? | Simulador de contenção de canal (`IS-482913`), separação entre eventos confirmados pelo sistema e checklist manual (13 ações), e retorno direto ao Verificador após revogação. | `/incidente` |
+| **Investidor** | **Verificar mensagem** | Este canal é reconhecido? Há um pedido suspeito? | `/` e `/verificar` |
+| **Investidor** | **Simular assinatura** | O que muda na carteira se eu assinar? | `/carteira` |
+| **Equipe de segurança** | **Laboratório** | Como a correção protege os dados? | `/laboratorio` |
+| **Equipe de segurança** | **Resposta a incidentes** | O que a equipe faz quando um canal é comprometido? | `/incidente` |
 
 ## Capacidades técnicas por módulo
 
