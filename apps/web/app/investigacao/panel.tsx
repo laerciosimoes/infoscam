@@ -17,7 +17,6 @@ import {
   LoaderCircle,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import type {
@@ -112,6 +111,8 @@ export function InvestigationPanel({ cenarios }: { cenarios: Cenario[] }) {
   const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const pedido = useRef<AbortController | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const [cenario, setCenario] = useState('');
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(
@@ -122,7 +123,10 @@ export function InvestigationPanel({ cenarios }: { cenarios: Cenario[] }) {
     [],
   );
 
-  const set = (k: keyof Form, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: keyof Form, v: string) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    setCenario('');
+  };
 
   async function investigar(valores: Form) {
     clearInterval(timer.current);
@@ -188,16 +192,26 @@ export function InvestigationPanel({ cenarios }: { cenarios: Cenario[] }) {
     if (estado === 'result') resultRef.current?.scrollIntoView({ behavior: reduzMovimento() ? 'auto' : 'smooth', block: 'start' });
   }, [estado]);
 
+  /** Fill only: the investigation runs when the person presses the button, like with their own data. */
   const usarCenario = (c: Cenario) => {
-    const valores: Form = {
+    clearInterval(timer.current);
+    pedido.current?.abort();
+    setForm({
       url: c.entrada.url ?? '',
       cnpj: c.entrada.cnpj ?? '',
       pix: c.entrada.pix ?? '',
       telefone: c.entrada.telefone ?? '',
-    };
-    setForm(valores);
-    void investigar(valores);
+    });
+    setResult(null);
+    setRevelados(0);
+    setErro(null);
+    setEstado('idle');
+    requestAnimationFrame(() => submitRef.current?.focus());
   };
+
+  const reais = cenarios.filter((c) => c.tom === 'real');
+  const ficticios = cenarios.filter((c) => c.tom !== 'real');
+  const escolhido = cenario === '' ? null : cenarios[Number(cenario)] ?? null;
 
   const nova = () => {
     clearInterval(timer.current);
@@ -212,20 +226,6 @@ export function InvestigationPanel({ cenarios }: { cenarios: Cenario[] }) {
 
   return (
     <>
-      <section className="inv-card no-print" aria-labelledby="cenarios-titulo">
-        <p className="eyebrow" id="cenarios-titulo">
-          <Sparkles size={16} aria-hidden="true" /> Cenários prontos · 1 clique
-        </p>
-        <div className="inv-cenarios">
-          {cenarios.map((c) => (
-            <button key={c.titulo} type="button" className={`inv-cenario tom-${c.tom}`} onClick={() => usarCenario(c)} disabled={ocupado}>
-              <strong>{c.titulo}</strong>
-              <span className="muted">{c.descricao}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
       <form
         ref={formRef}
         className="inv-card no-print"
@@ -235,8 +235,48 @@ export function InvestigationPanel({ cenarios }: { cenarios: Cenario[] }) {
           void investigar(form);
         }}
       >
-        <h2 id="form-titulo" className="inv-h">Nova investigação</h2>
-        <p className="muted" style={{ marginTop: 0 }}>Informe ao menos um dos 4 dados do site suspeito.</p>
+        <div className="entrada-head">
+          <h2 id="form-titulo" className="inv-h">Nova investigação</h2>
+          <select
+            className="exemplo-select"
+            aria-label="Preencher com um cenário pronto"
+            aria-describedby="cenario-nota"
+            value={cenario}
+            disabled={ocupado}
+            onChange={(e) => {
+              const v = e.target.value;
+              setCenario(v);
+              const c = v === '' ? null : cenarios[Number(v)];
+              if (c) usarCenario(c);
+            }}
+          >
+            <option value="">Usar um cenário pronto…</option>
+            <optgroup label="Dados reais · consulta ao vivo (RDAP e Receita)">
+              {reais.map((c) => (
+                <option key={c.titulo} value={cenarios.indexOf(c)}>
+                  {c.titulo}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Empresa fictícia da demo · Aurora Investimentos">
+              {ficticios.map((c) => (
+                <option key={c.titulo} value={cenarios.indexOf(c)}>
+                  {c.titulo}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </div>
+        <p className="muted" style={{ margin: 0 }}>Informe ao menos um dos 4 dados do site suspeito.</p>
+        <p id="cenario-nota" className="exemplo-nota inv-cenario-nota" aria-live="polite">
+          {escolhido && (
+            <>
+              {escolhido.descricao}{' '}
+              {escolhido.tom !== 'real' && 'Empresa fictícia da demo: os endereços .example não existem na internet. '}
+              Clique em Iniciar investigação.
+            </>
+          )}
+        </p>
         <div className="inv-form">
           <label>
             <span>URL do site alvo</span>
@@ -294,7 +334,7 @@ export function InvestigationPanel({ cenarios }: { cenarios: Cenario[] }) {
             <span id="tel-nota" className="muted inv-hint">{capitalize(NOTA_TELEFONE)}: não muda o risco.</span>
           </label>
           <div className="inv-submit">
-            <button type="submit" className="primary" disabled={ocupado}>
+            <button ref={submitRef} type="submit" className="primary" disabled={ocupado}>
               {ocupado ? 'Investigando…' : 'Iniciar investigação'} <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
