@@ -9,15 +9,15 @@ import permit from '../../../../fixtures/casos/transacoes/maliciosas/permit-ilim
 import transferencia from '../../../../fixtures/casos/transacoes/maliciosas/transferencia-desconhecida.json';
 import { WalletChecker, type Example } from './checker';
 
-export const metadata: Metadata = { title: 'InfoScam · Simulador Pré-Assinatura Web3' };
+export const metadata: Metadata = { title: 'InfoScam · O que muda se eu assinar?' };
 
 export interface WalletExample extends Example {
   slug: string;
 }
 
 const EXAMPLES: WalletExample[] = [
-  { slug: 'mint-cota', label: 'Compra de cota oficial (mintQuota)', body: mintCota.entrada },
-  { slug: 'aprovacao-ilimitada', label: 'Phishing: aprovação ilimitada', body: aprovacaoIlimitada.entrada },
+  { slug: 'mint-cota', label: 'Compra de cota', body: mintCota.entrada },
+  { slug: 'aprovacao-ilimitada', label: 'Aprovação ilimitada', body: aprovacaoIlimitada.entrada },
   { slug: 'transferencia', label: 'Transferência para desconhecida', body: transferencia.entrada },
   { slug: 'operador-nft', label: 'Operador de NFT (setApprovalForAll)', body: operadorNft.entrada },
   { slug: 'permit', label: 'Assinatura Permit off-chain', body: permit.entrada },
@@ -50,26 +50,20 @@ const LIVE_EXAMPLES: Example[] = [
   },
 ];
 
-export default async function CarteiraPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function CarteiraPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { cenario } = await searchParams;
   const inicialCenario = typeof cenario === 'string' ? cenario : undefined;
 
   return (
-    <div className="wide">
-      <p className="module-tag">Simulador pré-assinatura Web3 · SafeSign &amp; Guardian</p>
-      <h1>Tradutor e simulador de transações Web3</h1>
-      <p className="muted" style={{ maxWidth: '68ch' }}>
-        Decodifica chamadas hexadecimais e assinaturas EIP-712 (<span className="mono">approve</span>,{' '}
-        <span className="mono">transfer</span>, <span className="mono">setApprovalForAll</span>,{' '}
-        <span className="mono">permit</span>, <span className="mono">Permit2</span> e <span className="mono">mintQuota</span>),
-        cruza o destino com o manifesto Ed25519 e simula o <strong>Antes vs. Depois</strong> antes de assinar.
-      </p>
-      <WalletChecker
-        wallet={walletView()}
-        examples={EXAMPLES}
-        liveExamples={LIVE_EXAMPLES}
-        inicialCenario={inicialCenario}
-      />
-    </div>
+    <WalletChecker
+      wallet={walletView()}
+      examples={EXAMPLES}
+      liveExamples={LIVE_EXAMPLES}
+      inicialCenario={inicialCenario}
+    />
   );
 }

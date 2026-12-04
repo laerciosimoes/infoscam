@@ -10,10 +10,10 @@ export interface AbaPrincipal {
 }
 
 export const ABAS_PRINCIPAIS: readonly AbaPrincipal[] = [
-  { href: '/verificar', num: '01', label: 'Verificar', sub: 'Manifesto Ed25519 + matriz de acurácia' },
-  { href: '/carteira', num: '02', label: 'Assinatura Web3', sub: 'Decodificador ABI/EIP-712 + simulação com a Lina' },
-  { href: '/laboratorio', num: '03', label: 'Laboratório', sub: 'Bateria CVSS Antes/Depois + Circuit Breaker' },
-  { href: '/incidente', num: '04', label: 'Resposta 30 min', sub: 'Roteiro de contenção, evidências e Sentinel' },
+  { href: '/verificar', num: '01', label: 'Verificar', sub: 'Isto é oficial? Conferência no registro assinado' },
+  { href: '/carteira', num: '02', label: 'Assinatura Web3', sub: 'O que muda no saldo e nas permissões antes de assinar' },
+  { href: '/laboratorio', num: '03', label: 'Laboratório', sub: 'Comparação vulnerável vs. corrigida e Circuit Breaker' },
+  { href: '/incidente', num: '04', label: 'Resposta em 30 min', sub: 'Linha do tempo da equipe, evidências e revogação' },
 ];
 
 export type ModuloId = 'trust' | 'shield' | 'guardian' | 'safesign' | 'sentinel';
@@ -117,9 +117,11 @@ export const MODULOS: Record<ModuloId, Modulo> = {
 
 export const NAV: ModuloId[] = ['trust', 'shield', 'safesign', 'sentinel'];
 
-/** Supporting validation and governance pages linked from the home page and footer. */
+/** Documentation and governance routes grouped cleanly in the footer. */
 export const ENTREGA: { href: string; label: string; descricao: string }[] = [
   { href: '/oficial', label: 'Registro assinado (Ed25519)', descricao: 'inspeção criptográfica no navegador e simulador de falhas' },
+  { href: '/comunicados', label: 'Comunicados oficiais', descricao: 'alertas assinados da instituição demo' },
+  { href: '/investigacao', label: 'Investigação técnica', descricao: 'análise detalhada para analistas SOC' },
   { href: '/sentinel', label: 'Monitoramento Sentinel', descricao: 'logs sanitizados em cadeia SHA-256 e limites ativos' },
   { href: '/metricas', label: 'Matriz de acurácia', descricao: 'taxas de detecção, falsos positivos e casos-limite' },
   { href: '/checklist', label: 'Matriz de controles', descricao: 'rastreabilidade de arquitetura, requisitos e segurança' },

@@ -1,45 +1,34 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import type { PapelDemo } from '@infoscam/core/acesso';
+import { useViewMode } from './view-mode';
 
-interface Props {
-  papelAtual: PapelDemo;
-  onSelect?: () => void;
-}
-
-const MODOS: { papel: PapelDemo; label: string }[] = [
-  { papel: 'investidor', label: 'Investidor' },
-  { papel: 'analista', label: 'SOC / Eng.' },
+const MODOS: { papel: 'investidor' | 'analista'; label: string; short: string }[] = [
+  { papel: 'investidor', label: 'Investidor', short: 'Investidor' },
+  { papel: 'analista', label: 'SOC e Engenharia', short: 'SOC / Eng.' },
 ];
 
 /**
- * Compact header mode switcher: switches immediately between Investidor and SOC/Engenharia
- * in 1 click without leaving the active tab.
+ * Vision switcher: preserves the current scenario and results immediately in React state
+ * while syncing the demo role cookie for subsequent navigations.
  */
-export function AuthSlot({ papelAtual, onSelect }: Props) {
-  const pathname = usePathname() || '/';
-  const qsFor = (papel: PapelDemo) => {
-    const p = new URLSearchParams({ papel });
-    if (pathname.startsWith('/') && !pathname.startsWith('/api')) p.set('redirect_url', pathname);
-    return `/api/demo?${p.toString()}`;
-  };
+export function AuthSlot() {
+  const { isSoc, setPapel } = useViewMode();
 
   return (
-    <div className="mode-switch" role="group" aria-label="Modo de visualização">
+    <div className="mode-switch" role="group" aria-label="Visão da interface">
       {MODOS.map((m) => {
-        const ativo = papelAtual === m.papel || (m.papel === 'investidor' && papelAtual === 'assessor');
+        const ativo = m.papel === 'analista' ? isSoc : !isSoc;
         return (
-          <a
+          <button
             key={m.papel}
-            href={qsFor(m.papel)}
-            rel="nofollow"
-            onClick={onSelect}
+            type="button"
+            onClick={() => setPapel(m.papel)}
             className={`mode-switch-item${ativo ? ' is-active' : ''}`}
-            aria-current={ativo ? 'true' : undefined}
+            aria-pressed={ativo}
           >
-            {m.label}
-          </a>
+            <span className="mode-label-full">{m.label}</span>
+            <span className="mode-label-short">{m.short}</span>
+          </button>
         );
       })}
     </div>

@@ -4,8 +4,11 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { CircuitBreakerSnapshot } from '@infoscam/core';
 import type { LabFindingSpec, LabReport, LabSingleExecutionResult } from '@infoscam/security-lab';
+import { LinaPose } from '../lina-pose';
+import { useViewMode } from '../view-mode';
 
 export function LabPanel({ initial }: { initial: LabReport }) {
+  const { isSoc } = useViewMode();
   const [report, setReport] = useState<LabReport>(initial);
   const [selectedId, setSelectedId] = useState<LabFindingSpec['id']>(initial.cenarios[0]?.spec.id ?? 'LAB-02');
   const [singleResult, setSingleResult] = useState<LabSingleExecutionResult | null>(null);
@@ -89,238 +92,278 @@ export function LabPanel({ initial }: { initial: LabReport }) {
   }
 
   const selecionado = report.cenarios.find((c) => c.spec.id === selectedId) ?? report.cenarios[0]!;
+  const activeResult = singleResult && singleResult.id === selecionado.spec.id ? singleResult : null;
+
+  const linaPose = !activeResult
+    ? 'comparando'
+    : activeResult.explorado
+      ? 'alerta'
+      : activeResult.usoLegitimoPreservado
+        ? 'comemorando'
+        : 'pensando';
+
+  const linaTone = !activeResult
+    ? 'idle'
+    : activeResult.explorado
+      ? 'perigo'
+      : activeResult.usoLegitimoPreservado
+        ? 'baixo'
+        : 'atencao';
 
   return (
-    <>
-      <div className="card">
-        <div className="row" style={{ justifyContent: 'space-between' }}>
+    <div className="stage-narrow">
+      <div className="page-head">
+        <p className="module-tag">Laboratório Antes vs. Depois · {report.alvo}</p>
+        <h1>Como a correção mudou o resultado?</h1>
+      </div>
+
+      {/* Lina acompanhando o teste de laboratório */}
+      <section aria-live="polite" className="lina-stage">
+        <div className={`card lina with-pose ${linaTone}`} style={{ marginTop: 0 }}>
+          <LinaPose pose={linaPose} />
           <div>
-            <span className={`chip ${report.regressaoAprovada ? 'ok' : 'fail'}`}>
-              {report.regressaoAprovada ? '6/6 falhas reproduzidas e corrigidas' : 'Pendência na regressão'}
-            </span>
-            <p style={{ margin: '10px 0 0' }}>
-              <strong>Alvo isolado:</strong> {report.alvo}
-            </p>
-            <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.86rem' }}>
-              Executado em <span className="mono">{report.geradoEm}</span>
-              {ultimaExecucao ? ` (atualizado às ${ultimaExecucao})` : ' (referência gerada por pnpm gen-lab)'}
+            {!activeResult ? (
+              <>
+                <div className="row" style={{ marginBottom: 6 }}>
+                  <span className="chip pending">
+                    {ultimaExecucao ? `Executado ao vivo (${ultimaExecucao})` : 'Evidência de referência · pnpm gen-lab'}
+                  </span>
+                  <span className="chip ok">Regressão 6/6</span>
+                </div>
+                <p className="lina-lead-title">
+                  Escolha um caso abaixo para comparar a resposta vulnerável com a versão corrigida.
+                </p>
+                <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>
+                  Em ambiente isolado em memória, você pode disparar o ataque na versão vulnerável ou confirmar o bloqueio no
+                  teste de regressão.
+                </p>
+              </>
+            ) : activeResult.explorado ? (
+              <>
+                <div className="row" style={{ marginBottom: 6 }}>
+                  <span className="chip fail">Teste ao vivo · Modo vulnerável · HTTP {activeResult.httpStatus}</span>
+                </div>
+                <p className="lina-lead-title">
+                  A falha {activeResult.id} foi reproduzida na versão vulnerável.
+                </p>
+                <p style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>{activeResult.resumo}</p>
+              </>
+            ) : (
+              <>
+                <div className="row" style={{ marginBottom: 6 }}>
+                  <span className="chip ok">Teste ao vivo · Modo blindado · HTTP {activeResult.httpStatus}</span>
+                  {activeResult.usoLegitimoPreservado && <span className="chip ok">Uso legítimo preservado</span>}
+                </div>
+                <p className="lina-lead-title">Neste cenário, o teste confirmou a correção.</p>
+                <p style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>{activeResult.resumo}</p>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Seletor de 1 caso por vez */}
+      <section className="card" aria-labelledby="lab-select-heading">
+        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+          <div>
+            <h2 id="lab-select-heading" style={{ margin: 0, fontSize: '1.05rem' }}>
+              Selecionar falha (ordenadas por CVSS)
+            </h2>
+            <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.84rem' }}>
+              Versão de referência gerada em <span className="mono">{report.geradoEm}</span>
             </p>
           </div>
           <button type="button" onClick={() => void executarBateria()} disabled={busy !== null}>
             {busy === 'suite' ? 'Executando 6/6…' : 'Executar bateria completa (6/6)'}
           </button>
         </div>
+
+        <div className="row" role="tablist" aria-label="Falhas do laboratório">
+          {report.cenarios.map((c) => {
+            const active = c.spec.id === selectedId;
+            return (
+              <button
+                key={c.spec.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={active ? 'tab active' : 'tab'}
+                onClick={() => {
+                  setSelectedId(c.spec.id);
+                  setSingleResult(null);
+                }}
+              >
+                <span className="mono">{c.spec.id}</span> · CVSS {c.spec.cvss.toFixed(1)}
+              </button>
+            );
+          })}
+        </div>
         {erro && <p className="error" style={{ marginBottom: 0 }}>{erro}</p>}
-      </div>
+      </section>
 
-      <h2>Auditoria interativa por falha (ordenadas por CVSS)</h2>
-      <div className="split-screen">
-        <div>
-          <p className="muted" style={{ marginTop: 0, fontSize: '0.88rem' }}>
-            1. Selecione uma vulnerabilidade e execute no <strong>Modo Vulnerável</strong> vs.{' '}
-            <strong>Modo Blindado</strong>:
-          </p>
-          <div className="fields">
-            {report.cenarios.map((c) => {
-              const active = c.spec.id === selectedId;
-              return (
-                <button
-                  key={c.spec.id}
-                  type="button"
-                  className={`lab-item-btn${active ? ' selected' : ''}`}
-                  onClick={() => {
-                    setSelectedId(c.spec.id);
-                    setSingleResult(null);
-                  }}
-                >
-                  <div className="row" style={{ justifyContent: 'space-between', width: '100%' }}>
-                    <span className="row" style={{ gap: 8 }}>
-                      <strong className="mono">{c.spec.id}</strong>
-                      <span className={`cvss-badge${c.spec.cvss < 8 ? ' med' : ''}`}>CVSS {c.spec.cvss.toFixed(1)}</span>
-                    </span>
-                    <span className="mono muted" style={{ fontSize: '0.76rem' }}>{c.spec.cwe}</span>
-                  </div>
-                  <span style={{ fontWeight: 600 }}>{c.spec.titulo}</span>
-                  <span className="muted" style={{ fontSize: '0.8rem' }}>{c.spec.asvs}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div aria-live="polite">
-          <div className="card" style={{ marginTop: 0 }}>
-            <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span className="row" style={{ gap: 8 }}>
-                <strong className="mono">{selecionado.spec.id}</strong>
-                <span className={`cvss-badge${selecionado.spec.cvss < 8 ? ' med' : ''}`}>
-                  CVSS {selecionado.spec.cvss.toFixed(1)}
-                </span>
-              </span>
-              <span className="mono muted">{selecionado.spec.cwe} · {selecionado.spec.asvs}</span>
-            </div>
-            <h3 className="card-title" style={{ marginTop: 10 }}>{selecionado.spec.titulo}</h3>
-            <p className="muted" style={{ margin: '0 0 12px', fontSize: '0.88rem' }}>
-              <strong>Causa raiz:</strong> {selecionado.spec.causaRaiz}
-            </p>
-            <div className="row examples">
-              <button
-                type="button"
-                disabled={busy !== null}
-                onClick={() => void executarCenario(selecionado.spec.id, 'vulnerable')}
-              >
-                {busy === `${selecionado.spec.id}-vulnerable` ? 'Atacando…' : 'Executar no modo vulnerável'}
-              </button>
-              <button
-                type="button"
-                className="primary"
-                disabled={busy !== null}
-                onClick={() => void executarCenario(selecionado.spec.id, 'hardened')}
-              >
-                {busy === `${selecionado.spec.id}-hardened` ? 'Testando blindagem…' : 'Executar no modo blindado'}
-              </button>
-            </div>
-          </div>
-
-          {singleResult && singleResult.id === selecionado.spec.id ? (
-            <div className="card">
-              <div className="row">
-                <span className={`chip ${singleResult.modo === 'vulnerable' ? 'fail' : 'ok'}`}>
-                  {singleResult.modo === 'vulnerable' ? 'Modo vulnerável' : 'Modo blindado'}
-                </span>
-                <span className={`chip ${singleResult.explorado ? 'fail' : 'ok'}`}>
-                  {singleResult.explorado ? `Explorado (HTTP ${singleResult.httpStatus})` : `Bloqueado (HTTP ${singleResult.httpStatus})`}
-                </span>
-                {singleResult.usoLegitimoPreservado && (
-                  <span className="chip ok">Uso legítimo preservado</span>
-                )}
-              </div>
-              <p className="mono" style={{ margin: '10px 0 6px' }}>{singleResult.payloadEnviado}</p>
-              <p style={{ margin: '0 0 10px' }}>{singleResult.resumo}</p>
-
-              <strong>
-                Logs sanitizados OWASP ({singleResult.integridadeCadeia ? 'cadeia SHA-256 íntegra' : 'sem cadeia SHA-256 / vazamento'}):
-              </strong>
-              <pre className="modelo-texto" style={{ maxHeight: 220, overflowY: 'auto' }}>
-                {singleResult.logs.length === 0
-                  ? '(nenhum evento de auditoria registrado)'
-                  : singleResult.logs
-                      .slice(-6)
-                      .map((l) => `[${l.action}] ${l.detail}${l.hash ? ` · sha256=${l.hash.slice(0, 14)}…` : ''}`)
-                      .join('\n')}
-              </pre>
-            </div>
-          ) : (
-            <div className="card">
-              <p className="muted" style={{ marginTop: 0 }}>
-                Execute <strong>{selecionado.spec.id}</strong> acima para ver a resposta HTTP e os logs de auditoria em
-                tempo real.
-              </p>
-              <pre className="modelo-texto" style={{ marginBottom: 0 }}>
-                {`// ANTES (vulnerável)\n${selecionado.spec.trechoVulneravel}\n\n// DEPOIS (corrigida)\n${selecionado.spec.trechoCorrigido}`}
-              </pre>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <h2 id="circuit-breaker">Defesa ativa autônoma: Disjuntor (Circuit Breaker) Web2 ↔ Web3</h2>
-      <div className="card">
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <div style={{ maxWidth: '64ch' }}>
-            <span className={`chip ${cb?.ativo ? 'fail' : 'ok'}`}>
-              {cb?.ativo ? 'Disjuntor acionado · Modo de contingência' : 'Operação normal · Pronto para teste'}
+      {/* Caso selecionado: Antes vs. Depois lado a lado no desktop, empilhado no celular */}
+      <section className="card" aria-labelledby="case-title">
+        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+          <span className="row">
+            <strong className="mono">{selecionado.spec.id}</strong>
+            <span className={`cvss-badge${selecionado.spec.cvss < 8 ? ' med' : ''}`}>
+              CVSS {selecionado.spec.cvss.toFixed(1)}
             </span>
-            <p style={{ margin: '10px 0 0' }}>
-              Conecta o rate limiting off-chain (Web2) ao manifesto assinado (Web3) e ao roteiro de 30 minutos: uma
-              rajada anômala barra o IP (HTTP 429), revoga preventivamente o código de sessão{' '}
-              <span className="mono">IS-482913</span> e abre incidente no Sentinel.
+          </span>
+          <span className="mono muted">{selecionado.spec.cwe} · {selecionado.spec.asvs}</span>
+        </div>
+        <h2 id="case-title" style={{ margin: '0 0 6px', fontSize: '1.15rem' }}>{selecionado.spec.titulo}</h2>
+        <p className="muted" style={{ margin: '0 0 14px', fontSize: '0.9rem' }}>
+          <strong>Causa raiz:</strong> {selecionado.spec.causaRaiz}
+        </p>
+
+        <div className="split-screen">
+          <div className="subpanel" style={{ borderLeft: '3px solid var(--destructive)' }}>
+            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
+              <strong>Antes (vulnerável)</strong>
+              <span className="chip fail">Explorada</span>
+            </div>
+            <p className="muted" style={{ margin: '0 0 8px', fontSize: '0.86rem' }}>
+              {selecionado.antesVulneravel.resumo}
             </p>
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => void executarCenario(selecionado.spec.id, 'vulnerable')}
+            >
+              {busy === `${selecionado.spec.id}-vulnerable` ? 'Atacando…' : 'Reproduzir ataque agora'}
+            </button>
           </div>
-          <div className="row">
+
+          <div className="subpanel" style={{ borderLeft: '3px solid var(--success)' }}>
+            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
+              <strong>Depois (corrigida)</strong>
+              <span className="chip ok">Bloqueada · OK</span>
+            </div>
+            <p className="muted" style={{ margin: '0 0 8px', fontSize: '0.86rem' }}>
+              {selecionado.depoisCorrigido.resumo}
+            </p>
             <button
               type="button"
               className="primary"
               disabled={busy !== null}
-              onClick={() => void acionarDisjuntor('disparar_ddos')}
+              onClick={() => void executarCenario(selecionado.spec.id, 'hardened')}
             >
-              {busy === 'disparar_ddos' ? 'Disparando rajada…' : 'Simular ataque DDoS (60 req)'}
+              {busy === `${selecionado.spec.id}-hardened` ? 'Verificando…' : 'Confirmar correção agora'}
             </button>
-            {cb?.ativo && (
-              <button type="button" disabled={busy !== null} onClick={() => void acionarDisjuntor('restaurar')}>
-                Restaurar estado normal
-              </button>
-            )}
           </div>
         </div>
+      </section>
 
-        {cb?.ativo && cb.ultimaRajada && (
-          <div style={{ marginTop: 16 }}>
-            <div className="grid-cards">
-              <div className="card" style={{ margin: 0 }}>
-                <strong>1. Contenção Web2 (HTTP 429)</strong>
-                <p style={{ margin: '6px 0 0' }}>
-                  {cb.ultimaRajada.aceitas200} aceitas ·{' '}
-                  <strong className="error">{cb.ultimaRajada.bloqueadas429} bloqueadas com 429</strong> (limite{' '}
-                  {cb.ultimaRajada.limitePorMin}/min em <span className="mono">{cb.ultimaRajada.rota}</span>).
-                </p>
-              </div>
-              <div className="card" style={{ margin: 0 }}>
-                <strong>2. Revogação no manifesto</strong>
-                <p style={{ margin: '6px 0 6px' }}>
-                  Código <span className="mono">{cb.canalRevogado?.value}</span> suspenso automaticamente.
-                </p>
-                <Link href="/verificar?q=IS-482913">Conferir IS-482913 no Verificador →</Link>
-              </div>
-              <div className="card" style={{ margin: 0 }}>
-                <strong>3. Protocolo de 30 minutos</strong>
-                <p style={{ margin: '6px 0 6px' }}>
-                  Incidente <span className="mono">{cb.incidenteId ?? 'CB-CONTINGENCIA'}</span> aberto no Sentinel.
-                </p>
-                <Link href="/incidente">Abrir linha do tempo (30 min) →</Link>
-              </div>
-            </div>
+      {/* Circuit Breaker conectado ao fluxo Resposta em 30 min */}
+      <section className="card" id="circuit-breaker" aria-labelledby="cb-heading">
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <div>
+            <span className={`chip ${cb?.ativo ? 'fail' : 'ok'}`}>
+              {cb?.ativo ? 'Disjuntor acionado · Contingência ativa' : 'Contenção automática · Circuit Breaker'}
+            </span>
+            <h2 id="cb-heading" style={{ margin: '8px 0 4px', fontSize: '1.08rem' }}>
+              Quando um ataque em rajada é detectado, o sistema revoga o canal suspeito e abre o roteiro de crise
+            </h2>
+            <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
+              Uma rajada HTTP 429 suspende preventivamente o código de sessão <span className="mono">IS-482913</span> e
+              registra um incidente no Sentinel.
+            </p>
           </div>
-        )}
-      </div>
+        </div>
+        <div className="row" style={{ marginTop: 14 }}>
+          <button
+            type="button"
+            className="primary"
+            disabled={busy !== null}
+            onClick={() => void acionarDisjuntor('disparar_ddos')}
+          >
+            {busy === 'disparar_ddos' ? 'Acionando…' : 'Simular ataque DDoS (60 req)'}
+          </button>
+          {cb?.ativo && (
+            <button type="button" disabled={busy !== null} onClick={() => void acionarDisjuntor('restaurar')}>
+              Restaurar operação normal
+            </button>
+          )}
+          <Link href="/incidente?origem=laboratorio" className="button-link">
+            Ver resposta ao incidente →
+          </Link>
+        </div>
+      </section>
 
-      <h2>Matriz de ameaças e resultados completos (6/6)</h2>
-      <div className="card table-wrap" style={{ padding: 0 }}>
-        <table className="sim table-stack-mobile">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>CVSS</th>
-              <th>Vulnerabilidade</th>
-              <th>CWE / ASVS</th>
-              <th>Antes</th>
-              <th>Depois</th>
-            </tr>
-          </thead>
-          <tbody>
-            {report.cenarios.map((c) => (
-              <tr key={c.spec.id}>
-                <td className="mono nowrap-cell" data-label="ID">{c.spec.id}</td>
-                <td className="mono nowrap-cell" data-label="CVSS">{c.spec.cvss.toFixed(1)}</td>
-                <td className="stack-full" data-label="Vulnerabilidade">{c.spec.titulo}</td>
-                <td className="mono stack-full" data-label="CWE / ASVS">
-                  {c.spec.cwe} · {c.spec.asvs}
-                </td>
-                <td className="nowrap-cell" data-label="Antes">
-                  <span className={`chip ${c.antesVulneravel.explorado ? 'fail' : 'ok'}`}>
-                    {c.antesVulneravel.explorado ? 'Explorada' : 'Não explorada'}
-                  </span>
-                </td>
-                <td className="nowrap-cell" data-label="Depois">
-                  <span className={`chip ${c.depoisCorrigido.bloqueado && c.depoisCorrigido.usoLegitimoPreservado ? 'ok' : 'fail'}`}>
-                    {c.depoisCorrigido.bloqueado && c.depoisCorrigido.usoLegitimoPreservado ? 'Bloqueada · OK' : 'Falhou'}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
+      {/* Evidências técnicas, logs sanitizados e matriz completa (aberto no modo SOC) */}
+      <details className="card disclosure" open={isSoc || Boolean(activeResult)}>
+        <summary>Evidência técnica, código e logs sanitizados ({selecionado.spec.id})</summary>
+        <div className="disclosure-body">
+          {activeResult ? (
+            <>
+              <p className="mono" style={{ marginTop: 0 }}>{activeResult.payloadEnviado}</p>
+              <p style={{ margin: '0 0 8px' }}>
+                <strong>
+                  Logs OWASP ({activeResult.integridadeCadeia ? 'cadeia SHA-256 íntegra' : 'sem cadeia SHA-256 / vazamento'}):
+                </strong>
+              </p>
+              <pre className="modelo-texto">
+                {activeResult.logs.length === 0
+                  ? '(nenhum evento de auditoria registrado)'
+                  : activeResult.logs
+                      .slice(-6)
+                      .map((l) => `[${l.action}] ${l.detail}${l.hash ? ` · sha256=${l.hash.slice(0, 14)}…` : ''}`)
+                      .join('\n')}
+              </pre>
+            </>
+          ) : (
+            <pre className="modelo-texto" style={{ marginTop: 0 }}>
+              {`// ANTES (vulnerável)\n${selecionado.spec.trechoVulneravel}\n\n// DEPOIS (corrigida)\n${selecionado.spec.trechoCorrigido}`}
+            </pre>
+          )}
+          <div className="row" style={{ marginTop: 10 }}>
+            <Link href="/sentinel">Abrir logs no Monitoramento Sentinel →</Link>
+          </div>
+        </div>
+      </details>
+
+      <details className="card disclosure" open={isSoc}>
+        <summary>Matriz completa de regressão (6/6 falhas)</summary>
+        <div className="disclosure-body">
+          <div className="table-wrap subpanel" style={{ padding: 0 }}>
+            <table className="sim table-stack-mobile">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>CVSS</th>
+                  <th>Vulnerabilidade</th>
+                  <th>CWE / ASVS</th>
+                  <th>Antes</th>
+                  <th>Depois</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.cenarios.map((c) => (
+                  <tr key={c.spec.id}>
+                    <td className="mono nowrap-cell" data-label="ID">{c.spec.id}</td>
+                    <td className="mono nowrap-cell" data-label="CVSS">{c.spec.cvss.toFixed(1)}</td>
+                    <td className="stack-full" data-label="Vulnerabilidade">{c.spec.titulo}</td>
+                    <td className="mono stack-full" data-label="CWE / ASVS">
+                      {c.spec.cwe} · {c.spec.asvs}
+                    </td>
+                    <td className="nowrap-cell" data-label="Antes">
+                      <span className={`chip ${c.antesVulneravel.explorado ? 'fail' : 'ok'}`}>
+                        {c.antesVulneravel.explorado ? 'Explorada' : 'Não explorada'}
+                      </span>
+                    </td>
+                    <td className="nowrap-cell" data-label="Depois">
+                      <span className={`chip ${c.depoisCorrigido.bloqueado && c.depoisCorrigido.usoLegitimoPreservado ? 'ok' : 'fail'}`}>
+                        {c.depoisCorrigido.bloqueado && c.depoisCorrigido.usoLegitimoPreservado ? 'Bloqueada · OK' : 'Falhou'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
   );
 }

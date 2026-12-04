@@ -10,11 +10,12 @@ import { CLERK_PROXIED, CLERK_PROXY_PATH, REQUIRE_LOGIN, SIGN_IN_URL, SIGN_UP_UR
 import { BrandMark } from './brand-mark';
 import { HeaderBar } from './header-bar';
 import { ABAS_PRINCIPAIS, ENTREGA, PROPOSITO } from './modulos';
+import { ViewModeProvider } from './view-mode';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'InfoScam · Verificação Criptográfica Web2 e Pré-Assinatura Web3',
-  description: `${PROPOSITO}. Manifesto assinado Ed25519, simulador pré-assinatura Web3 com a Lina, laboratório CVSS Antes/Depois e Circuit Breaker autônomo.`,
+  title: 'InfoScam · Verificação de canais e transações Web3',
+  description: `${PROPOSITO}. Verificador de canais em registro Ed25519 com a Lina, simulador pré-assinatura Web3, laboratório Antes/Depois e resposta em 30 min.`,
 };
 
 const clerkAppearance = {
@@ -44,23 +45,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const papelAtual = parsePapelDemo(cookieStore.get(DEMO_ROLE_COOKIE)?.value);
 
   const shell = (
-    <>
+    <ViewModeProvider initialPapel={papelAtual}>
       <a className="skip-link" href="#conteudo-principal">
         Pular para o conteúdo
       </a>
-      <HeaderBar papelAtual={papelAtual} />
+      <HeaderBar />
       <main id="conteudo-principal">{children}</main>
       <footer className="site no-print">
         <div className="wrap footer-grid">
           <div className="footer-brand">
             <BrandMark size={26} />
+            <p className="footer-credit">Hacklab Glina · Desafio D-10</p>
             <p className="muted footer-note">
-              Desafio D-10 · Verificação determinística em tempo real, zero dependência de LLM em runtime e código sob
-              licenças MIT / Apache-2.0.
+              Verificação determinística em tempo real, zero dependência de LLM em runtime e código sob licenças
+              permissivas MIT / Apache-2.0.
             </p>
           </div>
-          <nav className="footer-col" aria-label="Fluxos principais">
-            <h2>Fluxos</h2>
+          <nav className="footer-col" aria-label="Percursos principais">
+            <h2>Percursos</h2>
             <ul>
               {ABAS_PRINCIPAIS.map((aba) => (
                 <li key={aba.href}>
@@ -69,9 +71,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ))}
             </ul>
           </nav>
-          <nav className="footer-col" aria-label="Evidências e rotas técnicas">
-            <h2>Evidências e auditoria</h2>
-            <ul>
+          <nav className="footer-col" aria-label="Documentação e evidências">
+            <h2>Documentação</h2>
+            <ul className="footer-doc-list">
               {ENTREGA.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href}>{l.label}</Link>
@@ -84,7 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </nav>
         </div>
       </footer>
-    </>
+    </ViewModeProvider>
   );
 
   return (
