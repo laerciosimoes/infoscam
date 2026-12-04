@@ -208,7 +208,12 @@ export function ViewModeProvider({
 
   const startDemoTour = useCallback(() => {
     setDemoTourActive(true);
-  }, []);
+    if (pathname !== '/' && pathname !== '/verificar') {
+      setLastArea('investidor');
+      syncCookie('investidor');
+      router.push('/verificar');
+    }
+  }, [pathname, router, syncCookie]);
 
   const stopDemoTour = useCallback(() => {
     setDemoTourActive(false);

@@ -16,7 +16,7 @@ export default async function IncidentePage({
   return (
     <div className="stage-narrow">
       <div className="page-head">
-        <p className="module-tag">Equipe de segurança · Resposta a incidentes</p>
+        <p className="module-tag">SOC e Engenharia · Resposta a incidentes</p>
         <h1>O que acontece quando um canal é comprometido?</h1>
         <p className="muted" style={{ margin: '8px 0 0', fontSize: '0.96rem' }}>
           Neste exercício, um código de atendimento está sob suspeita. Acompanhe como a equipe suspende o código e o que

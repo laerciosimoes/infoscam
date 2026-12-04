@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Shield } from 'lucide-react';
 import { AuthSlot } from './auth-slot';
 import { BrandMark } from './brand-mark';
 import { AREA_TABS } from './modulos';
@@ -26,7 +25,7 @@ function tourStepForPath(pathname: string): {
       step: 2,
       label: 'Simular assinatura',
       nextHref: '/laboratorio',
-      nextLabel: 'Continuar a demonstração',
+      nextLabel: 'Continuar',
     };
   }
   if (pathname === '/laboratorio') {
@@ -34,7 +33,7 @@ function tourStepForPath(pathname: string): {
       step: 3,
       label: 'Laboratório',
       nextHref: '/incidente?origem=laboratorio',
-      nextLabel: 'Continuar a demonstração',
+      nextLabel: 'Continuar',
     };
   }
   if (pathname === '/incidente') {
@@ -42,14 +41,14 @@ function tourStepForPath(pathname: string): {
       step: 4,
       label: 'Resposta a incidentes',
       nextHref: '/verificar?q=IS-482913',
-      nextLabel: 'Continuar a demonstração',
+      nextLabel: 'Continuar',
     };
   }
   return {
     step: 1,
     label: 'Verificar mensagem',
     nextHref: '/carteira',
-    nextLabel: 'Continuar a demonstração',
+    nextLabel: 'Continuar',
   };
 }
 
@@ -106,24 +105,17 @@ export function HeaderBar() {
         </nav>
       </div>
 
-      {area === 'equipe' && (
-        <div className="soc-banner" role="status">
-          <div className="wrap soc-banner-inner">
-            <span className="soc-banner-text">
-              <Shield size={14} aria-hidden="true" />
-              <span>
-                <strong>Equipe de segurança</strong> · SOC e Engenharia (área de trabalho da demonstração)
-              </span>
-            </span>
-          </div>
-        </div>
-      )}
-
       {demoTourActive && (
         <div className="demo-tour-bar" role="region" aria-label="Demonstração em 4 passos">
           <div className="wrap demo-tour-inner">
             <span className="demo-tour-status">
               <strong>Demonstração em 4 passos:</strong> Passo {tour.step}/4 · {tour.label}
+              {tour.step === 1 && (
+                <span className="muted">
+                  {' '}
+                  — Confira canais, simule assinaturas e acompanhe a resposta a incidentes.
+                </span>
+              )}
             </span>
             <div className="row" style={{ gap: 8 }}>
               <Link href={tour.nextHref} className="demo-tour-next">

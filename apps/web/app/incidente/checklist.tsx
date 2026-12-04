@@ -180,25 +180,11 @@ export function IncidentTimeline({
         </div>
       </details>
 
-      <div className="card" style={{ marginTop: 18 }}>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <div>
-            <strong>Conferir efeito na visão do investidor</strong>
-            <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.88rem' }}>
-              Abre o verificador com o código IS-482913 preenchido e aguarda você clicar em Verificar.
-            </p>
-          </div>
-          <Link href="/verificar?q=IS-482913" className="button-link primary">
-            Ver o que aparece para o investidor →
-          </Link>
-        </div>
-      </div>
-
       {!demoTourActive && (
         <div className="tour-offer">
-          <span className="muted">Avaliando o projeto?</span>
+          <span className="muted">Percorrer o projeto completo em 4 passos</span>
           <button type="button" onClick={startDemoTour}>
-            Percorrer a demonstração em 4 passos
+            Iniciar demonstração
           </button>
         </div>
       )}

@@ -75,8 +75,8 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
             </div>
             <p className="lina-lead-title">
               {ativo
-                ? `Lina — O código ${targetChannel} foi suspenso pelo sistema. Confira agora o que aparece para o investidor.`
-                : `Lina — O código ${targetChannel} ainda consta como ativo. Clique em Simular contenção para revogá-lo e conferir o efeito na próxima consulta.`}
+                ? `Lina: O código ${targetChannel} foi suspenso pelo sistema. Confira agora o alerta que o investidor recebe.`
+                : `Lina: O código ${targetChannel} ainda consta como ativo. Consulte o código atual ou simule a contenção para revogá-lo.`}
             </p>
           </div>
         </div>
@@ -103,7 +103,7 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
 
         <div className="row" style={{ marginTop: 12 }}>
           <Link href={`/verificar?q=${encodeURIComponent(targetChannel)}`} className="button-link">
-            Consultar estado atual
+            {ativo ? 'Consultar código suspenso' : 'Consultar código ativo'}
           </Link>
           <button type="button" className="primary" disabled={busy} onClick={() => void acionar('disparar_ddos')}>
             {busy ? 'Executando…' : ativo ? 'Reexecutar contenção' : 'Simular contenção'}
@@ -154,7 +154,7 @@ export function SimuladorCrise({ origem }: { origem?: string }) {
 
             <div className="row" style={{ marginTop: 14 }}>
               <Link href={`/verificar?q=${encodeURIComponent(targetChannel)}`} className="button-link primary">
-                Ver o que aparece para o investidor →
+                Ver o alerta que o investidor recebe →
               </Link>
             </div>
           </div>

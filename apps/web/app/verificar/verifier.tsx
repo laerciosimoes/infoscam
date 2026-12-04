@@ -164,7 +164,11 @@ function capitalize(s: string) {
  * Splits `received` into normal and highlighted segments compared against the official host,
  * so differences like `-resgate`, swapped TLDs, or Cyrillic homoglyphs stand out cleanly.
  */
-function highlightHostDiff(received: string, officialHost: string): { text: string; diff: boolean }[] {
+function highlightHostDiff(
+  received: string,
+  officialHost: string,
+  hostOnly = false,
+): { text: string; diff: boolean }[] {
   const lower = received.toLowerCase();
   const offLower = officialHost.toLowerCase();
   const hostMatch = lower.match(/^(https?:\/\/)?([^/?#]+)(.*)$/i);
@@ -174,10 +178,12 @@ function highlightHostDiff(received: string, officialHost: string): { text: stri
   const rest = received.slice(prefix.length + host.length);
 
   const normHost = host.toLowerCase().replace(/^www\./, '');
-  if (normHost === offLower) return [{ text: received, diff: false }];
+  const hostCmp = host.toLowerCase().startsWith('www.') ? host.slice(4) : host;
+  const hostPrefix = host.toLowerCase().startsWith('www.') ? host.slice(0, 4) : '';
+  if (normHost === offLower) {
+    return [{ text: hostOnly ? hostCmp : received, diff: false }];
+  }
 
-  const hostCmp = host.startsWith('www.') ? host.slice(4) : host;
-  const hostPrefix = host.startsWith('www.') ? 'www.' : '';
   let start = 0;
   while (
     start < hostCmp.length &&
@@ -200,18 +206,18 @@ function highlightHostDiff(received: string, officialHost: string): { text: stri
   }
 
   const parts: { text: string; diff: boolean }[] = [];
-  if (prefix + hostPrefix) parts.push({ text: prefix + hostPrefix, diff: false });
+  if (!hostOnly && prefix + hostPrefix) parts.push({ text: prefix + hostPrefix, diff: false });
   if (start > 0) parts.push({ text: hostCmp.slice(0, start), diff: false });
   if (endRec > start) parts.push({ text: hostCmp.slice(start, endRec), diff: true });
-  else if (hostCmp !== offLower) {
+  else if (hostCmp.toLowerCase() !== offLower) {
     return [
-      ...(prefix + hostPrefix ? [{ text: prefix + hostPrefix, diff: false }] : []),
+      ...(!hostOnly && prefix + hostPrefix ? [{ text: prefix + hostPrefix, diff: false }] : []),
       { text: hostCmp, diff: true },
-      ...(rest ? [{ text: rest, diff: false }] : []),
+      ...(!hostOnly && rest ? [{ text: rest, diff: false }] : []),
     ];
   }
   if (endRec < hostCmp.length) parts.push({ text: hostCmp.slice(endRec), diff: false });
-  if (rest) parts.push({ text: rest, diff: false });
+  if (!hostOnly && rest) parts.push({ text: rest, diff: false });
   return parts;
 }
 
@@ -261,6 +267,24 @@ interface VerifierGuidance {
   imitationLink?: string;
 }
 
+function clarifySignalOrigin(reason: string, result: PublicAnalysis): string {
+  if (/CIRCUIT BREAKER/i.test(reason)) {
+    return 'código suspenso preventivamente pela equipe de resposta durante um incidente';
+  }
+  if (/recém[- ]criado/i.test(reason)) {
+    const liveRdap = result.itens.find(
+      (i) => isConsulta(i.consulta) && i.consulta.fonte.toLowerCase().includes('rdap'),
+    );
+    if (liveRdap && isConsulta(liveRdap.consulta)) {
+      return `${reason} (Via ${liveRdap.consulta.fonte}: ${liveRdap.consulta.resumo})`;
+    }
+    if (result.ficticio) {
+      return 'Neste exemplo, o domínio simula um endereço recém-criado';
+    }
+  }
+  return reason;
+}
+
 function buildGuidance(result: PublicAnalysis): VerifierGuidance {
   const temRevogado = result.itens.some((i) => i.revogado);
   const temIndisponivel = result.itens.some((i) => !i.revogado && i.veredito === 'NAO_FOI_POSSIVEL_CONFIRMAR');
@@ -275,20 +299,10 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
   );
 
   const motivosUnicos = uniqueReasons(
-    result.geral.motivos.map((m) =>
-      /CIRCUIT BREAKER/i.test(m)
-        ? 'código suspenso preventivamente pela equipe de resposta durante um incidente'
-        : m,
-    ),
+    result.geral.motivos.map((m) => clarifySignalOrigin(m, result)),
   );
   const motivosItens = uniqueReasons(
-    result.itens.flatMap((i) =>
-      i.motivos.map((m) =>
-        /CIRCUIT BREAKER/i.test(m)
-          ? 'código suspenso preventivamente pela equipe de resposta durante um incidente'
-          : m,
-      ),
-    ),
+    result.itens.flatMap((i) => i.motivos.map((m) => clarifySignalOrigin(m, result))),
   );
 
   const pedeSenhaOuSeed =
@@ -308,7 +322,7 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       pose: 'alerta',
       tone: 'perigo',
       canalResumo: 'Canal revogado',
-      tituloEstado: 'Este canal foi desativado. Consulte os canais ativos.',
+      tituloEstado: 'Lina: Este canal foi desativado. Consulte os canais ativos.',
       indicio:
         motivosItens.length > 0
           ? capitalize(motivosItens[0]!) + '.'
@@ -324,7 +338,7 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       pose: 'alerta',
       tone: 'perigo',
       canalResumo: 'Link reconhecido · Pedido suspeito',
-      tituloEstado: 'O endereço consta no registro, mas a mensagem pede sua senha. Não envie a senha.',
+      tituloEstado: 'Lina: O endereço consta no registro, mas a mensagem pede sua senha. Não envie a senha.',
       indicio:
         motivosUnicos.length > 0
           ? capitalize(motivosUnicos.join('; ')) + '.'
@@ -339,7 +353,7 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       pose: 'pensando',
       tone: 'atencao',
       canalResumo: 'Consulta indisponível',
-      tituloEstado: 'Não consegui confirmar este canal.',
+      tituloEstado: 'Lina: Não consegui confirmar este canal.',
       indicio: `Causa observada: ${causaIndisponivel}`,
       proximoPasso: 'Não faça pagamentos com base nesta consulta. Confirme diretamente pelo aplicativo ou telefone oficial.',
     };
@@ -351,16 +365,34 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       motivosUnicos.length > 0
         ? capitalize(motivosUnicos.join('; ')) + '.'
         : 'O item informado não está na lista oficial assinada.';
+    if (imitation) {
+      const hasHomoglyph = imitation.motivos.some((m) => /homóglifo/i.test(m));
+      const diffParts = highlightHostDiff(imitation.valor, DOMINIO_OFICIAL, true);
+      const fullCmp = diffParts.map((p) => p.text).join('');
+      const diffText = diffParts.filter((p) => p.diff).map((p) => p.text).join('');
+      const tituloImitacao = hasHomoglyph
+        ? 'Lina: O endereço recebido usa caracteres parecidos com o domínio oficial e não consta no registro da Aurora. Evite usar esse link e procure a instituição por um canal que você já conhece.'
+        : diffText && diffText !== fullCmp
+          ? `Lina: O endereço recebido inclui “${diffText}” e não consta no registro da Aurora. Evite usar esse link e procure a instituição por um canal que você já conhece.`
+          : 'Lina: O endereço recebido não consta no registro da Aurora. Evite usar esse link e procure a instituição por um canal que você já conhece.';
+      return {
+        pose: result.geral.risco === 'perigo' ? 'alerta' : 'pensando',
+        tone: result.geral.risco === 'perigo' ? 'perigo' : 'atencao',
+        canalResumo: result.geral.risco === 'perigo' ? 'Não reconhecido · Indício de risco' : 'Não reconhecido no registro',
+        tituloEstado: tituloImitacao,
+        indicio: ind,
+        proximoPasso: 'Procure a instituição por um aplicativo ou endereço que você já utiliza, sem clicar no link recebido.',
+        imitationLink: imitation.valor,
+      };
+    }
+
     return {
       pose: result.geral.risco === 'perigo' ? 'alerta' : 'pensando',
       tone: result.geral.risco === 'perigo' ? 'perigo' : 'atencao',
       canalResumo: result.geral.risco === 'perigo' ? 'Não reconhecido · Indício de risco' : 'Não reconhecido no registro',
-      tituloEstado: 'Não encontrei este endereço no registro consultado. Confirme pelo canal oficial antes de continuar.',
+      tituloEstado: 'Lina: Não encontrei este endereço no registro consultado. Confirme pelo canal oficial antes de continuar.',
       indicio: ind,
-      proximoPasso: imitation
-        ? 'Compare os endereços abaixo letra por letra antes de clicar ou enviar qualquer dado.'
-        : 'Não estar no registro impede confirmação automática; confirme pelo canal oficial antes de responder ou pagar.',
-      imitationLink: imitation?.valor,
+      proximoPasso: 'Não estar no registro impede confirmação automática; confirme pelo canal oficial antes de responder ou pagar.',
     };
   }
 
@@ -371,7 +403,7 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
         pose: 'alerta',
         tone: 'atencao',
         canalResumo: 'Reconhecido com alerta no texto',
-        tituloEstado: 'Este endereço consta no registro da Aurora usado na demonstração.',
+        tituloEstado: 'Lina: Este endereço consta no registro da Aurora usado na demonstração.',
         indicio: capitalize(motivosUnicos.join('; ') || result.geral.lina) + '.',
         proximoPasso: 'Valide o pedido diretamente dentro do canal oficial antes de agir.',
       };
@@ -381,7 +413,7 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
       pose: 'explicando',
       tone: 'baixo',
       canalResumo: 'Reconhecido no registro',
-      tituloEstado: 'Este endereço consta no registro da Aurora usado na demonstração.',
+      tituloEstado: 'Lina: Este endereço consta no registro da Aurora usado na demonstração.',
       indicio: 'Assinatura digital do registro conferida sem sinais de pedido suspeito na mensagem.',
       proximoPasso: 'Mesmo em canais reconhecidos, nunca compartilhe senha nem palavras de recuperação.',
     };
@@ -391,7 +423,7 @@ function buildGuidance(result: PublicAnalysis): VerifierGuidance {
     pose: 'pensando',
     tone: result.geral.risco,
     canalResumo: 'Sem identificador verificável',
-    tituloEstado: 'Não consegui confirmar este canal.',
+    tituloEstado: 'Lina: Não consegui confirmar este canal.',
     indicio: 'Nenhum link, carteira, chave Pix, CNPJ ou código verificável foi encontrado na mensagem.',
     proximoPasso: 'Cole a mensagem completa com o endereço ou código recebido e clique em Verificar.',
   };
@@ -440,6 +472,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
   const requestIdRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const resultSectionRef = useRef<HTMLElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Sync context draft whenever `inicial` overrides on mount (no auto-query).
   useEffect(() => {
@@ -516,6 +549,9 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
     setSelectedExtra(nextExtra);
     setSelectedExampleLabel(ex.label);
     setExamplesOpen(false);
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus();
+    });
   }
 
   async function verify(text: string, sim?: 'expirado' | 'adulterado') {
@@ -605,10 +641,6 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
       <div className="page-head">
         <p className="module-tag">Investidor · Verificar mensagem</p>
         <h1>Recebeu uma mensagem suspeita?</h1>
-        <p className="muted" style={{ margin: '8px 0 0', fontSize: '0.96rem' }}>
-          O InfoScam ajuda você a conferir canais de investimento e entender o que uma assinatura permite na sua carteira.
-          Na área da equipe, você pode acompanhar a resposta a um incidente.
-        </p>
       </div>
 
       {contingencia?.ativo && (
@@ -628,7 +660,6 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
         </div>
       )}
 
-      {/* Formulário principal com apresentação da Lina e aviso da Aurora desde a abertura */}
       <form
         className="card work-surface"
         onSubmit={(e) => {
@@ -636,39 +667,23 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
           void verify(entrada, simularRegistro);
         }}
       >
-        <div className="with-pose work-surface-intro">
-          <LinaPose pose="ola" />
-          <div>
-            <p className="lina-lead-title">
-              Lina — Cole a mensagem que recebeu ou escolha um exemplo. Vou conferir os canais citados e explicar o que encontrei.
-            </p>
-            <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.9rem' }}>
-              Também aceita carteiras Web3, chaves Pix e CNPJ.
-            </p>
-          </div>
-        </div>
-
-        <div className="work-surface-field">
-          <p className="aurora-notice">
-            <strong>Aurora Investimentos</strong> é a instituição fictícia usada nos exemplos desta demonstração.
-          </p>
-
-          <div className="field-toolbar">
-            <div className="row" style={{ gap: 8 }}>
-              <label htmlFor="entrada" style={{ fontWeight: 600 }}>
-                Mensagem, link ou código
-              </label>
-              {origemExemplo === 'aurora' && <span className="chip pending">Exemplo fictício da Aurora</span>}
-              {origemExemplo === 'real' && <span className="chip ok">Consulta a dados públicos</span>}
-              {selectedExampleLabel && (
-                <span className="selected-example-pill">{selectedExampleLabel}</span>
-              )}
-              {simularRegistro && (
-                <span className="chip fail">
-                  Simulação: {simularRegistro === 'expirado' ? 'registro vencido' : 'assinatura adulterada'}
-                </span>
-              )}
+        {!result && !erro && !loading && (
+          <div className="with-pose work-surface-intro">
+            <LinaPose pose="ola" />
+            <div>
+              <p className="lina-lead-title">
+                Lina: Oi! Eu sou a Lina, sua assistente virtual no InfoScam. Cole a mensagem que você recebeu ou escolha
+                um exemplo. Vou conferir os links e códigos que aparecem nela e explicar o que encontrei.
+              </p>
             </div>
+          </div>
+        )}
+
+        <div className="work-surface-field" style={!result && !erro && !loading ? undefined : { borderTop: 'none', paddingTop: 0 }}>
+          <div className="field-toolbar-stable">
+            <label htmlFor="entrada" style={{ fontWeight: 600 }}>
+              Mensagem, link ou código
+            </label>
 
             <button
               type="button"
@@ -681,6 +696,20 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               <ChevronDown size={15} aria-hidden="true" className={examplesOpen ? 'rot-180' : undefined} />
             </button>
           </div>
+
+          <p className="muted" style={{ margin: '0 0 10px', fontSize: '0.84rem' }}>
+            Os exemplos usam dados da Aurora Investimentos, uma instituição fictícia.
+          </p>
+          {(selectedExampleLabel || simularRegistro) && (
+            <p className="selected-example-line" style={{ marginBottom: 10 }}>
+              Exemplo selecionado: {selectedExampleLabel ?? 'simulação de registro'}
+              {origemExemplo === 'real' ? ' (consulta a dados públicos)' : ''}
+              {simularRegistro
+                ? ` · Simulação: ${simularRegistro === 'expirado' ? 'registro vencido' : 'assinatura adulterada'}`
+                : ''}
+              .
+            </p>
+          )}
 
           {examplesOpen && (
             <div id="exemplos-painel" className="example-picker" role="region" aria-label="Exemplos prontos para preencher o campo">
@@ -736,6 +765,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
           )}
 
           <textarea
+            ref={textareaRef}
             id="entrada"
             value={entrada}
             maxLength={MAX_CHARS}
@@ -754,7 +784,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
               setSimularRegistro(undefined);
               if (!val.trim()) setOrigemExemplo(null);
             }}
-            placeholder="Cole aqui a mensagem, link, código IS-*, carteira Web3, chave Pix ou CNPJ…"
+            placeholder="Cole aqui a mensagem, link, código, carteira, Pix ou CNPJ…"
           />
 
           <div className="row" style={{ justifyContent: 'space-between', marginTop: 12 }}>
@@ -840,7 +870,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                     <div className="diff-compare-row">
                       <span className="diff-label fail">Recebido</span>
                       <code className="mono">
-                        {highlightHostDiff(guidance.imitationLink, DOMINIO_OFICIAL).map((seg, idx) =>
+                        {highlightHostDiff(guidance.imitationLink, DOMINIO_OFICIAL, true).map((seg, idx) =>
                           seg.diff ? (
                             <mark className="diff-highlight" key={idx}>
                               {seg.text}
@@ -854,7 +884,7 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                     </div>
                     <div className="diff-compare-row">
                       <span className="diff-label ok">Registrado</span>
-                      <code className="mono">https://www.{DOMINIO_OFICIAL}</code>
+                      <code className="mono">{DOMINIO_OFICIAL}</code>
                       <CopyButton text={`https://www.${DOMINIO_OFICIAL}`} label="Copiar" />
                     </div>
                   </div>
@@ -917,13 +947,13 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
                           {item.motivos.length > 0 && (
                             <ul className="plain motivos" style={{ margin: 0 }}>
                               {uniqueReasons(item.motivos).map((m) => (
-                                <li key={m}>{m}</li>
+                                <li key={m}>{clarifySignalOrigin(m, result)}</li>
                               ))}
                             </ul>
                           )}
                           {isConsulta(item.consulta) && (
                             <p className="consulta" style={{ margin: 0 }}>
-                              <span className="consulta-fonte">Consultado em {item.consulta.fonte}:</span> {item.consulta.resumo}
+                              <span className="consulta-fonte">Via {item.consulta.fonte}:</span> {item.consulta.resumo}
                             </p>
                           )}
                         </div>
@@ -961,9 +991,9 @@ export function Verifier({ inicial }: { inicial?: string } = {}) {
 
       {!demoTourActive && (
         <div className="tour-offer">
-          <span className="muted">Avaliando o projeto?</span>
+          <span className="muted">Percorrer o projeto completo em 4 passos</span>
           <button type="button" onClick={startDemoTour}>
-            Percorrer a demonstração em 4 passos
+            Iniciar demonstração
           </button>
         </div>
       )}

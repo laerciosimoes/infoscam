@@ -117,6 +117,35 @@ export default function ChecklistPage() {
         produção). Métricas da base de testes em <Link href="/metricas">/metricas</Link>.
       </p>
 
+      <section className="card" aria-label="Documentação e evidências">
+        <h2 style={{ marginTop: 0 }}>Documentação e evidências (rotas de apoio)</h2>
+        <div className="support-routes-grid">
+          <div>
+            <h3>Confiança e protocolo</h3>
+            <ul>
+              <li><Link href="/oficial">Registro oficial</Link></li>
+              <li><Link href="/comunicados">Comunicados oficiais</Link></li>
+              <li><Link href="/protocolo">Protocolo (3 passos)</Link></li>
+              <li><Link href="/assessor">App do assessor</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Operação e monitoramento</h3>
+            <ul>
+              <li><Link href="/investigacao">Investigação</Link></li>
+              <li><Link href="/sentinel">Monitoramento Sentinel</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Avaliação da banca</h3>
+            <ul>
+              <li><Link href="/checklist">Matriz de controles</Link></li>
+              <li><Link href="/metricas">Métricas (81 casos)</Link></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {SECOES.map((s) => (
         <section key={s.titulo}>
           <h2>{s.titulo}</h2>

@@ -10,6 +10,7 @@ import { useViewMode } from '../view-mode';
 interface CaseHumanMeta {
   shortTab: string;
   tituloHumano: string;
+  consequenciaAntesDepois: string;
   problemaHumano: string;
   consequenciaHumana: string;
 }
@@ -20,6 +21,8 @@ const CASE_HUMAN_META: Record<string, CaseHumanMeta> = {
   'LAB-02': {
     shortTab: 'Ordens de terceiros',
     tituloHumano: 'Consulta mostrava ordens de outras pessoas',
+    consequenciaAntesDepois:
+      'Antes, uma pessoa conseguia ver ordens de outros investidores. Depois da correção, ela só consegue consultar as próprias ordens.',
     problemaHumano:
       'O filtro de busca aceitava trechos que burlavam a regra da consulta e retornava registros de todos os investidores.',
     consequenciaHumana:
@@ -28,6 +31,8 @@ const CASE_HUMAN_META: Record<string, CaseHumanMeta> = {
   'LAB-03': {
     shortTab: 'Emissão sem verificação',
     tituloHumano: 'Operação administrativa sem segundo fator de confirmação',
+    consequenciaAntesDepois:
+      'Antes, uma senha simples permitia emitir cotas administrativas sem segundo fator. Depois da correção, a operação exige confirmação adicional e chave protegida.',
     problemaHumano:
       'A bridge permitia emitir cotas administrativas apenas com senha simples e guardava a chave de assinatura no código-fonte.',
     consequenciaHumana:
@@ -36,6 +41,8 @@ const CASE_HUMAN_META: Record<string, CaseHumanMeta> = {
   'LAB-01': {
     shortTab: 'Carteira de outro cliente',
     tituloHumano: 'Alteração de carteira usando identificador de outro cliente',
+    consequenciaAntesDepois:
+      'Antes, era possível consultar e redirecionar resgates enviando o identificador de outro cliente. Depois da correção, o servidor exige que a carteira pertença ao titular conectado.',
     problemaHumano:
       'O servidor confiava no identificador enviado na requisição sem conferir se pertencia ao titular conectado.',
     consequenciaHumana:
@@ -44,6 +51,8 @@ const CASE_HUMAN_META: Record<string, CaseHumanMeta> = {
   'LAB-04': {
     shortTab: 'Sessão após sair',
     tituloHumano: 'Sessão encerrada continuava aceita pelo sistema',
+    consequenciaAntesDepois:
+      'Antes, tokens antigos continuavam válidos mesmo depois de o investidor sair da conta. Depois da correção, sessões expiradas ou encerradas são recusadas na hora.',
     problemaHumano:
       'A validação conferia apenas a assinatura do acesso, sem checar o horário de vencimento nem a lista de saídas.',
     consequenciaHumana:
@@ -52,6 +61,8 @@ const CASE_HUMAN_META: Record<string, CaseHumanMeta> = {
   'LAB-06': {
     shortTab: 'Dados em logs',
     tituloHumano: 'Senhas e CPFs apareciam sem proteção no histórico interno',
+    consequenciaAntesDepois:
+      'Antes, senhas e CPFs ficavam visíveis no histórico interno sem verificação de integridade. Depois da correção, campos sensíveis são mascarados e os registros usam cadeia verificável.',
     problemaHumano:
       'O registrador salvava o conteúdo bruto recebido (com senha, token e CPF) sem mascarar campos nem encadear hashes.',
     consequenciaHumana:
@@ -60,6 +71,8 @@ const CASE_HUMAN_META: Record<string, CaseHumanMeta> = {
   'LAB-05': {
     shortTab: 'Tentativas ilimitadas',
     tituloHumano: 'Tentativas seguidas de senha sem bloqueio',
+    consequenciaAntesDepois:
+      'Antes, scripts podiam testar milhares de senhas seguidas sem bloqueio. Depois da correção, excessos por origem e conta são bloqueados automaticamente.',
     problemaHumano: 'Não havia contagem de erros por endereço de origem nem por conta em janela de tempo.',
     consequenciaHumana: 'Scripts automáticos podiam testar milhares de senhas por minuto sem encontrar bloqueio.',
   },
@@ -194,7 +207,7 @@ export function LabPanel({ initial }: { initial: LabReport }) {
   return (
     <div className="stage-narrow">
       <div className="page-head">
-        <p className="module-tag">Equipe de segurança · Laboratório</p>
+        <p className="module-tag">SOC e Engenharia · Laboratório</p>
         <h1>Como a correção protege os dados?</h1>
       </div>
 
@@ -204,15 +217,9 @@ export function LabPanel({ initial }: { initial: LabReport }) {
           <LinaPose pose={linaPose} />
           <div>
             {!activeResult && !erroSessao && (
-              <>
-                <div className="row" style={{ marginBottom: 6 }}>
-                  <span className="chip pending ref-badge">Referência documentada · {readableRefDate}</span>
-                </div>
-                <p className="lina-lead-title">
-                  Lina — Uma falha no servidor pode afetar os dados antes que eles cheguem à blockchain. Escolha um caso
-                  para ver o que a correção mudou.
-                </p>
-              </>
+              <p className="lina-lead-title">
+                Lina: Escolha um caso para comparar o que acontecia antes e depois da correção.
+              </p>
             )}
 
             {erroSessao && (
@@ -220,7 +227,7 @@ export function LabPanel({ initial }: { initial: LabReport }) {
                 <div className="row" style={{ marginBottom: 6 }}>
                   <span className="chip fail session-badge">Resultado desta sessão · Indisponível</span>
                 </div>
-                <p className="lina-lead-title">Não foi possível concluir a execução nesta sessão.</p>
+                <p className="lina-lead-title">Lina: Não foi possível concluir a execução nesta sessão.</p>
                 <p className="error" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>{erroSessao}</p>
               </>
             )}
@@ -237,8 +244,8 @@ export function LabPanel({ initial }: { initial: LabReport }) {
                 </div>
                 <p className="lina-lead-title">
                   {activeResult.explorado
-                    ? 'Na simulação vulnerável desta sessão, a falha permitiu expor os dados ou burlar o controle.'
-                    : 'Neste cenário, o teste desta sessão confirmou a correção.'}
+                    ? 'Lina: Na simulação vulnerável desta sessão, a falha permitiu expor os dados ou burlar o controle.'
+                    : 'Lina: Neste cenário, o teste desta sessão confirmou a correção.'}
                 </p>
                 <p style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>{activeResult.resumo}</p>
               </>
@@ -286,12 +293,11 @@ export function LabPanel({ initial }: { initial: LabReport }) {
           </a>
         </div>
 
-        <h2 id="case-title" style={{ margin: '0 0 6px', fontSize: '1.15rem' }}>
+        <h2 id="case-title" style={{ margin: '0 0 8px', fontSize: '1.15rem' }}>
           {human?.tituloHumano ?? selecionado.spec.titulo}
         </h2>
-        <p className="muted" style={{ margin: '0 0 12px', fontSize: '0.84rem' }}>
-          Versão testada: <span className="mono">{selecionado.spec.id}</span> · CVSS {selecionado.spec.cvss.toFixed(1)} ·{' '}
-          {selecionado.spec.cwe} · {selecionado.spec.asvs}
+        <p style={{ margin: '0 0 14px', fontSize: '0.95rem' }}>
+          {human?.consequenciaAntesDepois ?? selecionado.spec.impacto}
         </p>
 
         <div className="grid-cards" style={{ marginBottom: 14 }}>
@@ -418,8 +424,12 @@ export function LabPanel({ initial }: { initial: LabReport }) {
 
       {/* Detalhes técnicos, código e suíte completa sob demanda */}
       <details className="card disclosure" open={Boolean(activeResult)}>
-        <summary>Evidência técnica, código e registros ({selecionado.spec.id})</summary>
+        <summary>Detalhes técnicos, código e registros ({selecionado.spec.id})</summary>
         <div className="disclosure-body">
+          <p className="muted" style={{ margin: '0 0 8px', fontSize: '0.84rem' }}>
+            <span className="mono">{selecionado.spec.id}</span> · CVSS {selecionado.spec.cvss.toFixed(1)} ·{' '}
+            {selecionado.spec.cwe} · {selecionado.spec.asvs}
+          </p>
           <p className="muted" style={{ marginTop: 0, fontSize: '0.84rem' }}>
             {selecionado.spec.componente} · Remediação: {selecionado.spec.remediacao}
           </p>
@@ -514,9 +524,9 @@ export function LabPanel({ initial }: { initial: LabReport }) {
 
       {!demoTourActive && (
         <div className="tour-offer">
-          <span className="muted">Avaliando o projeto?</span>
+          <span className="muted">Percorrer o projeto completo em 4 passos</span>
           <button type="button" onClick={startDemoTour}>
-            Percorrer a demonstração em 4 passos
+            Iniciar demonstração
           </button>
         </div>
       )}

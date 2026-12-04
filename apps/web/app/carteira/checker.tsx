@@ -82,6 +82,10 @@ function shortAddr(addr: string) {
  * Ensures permission-only simulations also display an explicit "Saldo agora" comparison row
  * before the "Permissão de gasto" row, reading values from the active scenario.
  */
+function normalizePermissionText(value: string): string {
+  return value.replace(/\bilimitado\b/gi, (m) => (m.charAt(0) === 'I' ? 'Ilimitada' : 'ilimitada'));
+}
+
 function buildDisplayRows(
   result: PublicTxAssessment,
   wallet: WalletView,
@@ -104,26 +108,38 @@ function buildDisplayRows(
   }
 
   for (const e of result.efeitos) {
+    const antes = normalizePermissionText(e.antes);
+    const depois = normalizePermissionText(e.depois);
     rows.push({
       ativo: e.ativo,
       efeito: ROW_LABEL[e.tipo] ?? e.tipo,
-      antes: e.antes,
-      depois: e.depois,
-      changed: e.antes !== e.depois,
+      antes,
+      depois,
+      changed: antes !== depois,
     });
   }
   return rows;
 }
 
-function formatSpenderExplanation(result: PublicTxAssessment): string | null {
-  const permParam = result.parametros.find((p) => p.nome === 'spender' || p.nome === 'operator');
-  const receiver = permParam?.valor ?? result.contrato?.endereco;
-  const hasPerm = result.efeitos.some((e) => e.tipo === 'permissao' || e.tipo === 'operador');
-  if (!hasPerm || !receiver) return null;
-  if (result.risco === 'baixo') {
-    return `Quem receberia a permissão: ${receiver}, dentro do limite informado para esta operação.`;
+function buildWalletLinaSummary(
+  result: PublicTxAssessment,
+  displayRows: { ativo: string; efeito: string; antes: string; depois: string; changed: boolean }[],
+): string {
+  const permEffect = result.efeitos.find((e) => e.tipo === 'permissao' || e.tipo === 'operador');
+  const hasBalanceEffect = result.efeitos.some((e) => e.tipo === 'saldo');
+  const isUnlimited = permEffect ? /ilimitad/i.test(permEffect.depois) : false;
+
+  if (permEffect && isUnlimited && !hasBalanceEffect) {
+    const saldoRow = displayRows.find((r) => r.efeito === 'Saldo agora');
+    const saldoTxt = saldoRow && saldoRow.depois !== 'Sem alteração imediata' ? saldoRow.depois : null;
+    const tokenSym = permEffect.ativo.split(/\s+/)[0] || 'ativos';
+    if (saldoTxt) {
+      return `Lina: Seu saldo continuaria em ${saldoTxt}. Se você assinar, este endereço poderá movimentar seus ${tokenSym} até você cancelar a permissão.`;
+    }
+    return `Lina: Seu saldo não mudaria agora. Se você assinar, este endereço poderá movimentar seus ${tokenSym} até você cancelar a permissão.`;
   }
-  return `Quem receberia a permissão: ${receiver}. Com essa autorização ativa, esse endereço poderia movimentar seus ativos sem pedir uma nova assinatura depois.`;
+
+  return `Lina: ${result.lina}`;
 }
 
 export function WalletChecker({
@@ -379,7 +395,11 @@ export function WalletChecker({
   const semCarteira = fonte === 'rede' && !carteira.trim();
   const selectorHex = mode === 'chamada' && data.trim().startsWith('0x') && data.trim().length >= 10 ? data.trim().slice(0, 10) : null;
   const displayRows = result ? buildDisplayRows(result, wallet) : [];
-  const spenderNote = result ? formatSpenderExplanation(result) : null;
+  const linaSummary = result ? buildWalletLinaSummary(result, displayRows) : null;
+  const permParam = result?.parametros.find((p) => p.nome === 'spender' || p.nome === 'operator');
+  const transferParam = result?.parametros.find((p) => p.nome === 'to' || p.nome === 'recipient' || p.nome === 'destino');
+  const receiverAddr = permParam?.valor ?? transferParam?.valor ?? null;
+  const receiverTitle = permParam ? 'Quem recebe a permissão' : 'Destinatário';
   const linaPose = result ? (result.risco === 'perigo' ? 'alerta' : 'comparando') : 'comparando';
 
   const preparedPayload = !isManualEdited && selectedBody ? selectedBody : manualBody();
@@ -487,7 +507,7 @@ export function WalletChecker({
             <LinaPose pose={linaPose} />
             <div>
               <p className="lina-lead-title">
-                Lina — Antes de assinar, eu comparo o saldo atual da carteira com o que pode mudar depois.
+                Lina: Antes de assinar, eu comparo o saldo atual da carteira com o que pode mudar depois.
               </p>
               <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.92rem' }}>
                 Clique em <strong>Simular assinatura</strong> acima para distinguir gasto imediato de permissão futura.
@@ -520,19 +540,7 @@ export function WalletChecker({
                   <span className={`chip risk ${result.risco}`}>{RISK_LABEL[result.risco]}</span>
                   {result.fonte === 'demo' && <span className="chip pending">Carteira fictícia da demo</span>}
                 </div>
-                <p className="lina-lead-title">{result.lina}</p>
-                {spenderNote && (
-                  <p style={{ margin: '8px 0 0', fontSize: '0.92rem' }}>
-                    {spenderNote}
-                  </p>
-                )}
-                {result.motivos.length > 0 && (
-                  <ul className="plain motivos" style={{ marginTop: 8 }}>
-                    {result.motivos.map((m) => (
-                      <li key={m}>{m}</li>
-                    ))}
-                  </ul>
-                )}
+                <p className="lina-lead-title">{linaSummary}</p>
               </div>
             </div>
 
@@ -585,12 +593,29 @@ export function WalletChecker({
               )}
             </div>
 
-            {(result.contrato || result.risco !== 'baixo') && (
+            {(receiverAddr || result.contrato || result.risco !== 'baixo') && (
               <div className="card">
+                {receiverAddr && (
+                  <div style={{ marginBottom: result.contrato || result.risco !== 'baixo' ? 14 : 0 }}>
+                    <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
+                      <strong>{receiverTitle}</strong>
+                      <CopyButton text={receiverAddr} label="Copiar endereço" />
+                    </div>
+                    <details>
+                      <summary className="muted" style={{ cursor: 'pointer', fontSize: '0.88rem' }}>
+                        Ver endereço completo ({shortAddr(receiverAddr)})
+                      </summary>
+                      <p style={{ margin: '8px 0 0' }}>
+                        <span className="addr-hex">{receiverAddr}</span>
+                      </p>
+                    </details>
+                  </div>
+                )}
+
                 {result.contrato && (
                   <div style={{ marginBottom: result.risco !== 'baixo' ? 14 : 0 }}>
                     <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                      <strong>Destino / Contrato: {result.contrato.nome}</strong>
+                      <strong>Contrato do ativo: {result.contrato.nome}</strong>
                       <CopyButton text={result.contrato.endereco} label="Copiar endereço" />
                     </div>
                     <details>
@@ -607,7 +632,7 @@ export function WalletChecker({
                 {result.risco !== 'baixo' && (
                   <ReportButton
                     origem="carteira"
-                    item={result.contrato?.endereco ?? result.funcao ?? result.kind}
+                    item={receiverAddr ?? result.contrato?.endereco ?? result.funcao ?? result.kind}
                     risco={result.risco}
                     resumo={result.motivos.join('; ') || result.lina}
                   />
@@ -640,6 +665,13 @@ export function WalletChecker({
                     </div>
                   ))}
                 </dl>
+              )}
+              {result.motivos.length > 0 && (
+                <ul className="plain motivos" style={{ margin: '8px 0 10px' }}>
+                  {result.motivos.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
               )}
               <p className="muted" style={{ margin: '10px 0 0', fontSize: '0.84rem' }}>
                 Registro v{result.registro.versao ?? '?'} ·{' '}
@@ -833,9 +865,9 @@ export function WalletChecker({
 
       {!demoTourActive && (
         <div className="tour-offer">
-          <span className="muted">Avaliando o projeto?</span>
+          <span className="muted">Percorrer o projeto completo em 4 passos</span>
           <button type="button" onClick={startDemoTour}>
-            Percorrer a demonstração em 4 passos
+            Iniciar demonstração
           </button>
         </div>
       )}
